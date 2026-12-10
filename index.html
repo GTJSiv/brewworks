@@ -110,6 +110,7 @@
         [data-theme="light"] .header-rule { opacity: 0.5; }
 
         * { box-sizing: border-box; }
+        html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
         body {
             font-family: 'Barlow', sans-serif;
@@ -2381,7 +2382,7 @@
 
         var SETTINGS_KEY = 'brewery_settings';
         var settings = { theme: 'dark', volUnit: 'GAL', storageMode: 'local', folderName: '',
-                         iodinePpm: 12.5, yeastReminder: true };
+                         iodinePpm: 12.5, yeastReminder: true, vibrate: true };
 
         function loadSettings() {
             var raw;
@@ -2398,6 +2399,7 @@
                     settings.folderName = s.folderName || '';
                     if (s.iodinePpm === 12.5 || s.iodinePpm === 25) settings.iodinePpm = s.iodinePpm;
                     settings.yeastReminder = s.yeastReminder !== false;
+                    settings.vibrate = s.vibrate !== false;
                     settings.storagePrompted = s.storagePrompted === true;
                     if (s.baseWater && typeof s.baseWater === 'object') settings.baseWater = s.baseWater;
                     if (hadGitHub) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) {} }
@@ -3707,11 +3709,25 @@ var BA_STYLES = [
             saveSettings();
         }
 
+        function setVibrate(on) {
+            settings.vibrate = !!on;
+            applyReminderUI();
+            saveSettings();
+            if (on) buzz(150); else stopBuzz();
+        }
+
         function applyReminderUI() {
             var on = settings.yeastReminder !== false;
             var a = document.getElementById('opt-yeast-on'), b = document.getElementById('opt-yeast-off');
             if (a) a.classList.toggle('active', on);
             if (b) b.classList.toggle('active', !on);
+            var vOn = settings.vibrate !== false, can = canVibrate();
+            var va = document.getElementById('opt-vib-on'), vb = document.getElementById('opt-vib-off'), vt = document.getElementById('opt-vib-test');
+            if (va) { va.classList.toggle('active', vOn && can); va.disabled = !can; }
+            if (vb) { vb.classList.toggle('active', !vOn || !can); vb.disabled = !can; }
+            if (vt) vt.disabled = !can || !vOn;
+            var vd = document.getElementById('opt-vib-desc');
+            if (vd && !can) vd.innerText = 'This browser cannot vibrate. Android phones can (use Chrome); iPhones and iPads do not let web pages vibrate.';
         }
 
         // loud=true is the on-load alert; reopening it from the banner pill is silent
@@ -4924,7 +4940,6 @@ var BA_STYLES = [
                 if (keep) keep.onclick = function(e) { e.stopPropagation(); _recipePendingDelete = null; renderRecipeList(); };
                 wrap.appendChild(row);
             });
-            applyTouchListeners();
         }
 
         function deleteRecipe(id) {
@@ -5260,30 +5275,10 @@ var BA_STYLES = [
             if(btn) btn.classList.add('active');
         }
 
-        // Comprehensive touch fix — covers all interactive elements
-        document.addEventListener('DOMContentLoaded', function() {
-            // Selector covers tabs, all button types, and circle toggles
-            var sel = '.tab, .timer-btn, .calc-btn, .unit-btn, .circle-opt, .btn-red, .btn-edit, .btn-reset, .btn-resume, .btn-discard, .soil-btn, .method-btn, .recipe-btn, .recipe-item-del, .recipe-item-cancel, .seg-btn, .wu';
-            document.querySelectorAll(sel).forEach(function(el) {
-                el.addEventListener('touchstart', function(e) {
-                    e.preventDefault();
-                    el.click();
-                }, { passive: false });
-            });
-        });
-
-        // Re-apply touch listeners after dynamic content renders (hop cards, etc.)
-        function applyTouchListeners() {
-            var sel = '.tab, .timer-btn, .calc-btn, .unit-btn, .circle-opt, .btn-red, .btn-edit, .btn-reset, .btn-resume, .btn-discard, .soil-btn, .method-btn, .recipe-btn, .recipe-item-del, .recipe-item-cancel, .seg-btn, .wu';
-            document.querySelectorAll(sel).forEach(function(el) {
-                if (el._touchBound) return;
-                el._touchBound = true;
-                el.addEventListener('touchstart', function(e) {
-                    e.preventDefault();
-                    el.click();
-                }, { passive: false });
-            });
-        }
+        // No script-level touch handling on purpose. Buttons take taps through the browser's own click, which
+        // fires exactly once per tap; touch-action: manipulation (set on html and body) removes the tap delay
+        // and double-tap zoom. An earlier hand-rolled touchstart handler fired buttons twice and made a tap
+        // start-then-pause a timer or add a hop twice.
 
         // Shared AudioContext &mdash; created once on first user gesture, reused for all alarms
         var _audioCtx = null;
@@ -5333,6 +5328,7 @@ var BA_STYLES = [
         }
         function silenceAlert() {
             if (stageAlarmIv) { clearTimeout(stageAlarmIv); stageAlarmIv = null; }
+            stopBuzz();
             stopCustomSound();
             hideAdditionToast();
         }
@@ -5489,7 +5485,22 @@ var BA_STYLES = [
         }
 
         // Short rising blip for "a step has begun": plays once, unlike the repeating alerts
+        // -- Vibration (Android Chrome and similar; iPhone and iPad browsers do not allow it) --------
+        function canVibrate() { return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'; }
+        function buzz(pattern) {
+            if (settings.vibrate === false || !canVibrate()) return;
+            try { navigator.vibrate(pattern); } catch (e) {}
+        }
+        // one buzz per sound repeat, in step with the 1.5 s the alarm loops on
+        function buzzAlarm(loops) {
+            var unit = [250, 100, 250, 100, 350], p = [];
+            for (var i = 0; i < (loops || 1); i++) { if (i) p.push(450); p = p.concat(unit); }
+            buzz(p);
+        }
+        function stopBuzz() { if (canVibrate()) { try { navigator.vibrate(0); } catch (e) {} } }
+
         function playStartTone() {
+            buzz(150);   // a start press is confirmed by feel even with the sound off
             if (alarmVolume <= 0) return;
             if (playCustom('start', 1)) return;
             try {
@@ -5514,6 +5525,8 @@ var BA_STYLES = [
         function playAlarm(type, maxLoops, key) {
             type = type || 'ASC';
             maxLoops = maxLoops || ALERT_REPEATS;
+            buzzAlarm(maxLoops);   // before the sound, so it also works with the volume at zero
+            if (stageAlarmIv) { clearTimeout(stageAlarmIv); stageAlarmIv = null; }   // a new alert replaces one still repeating, so none can be left running
             if (key && playCustom(key, maxLoops)) return;
             try {
                 var ctx = getAudioCtx();
@@ -5684,6 +5697,7 @@ var BA_STYLES = [
             var el = document.getElementById('modal-ago'), t0 = Date.now();
             el.style.display = 'block';
             el.innerText = fmtAgo(0);
+            if (_agoIv) clearInterval(_agoIv);
             _agoIv = setInterval(function () { el.innerText = fmtAgo(Date.now() - t0); }, 1000);
         }
         function stopModalAgo() {
@@ -5889,7 +5903,6 @@ var BA_STYLES = [
             }
             updateHopTimers();
             renderSequencePanel();
-            applyTouchListeners();
         }
 
         function updateHopTimers() {
@@ -8007,6 +8020,17 @@ var BA_STYLES = [
                     <div class="opt-choice">
                         <button class="opt-btn active" id="opt-yeast-on" onclick="setYeastReminder(true)">On</button>
                         <button class="opt-btn" id="opt-yeast-off" onclick="setYeastReminder(false)">Off</button>
+                    </div>
+                </div>
+                <div class="opt-row">
+                    <div class="opt-info">
+                        <div class="opt-name">Vibrate on alerts</div>
+                        <div class="opt-desc" id="opt-vib-desc">The phone buzzes with every alert and when a timer starts, so you feel it even with the sound off. Keep the screen on and the page open while brewing.</div>
+                    </div>
+                    <div class="opt-choice">
+                        <button class="opt-btn active" id="opt-vib-on" onclick="setVibrate(true)">On</button>
+                        <button class="opt-btn" id="opt-vib-off" onclick="setVibrate(false)">Off</button>
+                        <button class="opt-btn" id="opt-vib-test" onclick="buzzAlarm(1)">Test</button>
                     </div>
                 </div>
             </div>
