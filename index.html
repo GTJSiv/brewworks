@@ -292,9 +292,7 @@
         #carb  .calc-item label { font-size: 0.93em; }
 
         .rf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; align-items: start; }
-        .rf-pair { display: flex; gap: 6px; }
-        .rf-pair input { flex: 3; min-width: 0; }
-        .rf-pair select { flex: 2; min-width: 0; padding-left: 4px; padding-right: 4px; }
+        .rf-scale { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-bottom: 14px; font-family: 'Barlow', sans-serif; font-size: 0.8em; color: var(--text-dim); }
         .rf-hint { font-family: 'Barlow', sans-serif; font-size: 0.72em; color: var(--text-dim); margin-top: 5px; text-align: center; line-height: 1.4; }
         .calc-item input,
         .calc-item select {
@@ -6479,16 +6477,32 @@ var BA_STYLES = [
                  - 0.00000728 * ob * ob * ob + 0.000063293 * fb * fb * fb;
         }
         var _refr = null;
-        // An SG typed as a gravity: 1.042, or the "42" shorthand some people use
-        function refrAsSG(v) { return v < 2 ? v : 1 + v / 1000; }
+        // Like the other gravity boxes, the number says what it is: 1.xxx is SG, anything else (12.5, 7.0) is
+        // degrees Brix, or Plato when the toggle says so. A hydrometer SG original needs no correction factor;
+        // Brix readings are refractometer readings and get it. In Plato mode nothing is divided by it.
+        var _rfScale = 'brix';
+        function setRefrScale(sc) {
+            _rfScale = sc;
+            document.getElementById('rf_sc_brix').classList.toggle('active', sc === 'brix');
+            document.getElementById('rf_sc_plato').classList.toggle('active', sc === 'plato');
+            doRefr();
+        }
+        function refrTag(v) {
+            if (isNaN(v) || v <= 0) return ' ';
+            return v < 2 ? 'read as SG' : ('read as °' + (_rfScale === 'plato' ? 'Plato' : 'Brix'));
+        }
         function doRefr() {
             var res = document.getElementById('rf_res'), act = document.getElementById('rf_actions');
-            var ogUnit = document.getElementById('rf_ogunit').value;
-            var fbUnit = document.getElementById('rf_fbunit').value;
             var ogRaw = parseFloat(document.getElementById('rf_og').value);
             var fbRaw = parseFloat(document.getElementById('rf_fb').value);
-            var wcf = parseFloat(document.getElementById('rf_wcf').value);
+            var wcfIn = parseFloat(document.getElementById('rf_wcf').value);
             var formula = document.getElementById('rf_formula').value;
+            var plato = _rfScale === 'plato';
+            document.getElementById('rf_og_as').innerText = refrTag(ogRaw);
+            document.getElementById('rf_fb_as').innerText = refrTag(fbRaw);
+            var wcfEl = document.getElementById('rf_wcf');
+            wcfEl.disabled = plato; wcfEl.style.opacity = plato ? '0.45' : '';
+            document.getElementById('rf_wcf_note').innerText = plato ? 'Not used in Plato mode' : 'Applied to refractometer (Brix) readings';
             _refr = null; act.style.display = 'none';
             function show(msg, ok) {
                 res.style.display = 'block';
@@ -6499,29 +6513,28 @@ var BA_STYLES = [
             }
             if (isNaN(ogRaw) && isNaN(fbRaw)) { res.style.display = 'none'; return; }
             if (isNaN(ogRaw) || isNaN(fbRaw)) { show('ENTER ORIGINAL GRAVITY AND CURRENT READING', false); return; }
+            var wcf = plato ? 1 : wcfIn;
             if (!(wcf >= 0.9 && wcf <= 1.2)) { show('WORT CORRECTION FACTOR SHOULD BE ABOUT 1.00&ndash;1.10', false); return; }
             if (ogRaw <= 0 || fbRaw <= 0) { show('READINGS MUST BE POSITIVE', false); return; }
+            // an SG has to be a believable one; 1.5 is neither an SG nor a Brix reading
+            var bad = function(v) { return v < 2 && (v < 0.98 || v > 1.2); };
+            if (bad(ogRaw)) { show('ORIGINAL GRAVITY ' + ogRaw + ' IS NOT A BELIEVABLE SG (TRY 1.048) OR BRIX (TRY 12.0)', false); return; }
+            if (bad(fbRaw)) { show('CURRENT READING ' + fbRaw + ' IS NOT A BELIEVABLE SG (TRY 1.020) OR BRIX (TRY 7.0)', false); return; }
 
-            // A gravity typed into a Brix box (or the reverse) is the commonest slip, so say so instead of guessing
-            if (ogUnit !== 'sg' && ogRaw < 2) { show('ORIGINAL GRAVITY LOOKS LIKE AN SG (' + ogRaw + '). SWITCH ITS UNIT TO SG, OR ENTER &deg;BRIX / &deg;PLATO', false); return; }
-            if (ogUnit === 'sg' && ogRaw >= 2 && ogRaw < 1000) { show('ORIGINAL SG SHOULD BE LIKE 1.048', false); return; }
-            if (fbUnit === 'brix' && fbRaw < 2) { show('CURRENT READING LOOKS LIKE AN SG (' + fbRaw + '). SWITCH ITS UNIT TO SG, OR ENTER THE &deg;BRIX VALUE', false); return; }
-            if (fbUnit === 'sg' && (fbRaw >= 2 && fbRaw < 1000)) { show('CURRENT SG SHOULD BE LIKE 1.025', false); return; }
-
-            // Everything goes into the formula as the refractometer would have shown it in degrees Brix.
-            // A hydrometer SG or a Plato original has no refractometer error, so it gets no correction factor.
+            // Everything goes into the formula in degrees Brix. A hydrometer SG original carries no refractometer
+            // error, so it gets no correction factor; a Brix original and every current reading do.
+            var ogIsSG = ogRaw < 2, fbIsSG = fbRaw < 2;
             var ogSG, ob;
-            if (ogUnit === 'sg')         { ogSG = refrAsSG(ogRaw); ob = toP_func(ogSG); }
-            else if (ogUnit === 'plato') { ob = ogRaw; ogSG = toSG_func(ob); }
-            else                         { ob = ogRaw / wcf; ogSG = toSG_func(ob); }
-            var fbBrix = (fbUnit === 'sg') ? toP_func(refrAsSG(fbRaw)) : fbRaw;   // an SG scale is the Brix scale rewritten
+            if (ogIsSG) { ogSG = ogRaw; ob = toP_func(ogSG); }
+            else        { ob = ogRaw / wcf; ogSG = toSG_func(ob); }
+            var fbBrix = fbIsSG ? toP_func(fbRaw) : fbRaw;   // an SG scale is the Brix scale rewritten
             var fbc = fbBrix / wcf;
 
             if (ob > 40 || fbc > 40) { show('READING OUT OF RANGE', false); return; }
             if (fbc > ob + 0.0001) { show('CURRENT READING CANNOT BE HIGHER THAN THE ORIGINAL', false); return; }
             var fgSG = refrSG(ob, fbc, formula);
             var ogP = toP_func(ogSG), fgP = toP_func(fgSG);
-            if (!(fgSG > 0.98 && fgSG < 1.2)) { show('THOSE READINGS GIVE AN IMPOSSIBLE GRAVITY (' + fgSG.toFixed(3) + '). CHECK THE UNITS', false); return; }
+            if (!(fgSG > 0.98 && fgSG < 1.2)) { show('THOSE READINGS GIVE AN IMPOSSIBLE GRAVITY (' + fgSG.toFixed(3) + '). CHECK THE NUMBERS', false); return; }
             var abv = (ogP - fgP) / (2.0665 - 0.010665 * ogP);
             var abvSimple = (ogSG - fgSG) * 131.25;
             var abw = abv * 0.79336;
@@ -6530,28 +6543,17 @@ var BA_STYLES = [
             var re = 0.1808 * ogP + 0.8192 * fgP;
             var ratt = (ogP - re) / ogP * 100;
             _refr = { og: ogSG, fg: fgSG, abv: abv };
+            var unitName = plato ? '°Plato' : '°Brix';
             var dim = 'style="color:var(--text-dim); font-weight:normal; font-size:0.75em;"';
             show(abv.toFixed(2) + '% ABV'
                 + '<br><small ' + dim + '>Current gravity ' + fgSG.toFixed(3) + ' SG (' + fgP.toFixed(1) + ' &deg;P)'
                 + ' &middot; OG ' + ogSG.toFixed(3) + ' SG (' + ogP.toFixed(1) + ' &deg;P)</small>'
                 + '<br><small ' + dim + '>' + abw.toFixed(2) + '% ABW &middot; ' + att.toFixed(1) + '% apparent / '
-                + ratt.toFixed(1) + '% real attenuation &middot; ' + abvSimple.toFixed(2) + '% ABV (simple 131.25 method)</small>', true);
+                + ratt.toFixed(1) + '% real attenuation &middot; ' + abvSimple.toFixed(2) + '% ABV (simple 131.25 method)</small>'
+                + '<br><small ' + dim + '>Used: OG ' + ogRaw + (ogIsSG ? ' SG' : ' ' + unitName) + ' &middot; current ' + fbRaw + (fbIsSG ? ' SG' : ' ' + unitName)
+                + (plato ? ' &middot; no correction factor' : ' &middot; factor ' + wcf) + '</small>', true);
             act.style.display = 'block';
             document.getElementById('rf_saved').textContent = '';
-        }
-        // Switching reading type (Brix / SG / Plato) starts the calculator over: a number typed for one scale
-        // means nothing on another. Both boxes follow the one that was changed so they always share a model
-        // (°Plato on the original goes with a Brix current reading). The correction factor and formula are kept.
-        function refrUnitChanged(which) {
-            var og = document.getElementById('rf_ogunit'), fb = document.getElementById('rf_fbunit');
-            if (which === 'og') fb.value = (og.value === 'sg') ? 'sg' : 'brix';
-            else if (fb.value === 'sg') og.value = 'sg';
-            else if (og.value === 'sg') og.value = 'brix';
-            document.getElementById('rf_og').value = '';
-            document.getElementById('rf_fb').value = '';
-            document.getElementById('rf_saved').textContent = '';
-            _refr = null;
-            doRefr();   // nothing entered, so this hides the result and the save button
         }
         function refrUseRecipe() {
             var v = (typeof ogEffective === 'function') ? parseFloat(ogEffective()) : NaN;
@@ -6562,9 +6564,6 @@ var BA_STYLES = [
                 alert('No original gravity found in the open recipe.');
                 return;
             }
-            var fbU = document.getElementById('rf_fbunit');
-            if (fbU.value !== 'sg') { fbU.value = 'sg'; document.getElementById('rf_fb').value = ''; }   // a Brix number is wrong on the SG scale
-            document.getElementById('rf_ogunit').value = 'sg';
             document.getElementById('rf_og').value = (v < 2 ? v : 1 + v / 1000).toFixed(3);
             doRefr();
         }
@@ -7780,27 +7779,28 @@ var BA_STYLES = [
 
             <div class="highlight-box" id="refr-box" style="margin-top:18px;">
                 <h3 style="margin:0 0 4px; color:var(--text);">Refractometer &mdash; Fermenting Beer</h3>
-                <div style="font-size:0.8em; color:var(--text-dim); margin-bottom:12px;">Alcohol skews a refractometer, so a reading taken mid-fermentation must be corrected before it means anything. Enter the original gravity and what the refractometer reads now.</div>
+                <div style="font-size:0.8em; color:var(--text-dim); margin-bottom:12px;">Alcohol skews a refractometer, so a reading taken mid-fermentation must be corrected before it means anything. Enter the original gravity and what the refractometer reads now; the number tells the calculator whether it is SG or Brix.</div>
+                <div class="rf-scale">
+                    <span>Readings like 12.5 or 7.0 are</span>
+                    <span class="circle-toggle"><button class="circle-opt active" id="rf_sc_brix" onclick="setRefrScale('brix')">&deg;Brix</button><button class="circle-opt" id="rf_sc_plato" onclick="setRefrScale('plato')">&deg;Plato</button></span>
+                    <span>&mdash; readings like 1.048 are always SG</span>
+                </div>
                 <div class="rf-grid">
                     <div class="calc-item">
                         <label>Original Gravity</label>
-                        <div class="rf-pair">
-                            <input type="number" id="rf_og" placeholder="e.g. 12.0" step="any" oninput="doRefr()">
-                            <select id="rf_ogunit" onchange="refrUnitChanged('og')" aria-label="Original gravity unit"><option value="brix">&deg;Brix</option><option value="sg">SG</option><option value="plato">&deg;Plato</option></select>
-                        </div>
+                        <input type="number" id="rf_og" placeholder="e.g. 1.048 or 12.0" step="any" oninput="doRefr()">
+                        <div class="rf-hint"><span id="rf_og_as">&nbsp;</span></div>
                         <button type="button" class="recipe-btn" style="margin-top:6px;" onclick="refrUseRecipe()">Use recipe OG</button>
                     </div>
                     <div class="calc-item">
                         <label>Current Reading</label>
-                        <div class="rf-pair">
-                            <input type="number" id="rf_fb" placeholder="e.g. 7.0" step="any" oninput="doRefr()">
-                            <select id="rf_fbunit" onchange="refrUnitChanged('fb')" aria-label="Current reading unit"><option value="brix">&deg;Brix</option><option value="sg">SG</option></select>
-                        </div>
-                        <div class="rf-hint">What the refractometer shows now. Changing either unit switches both boxes to the same model and clears the readings.</div>
+                        <input type="number" id="rf_fb" placeholder="e.g. 7.0 or 1.020" step="any" oninput="doRefr()">
+                        <div class="rf-hint"><span id="rf_fb_as">&nbsp;</span></div>
                     </div>
                     <div class="calc-item">
                         <label>Wort Correction Factor</label>
                         <input type="number" id="rf_wcf" value="1.04" step="0.01" oninput="doRefr()">
+                        <div class="rf-hint" id="rf_wcf_note">Applied to refractometer (Brix) readings</div>
                     </div>
                     <div class="calc-item">
                         <label>Formula</label>
@@ -7816,7 +7816,7 @@ var BA_STYLES = [
                     <button type="button" class="recipe-btn" onclick="refrSaveRecipe()">Save to open recipe (measured OG / FG)</button>
                     <div id="rf_saved" style="font-size:0.8em; color:var(--text-dim); margin-top:4px;"></div>
                 </div>
-                <div style="font-size:0.75em; color:var(--text-dim); margin-top:10px;">Brix readings are divided by the wort correction factor (1.04 is typical; calibrate yours against a hydrometer). If your original gravity came from a hydrometer, set its unit to SG or &deg;Plato; those get no correction factor. Terrill cubic is the most accurate across typical homebrew and craft ranges (up to ~25 &deg;Brix). Results are estimates &mdash; confirm key readings with a hydrometer.</div>
+                <div style="font-size:0.75em; color:var(--text-dim); margin-top:10px;">Brix readings are divided by the wort correction factor (1.04 is typical; calibrate yours against a hydrometer). An original gravity typed as SG (1.048) is treated as a hydrometer reading and gets no correction factor. Switch the toggle to &deg;Plato if your numbers are Plato rather than refractometer Brix. Terrill cubic is the most accurate across typical homebrew and craft ranges (up to ~25 &deg;Brix). Results are estimates &mdash; confirm key readings with a hydrometer.</div>
             </div>
         </div>
 
