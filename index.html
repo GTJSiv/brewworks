@@ -6540,8 +6540,13 @@ var BA_STYLES = [
             document.getElementById('rf_saved').textContent = '';
         }
         // Switching reading type (Brix / SG / Plato) starts the calculator over: a number typed for one scale
-        // means nothing on another. The chosen units, correction factor and formula are kept.
-        function refrUnitChanged() {
+        // means nothing on another. Both boxes follow the one that was changed so they always share a model
+        // (°Plato on the original goes with a Brix current reading). The correction factor and formula are kept.
+        function refrUnitChanged(which) {
+            var og = document.getElementById('rf_ogunit'), fb = document.getElementById('rf_fbunit');
+            if (which === 'og') fb.value = (og.value === 'sg') ? 'sg' : 'brix';
+            else if (fb.value === 'sg') og.value = 'sg';
+            else if (og.value === 'sg') og.value = 'brix';
             document.getElementById('rf_og').value = '';
             document.getElementById('rf_fb').value = '';
             document.getElementById('rf_saved').textContent = '';
@@ -6557,6 +6562,8 @@ var BA_STYLES = [
                 alert('No original gravity found in the open recipe.');
                 return;
             }
+            var fbU = document.getElementById('rf_fbunit');
+            if (fbU.value !== 'sg') { fbU.value = 'sg'; document.getElementById('rf_fb').value = ''; }   // a Brix number is wrong on the SG scale
             document.getElementById('rf_ogunit').value = 'sg';
             document.getElementById('rf_og').value = (v < 2 ? v : 1 + v / 1000).toFixed(3);
             doRefr();
@@ -7779,7 +7786,7 @@ var BA_STYLES = [
                         <label>Original Gravity</label>
                         <div class="rf-pair">
                             <input type="number" id="rf_og" placeholder="e.g. 12.0" step="any" oninput="doRefr()">
-                            <select id="rf_ogunit" onchange="refrUnitChanged()" aria-label="Original gravity unit"><option value="brix">&deg;Brix</option><option value="sg">SG</option><option value="plato">&deg;Plato</option></select>
+                            <select id="rf_ogunit" onchange="refrUnitChanged('og')" aria-label="Original gravity unit"><option value="brix">&deg;Brix</option><option value="sg">SG</option><option value="plato">&deg;Plato</option></select>
                         </div>
                         <button type="button" class="recipe-btn" style="margin-top:6px;" onclick="refrUseRecipe()">Use recipe OG</button>
                     </div>
@@ -7787,9 +7794,9 @@ var BA_STYLES = [
                         <label>Current Reading</label>
                         <div class="rf-pair">
                             <input type="number" id="rf_fb" placeholder="e.g. 7.0" step="any" oninput="doRefr()">
-                            <select id="rf_fbunit" onchange="refrUnitChanged()" aria-label="Current reading unit"><option value="brix">&deg;Brix</option><option value="sg">SG</option></select>
+                            <select id="rf_fbunit" onchange="refrUnitChanged('fb')" aria-label="Current reading unit"><option value="brix">&deg;Brix</option><option value="sg">SG</option></select>
                         </div>
-                        <div class="rf-hint">What the refractometer shows now. Pick SG only if your meter has an SG scale. Changing a unit clears the readings.</div>
+                        <div class="rf-hint">What the refractometer shows now. Changing either unit switches both boxes to the same model and clears the readings.</div>
                     </div>
                     <div class="calc-item">
                         <label>Wort Correction Factor</label>
