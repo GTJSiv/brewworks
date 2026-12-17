@@ -654,6 +654,7 @@
         }
 
         .hop-input-row input:focus { border-color: var(--blue); }
+        .hop-input-row select { flex: 1; min-width: 70px; font-size: 0.95em; font-weight: 700; padding: 10px 2px; border: 1px solid var(--border2); border-radius: 6px; background: var(--bg); color: var(--text); outline: none; }
 
         input[type=text] {
             background: var(--bg);
@@ -814,6 +815,9 @@
         }
 
         .opt-choice { display: flex; gap: 4px; flex-shrink: 0; }
+        .bitt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-top: 10px; }
+        .bitt-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 0.8em; color: var(--text-dim, var(--text)); }
+        .bitt-grid input { width: 100%; box-sizing: border-box; }
         .snd-box { padding-top: 12px; padding-bottom: 12px; }
         .snd-head {
             display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: none; padding: 0;
@@ -2057,6 +2061,21 @@
         .circle-opt.active { background:#2ecc71; border-color:#2ecc71; color:#000; }
 
         /* -- CREDIT -- */
+        /* version label: bottom right, above the credit, readable but out of the way (it never blocks a tap) */
+        .app-ver {
+            position: fixed;
+            bottom: 30px;
+            right: 18px;
+            z-index: 5;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.8em;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--text-dim);
+            opacity: 0.85;
+            pointer-events: none;
+            user-select: none;
+        }
         .credit {
             position: fixed;
             bottom: 12px;
@@ -2172,6 +2191,7 @@
 
             /* -- Credit -- */
             .credit { font-size: 0.58em; bottom: 6px; right: 10px; }
+            .app-ver { font-size: 0.72em; bottom: 20px; right: 10px; }
         }
 
         /* -- Phone (&le; 480px) -- */
@@ -2297,6 +2317,11 @@
     </style>
 
     <script>
+        // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
+        // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
+        // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
+        var APP_VERSION = '4.0';
+
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
         var wakeLock = null;
@@ -2468,8 +2493,11 @@
         // -- SETTINGS -------------------------------------------------------------
 
         var SETTINGS_KEY = 'brewery_settings';
+        var BITT_DEFAULT = { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10 };
+        var HOP_FORMS = ['PELLET', 'PLUG', 'LEAF'];
         var settings = { theme: 'dark', volUnit: 'GAL', storageMode: 'local', folderName: '',
                          iodinePpm: 12.5, yeastReminder: true, vibrate: true,
+                         bitt: { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10 },
                          custom: { malts: [], hops: [], yeasts: [] } };
 
         function loadSettings() {
@@ -2489,6 +2517,7 @@
                     settings.yeastReminder = s.yeastReminder !== false;
                     settings.vibrate = s.vibrate !== false;
                     settings.custom = cleanCustom(s.custom);
+                    settings.bitt = cleanBitt(s.bitt);
                     settings.storagePrompted = s.storagePrompted === true;
                     if (s.baseWater && typeof s.baseWater === 'object') settings.baseWater = s.baseWater;
                     if (hadGitHub) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) {} }
@@ -2617,6 +2646,7 @@
                 if (s.theme === 'light' || s.theme === 'dark') settings.theme = s.theme;
                 if (s.volUnit === 'GAL' || s.volUnit === 'BBL') settings.volUnit = s.volUnit;
                 if (s.custom) mergeCustomIngredients(s.custom);
+                if (s.bitt) settings.bitt = cleanBitt(s.bitt);
                 try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) {}
             }
             if (d.session) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(d.session)); } catch(e) {} }
@@ -2806,6 +2836,7 @@
         }
 
         function renderOptions() {
+            if (typeof applyBittUI === 'function') applyBittUI();
             var linked = settings.storageMode === 'folder' && !!settings.folderName;
             var path = document.getElementById('opt-folder-path');
             if (path) {
@@ -3814,6 +3845,34 @@ var BA_STYLES = [
             if (on) buzz(150); else stopBuzz();
         }
 
+        function applyBittUI() {
+            var b = cleanBitt(settings.bitt);
+            var a = document.getElementById('opt-bitt-on'), c = document.getElementById('opt-bitt-off');
+            if (a) a.classList.toggle('active', b.apply);
+            if (c) c.classList.toggle('active', !b.apply);
+            ['fw', 'mash', 'pellet', 'plug', 'leaf'].forEach(function (k) {
+                var e = document.getElementById('bitt_' + k);
+                if (e && document.activeElement !== e) e.value = b[k];
+                if (e) e.disabled = !b.apply;
+            });
+        }
+        function bittChanged() {
+            settings.bitt = cleanBitt(settings.bitt);
+            saveSettings(); applyBittUI();
+            if (typeof refreshHopIBUs === 'function') refreshHopIBUs();
+            if (typeof renderHops === 'function') renderHops();
+            if (typeof renderBuildBanner === 'function') renderBuildBanner();
+        }
+        function setBittApply(on) { settings.bitt = cleanBitt(settings.bitt); settings.bitt.apply = !!on; bittChanged(); }
+        function setBittVal(k, v) {
+            settings.bitt = cleanBitt(settings.bitt);
+            var n = parseFloat(v);
+            settings.bitt[k] = (isFinite(n) && n >= -100 && n <= 100) ? n : BITT_DEFAULT[k];
+            bittChanged();
+            var e = document.getElementById('bitt_' + k); if (e) e.value = settings.bitt[k];
+        }
+        function resetBitt() { settings.bitt = cleanBitt(BITT_DEFAULT); bittChanged(); }
+
         function applyReminderUI() {
             var on = settings.yeastReminder !== false;
             var a = document.getElementById('opt-yeast-on'), b = document.getElementById('opt-yeast-off');
@@ -4515,6 +4574,28 @@ var BA_STYLES = [
             return m > 0 ? m : 60;
         }
 
+        // Bitterness adjustments, matching BeerSmith's Bitterness settings (defaults are the owner's BeerSmith values)
+        function cleanBitt(b) {
+            var o = {}, src = (b && typeof b === 'object') ? b : {};
+            Object.keys(BITT_DEFAULT).forEach(function (k) {
+                if (k === 'apply') { o.apply = src.apply === undefined ? true : src.apply !== false; return; }
+                var v = parseFloat(src[k]);
+                o[k] = (isFinite(v) && v >= -100 && v <= 100) ? Math.round(v * 100) / 100 : BITT_DEFAULT[k];
+            });
+            return o;
+        }
+        function hopForm(h) { return HOP_FORMS.indexOf(h && h.form) >= 0 ? h.form : 'PELLET'; }
+        // Multiplier on a hop's plain Tinseth figure, and the plain-words reasons behind it
+        function bittAdjust(h) {
+            var b = cleanBitt(settings.bitt);
+            if (!b.apply) return { mult: 1, notes: [] };
+            var f = hopForm(h), pct = b[f.toLowerCase()], mult = 1 + pct / 100, notes = [];
+            if (pct) notes.push((pct > 0 ? '+' : '') + pct + '% ' + f.toLowerCase());
+            if (h.type === 'FW') { mult *= 1 + b.fw / 100; if (b.fw) notes.push((b.fw > 0 ? '+' : '') + b.fw + '% first wort'); }
+            if (h.type === 'MASH') { mult *= 1 + b.mash / 100; if (b.mash) notes.push(b.mash + '% mash hop'); }
+            return { mult: mult, notes: notes };
+        }
+
         // IBU one hop adds (null when it cannot be worked out)
         function hopIBU(h, gal, sg, boilMin) {
             var aa = parseFloat(h.aa);
@@ -4525,6 +4606,7 @@ var BA_STYLES = [
             // a boil addition cannot be boiled for longer than the boil lasts
             if (h.type === 'BOIL') t = Math.min(parseFloat(h.time) || 0, boilMin > 0 ? boilMin : 1e9);
             else if (h.type === 'FW') t = boilMin;
+            else if (h.type === 'MASH' && h.kind === 'HOP' && cleanBitt(settings.bitt).apply) t = boilMin;   // counted at its adjusted share, like BeerSmith
             else if (h.type === 'WP') {
                 var tc = wpTempC(h);
                 if (tc === null) return null;
@@ -4533,13 +4615,14 @@ var BA_STYLES = [
             if (t <= 0) return null;
             var bigness = 1.65 * Math.pow(0.000125, sg - 1);
             var btf = (1 - Math.exp(-0.04 * t)) / 4.15;
-            return (aa / 100 * oz * 7490 / gal) * bigness * btf;
+            return (aa / 100 * oz * 7490 / gal) * bigness * btf * bittAdjust(h).mult;
         }
 
         // What one addition contributes to the beer's IBU, for its card in the Boil Sequence. Uses the same
         // calculation as the recipe total, so the cards add up to the figure in the banner.
         function hopIbuInfo(h) {
-            if (h.type !== 'BOIL' && h.type !== 'FW' && h.type !== 'FLAME' && h.type !== 'WP') return null;   // sanitize, mash and cold-side items carry none
+            var mashHop = h.type === 'MASH' && h.kind === 'HOP' && cleanBitt(settings.bitt).apply;
+            if (h.type !== 'BOIL' && h.type !== 'FW' && h.type !== 'FLAME' && h.type !== 'WP' && !mashHop) return null;   // sanitize, minerals and cold-side items carry none
             var gal = batchGal(), sg = gravSG(ogEffective()) || gravSG(build.ogMeas);
             if (gal === null || sg === null) return { text: '-- IBU', cls: 'na', title: 'Add a batch volume and an OG in Edit Recipe to see how many IBU this hop adds' };
             if (h.type === 'FLAME') return { text: '0 IBU', cls: 'zero', title: 'Flameout additions are not counted toward the IBU' };
@@ -4547,7 +4630,8 @@ var BA_STYLES = [
             if (h.type === 'WP' && wpTempC(h) === null) return { text: '0 IBU', cls: 'zero', title: 'No whirlpool temperature yet, so this adds nothing. Set one with the pencil button.' };
             var v = hopIBU(h, gal, sg, boilLengthMin());
             if (v === null) return { text: '-- IBU', cls: 'na', title: 'Add a weight to see its IBU' };
-            return { text: (v > 0 && v < 0.05 ? '<0.1' : (Math.round(v * 10) / 10).toFixed(1)) + ' IBU', cls: '', title: 'About how many IBU this addition adds to the finished beer (Tinseth)' };
+            var ad = bittAdjust(h).notes;
+            return { text: (v > 0 && v < 0.05 ? '<0.1' : (Math.round(v * 10) / 10).toFixed(1)) + ' IBU', cls: '', title: 'About how many IBU this addition adds to the finished beer (Tinseth' + (ad.length ? ', with ' + ad.join(', ') : '') + ')' };
         }
 
         // Repaint the IBU on every hop card already on screen (batch size, OG, boil length or an edit changed it)
@@ -4936,6 +5020,9 @@ var BA_STYLES = [
                 item.name = (document.getElementById('m_name').value || 'MASH HOP').toUpperCase();
                 item.lbs  = document.getElementById('m_lbs').value || 0;
                 item.oz   = document.getElementById('m_oz').value || 0;
+                item.aa   = document.getElementById('m_aa').value || '';
+                item.form = document.getElementById('m_form').value || 'PELLET';
+                if (parseFloat(item.aa) > 30) { setSaveIndicator('AA % should be under 30. Check the number'); return; }
             } else {
                 var min = null;
                 for (var i = 0; i < MASH_MINERALS.length; i++) {
@@ -5146,7 +5233,7 @@ var BA_STYLES = [
                 hops: hops.map(function(h) {
                     return { name: h.name, lbs: h.lbs, oz: h.oz, aa: h.aa, time: h.time,
                              steep: h.steep, type: h.type, kind: h.kind, temp: h.temp, tempUnit: h.tempUnit,
-                             amt: h.amt, unit: h.unit, permanent: !!h.permanent, days: h.days, note: h.note };
+                             amt: h.amt, unit: h.unit, permanent: !!h.permanent, days: h.days, note: h.note, form: h.form };
                 })
             };
             if (dupIdx !== -1) list[dupIdx] = rec; else list.push(rec);
@@ -5254,6 +5341,7 @@ var BA_STYLES = [
                           temp: cleanVal(h.temp, 12), tempUnit: (h.tempUnit === 'C' || h.tempUnit === 'F') ? h.tempUnit : '',
                           amt: cleanVal(h.amt, 12), unit: cleanStr(h.unit, 8), permanent: h.permanent === true,
                           days: cleanVal(h.days, 8), note: cleanStr(h.note, 60) };
+                if (HOP_FORMS.indexOf(h.form) >= 0) o.form = h.form;
                 if (h.kind === 'HOP' || h.kind === 'MIN' || h.kind === 'CUSTOM' || h.kind === 'DRY' || h.kind === 'ADD') o.kind = h.kind;
                 hopsOut.push(o);
             });
@@ -5512,7 +5600,7 @@ var BA_STYLES = [
                 return { id: base + i, name: h.name, lbs: h.lbs, oz: h.oz, aa: h.aa, time: h.time,
                          steep: h.steep, type: h.type, kind: h.kind, temp: h.temp, tempUnit: h.tempUnit,
                          amt: h.amt, unit: h.unit, trigger: false, done: false,
-                         permanent: !!h.permanent, days: h.days, note: h.note };
+                         permanent: !!h.permanent, days: h.days, note: h.note, form: h.form };
             });
             // Recipes saved before the auto-SANITIZE step still get the reminder
             if (needsSanitize() &&
@@ -6072,7 +6160,7 @@ var BA_STYLES = [
             var aa = document.getElementById('h_aa').value || '';
             if (parseFloat(aa) > 30) { setSaveIndicator('AA % should be under 30. Check the number'); return; }
             var entryT = (type === 'BOIL') ? t : 0;
-            var newHop = { id: Date.now(), name: n, lbs: l, oz: o, aa: aa, time: entryT, steep: t, type: type, trigger: false, done: false };
+            var newHop = { id: Date.now(), name: n, lbs: l, oz: o, aa: aa, time: entryT, steep: t, type: type, trigger: false, done: false, form: (document.getElementById('h_form') || {}).value || 'PELLET' };
             hops.push(newHop);
             // Auto-add SANITIZE with the first hot-side addition
             if (!hops.find(h => h.type === 'SANITIZE')) {
@@ -6165,7 +6253,7 @@ var BA_STYLES = [
                     // Mash items are a checklist, not a countdown &mdash; no timer reset
                     div.style.cursor = 'default';
                     nameDisplay = (h.kind === 'HOP') ? weightLabel(h.lbs, h.oz) + ' ' + h.name : h.name;
-                    suffix  = (h.kind === 'HOP') ? 'MASH HOP' : '@MASH-IN';
+                    suffix  = (h.kind === 'HOP') ? 'MASH HOP' + (isFinite(parseFloat(h.aa)) ? ' &middot; ' + parseFloat(h.aa) + '% AA' : '') + (hopForm(h) !== 'PELLET' ? ' &middot; ' + hopForm(h).toLowerCase() : '') : '@MASH-IN';
                     valText = (h.kind === 'HOP') ? 'MASH' : (h.amt + ' ' + h.unit);
                 } else {
                     div.style.cursor = 'pointer';
@@ -6177,6 +6265,7 @@ var BA_STYLES = [
                                (h.type === 'WP' ? (wpTempC(h) !== null ? ' @ ' + h.temp + '\u00b0' + (h.tempUnit === 'C' ? 'C' : 'F') : ' \u00b7 no temp') : '') + ")";
                     var aaNum = parseFloat(h.aa);
                     if (isFinite(aaNum)) suffix += ' &middot; ' + aaNum + '% AA';
+                    if (h.type !== 'SANITIZE' && hopForm(h) !== 'PELLET') suffix += ' &middot; ' + hopForm(h).toLowerCase();
                     nameDisplay = (h.type === 'SANITIZE') ? h.name : weightLabel(h.lbs, h.oz) + ' ' + h.name;
                     valText = '--:--';
                 }
@@ -6408,6 +6497,7 @@ var BA_STYLES = [
                 if (h.kind === 'HOP') {
                     body.appendChild(field('Hop', el('input', { type: 'text', id: 'he-name', maxLength: 40, value: h.name })));
                     body.appendChild(pair(field('Lbs', num('he-lbs', h.lbs)), field('Oz', num('he-oz', h.oz))));
+                    body.appendChild(pair(field('AA %', num('he-aa', h.aa, '0')), field('Form', sel('he-form', [['PELLET', 'Pellet'], ['PLUG', 'Plug'], ['LEAF', 'Leaf']], hopForm(h)))));
                 } else if (h.kind === 'MIN') {
                     var cur = '';
                     MASH_MINERALS.forEach(function (m) { if (m.name === h.name) cur = m.key; });
@@ -6436,6 +6526,7 @@ var BA_STYLES = [
                 body.appendChild(field('Type', sel('he-type', Object.keys(HOP_TYPE_LABEL).map(function (k) { return [k, HOP_TYPE_LABEL[k]]; }), h.type)));
                 body.appendChild(pair(field('Name', el('input', { type: 'text', id: 'he-name', maxLength: 40, value: h.name })), field('AA %', num('he-aa', h.aa, '0'))));
                 body.appendChild(pair(field('Lbs', num('he-lbs', h.lbs)), field('Oz', num('he-oz', h.oz))));
+                body.appendChild(field('Form', sel('he-form', [['PELLET', 'Pellet'], ['PLUG', 'Plug'], ['LEAF', 'Leaf']], hopForm(h))));
                 var minWrap = field('Minutes', num('he-min', h.type === 'BOIL' ? h.time : h.steep));
                 minWrap.id = 'he-min-wrap';
                 body.appendChild(minWrap);
@@ -6483,6 +6574,8 @@ var BA_STYLES = [
                 } else if (h.kind === 'HOP') {
                     h.name = (g('he-name').trim() || 'MASH HOP').toUpperCase();
                     h.lbs = g('he-lbs') || 0; h.oz = g('he-oz') || 0;
+                    if (parseFloat(g('he-aa')) > 30) { bad('AA % should be under 30.'); return; }
+                    h.aa = g('he-aa') || ''; h.form = g('he-form') || 'PELLET';
                 } else {
                     h.name = (g('he-name').trim() || 'ADDITION').toUpperCase();
                     h.amt = g('he-amt') || 0; h.unit = g('he-unit');
@@ -6509,6 +6602,7 @@ var BA_STYLES = [
                 if (parseFloat(g('he-aa')) > 30) { bad('AA % should be under 30.'); return; }
                 h.name = (g('he-name').trim() || 'HOPS').toUpperCase();
                 h.lbs = g('he-lbs') || 0; h.oz = g('he-oz') || 0; h.aa = g('he-aa') || '';
+                h.form = g('he-form') || 'PELLET';
                 h.type = newType;
                 h.time = newType === 'BOIL' ? mins : 0;
                 h.steep = mins;
@@ -8292,6 +8386,8 @@ var BA_STYLES = [
                             </div>
                             <div class="hop-input-row" id="m_hop_row" style="display:none;">
                                 <input type="number" id="m_lbs" placeholder="Lbs"><input type="number" id="m_oz" placeholder="Oz">
+                                <input type="number" id="m_aa" placeholder="AA%" step="any" min="0" onfocus="this.select()" onclick="this.select()">
+                                <select id="m_form" title="Hop form"><option value="PELLET">Pellet</option><option value="PLUG">Plug</option><option value="LEAF">Leaf</option></select>
                             </div>
                             <div style="display:flex; gap:5px; margin-top:10px;">
                                 <button class="calc-btn" onclick="addMashItem()" style="flex:1; background:var(--mash); font-size:1em; padding:12px 5px; min-width:0;">ADD TO MASH</button>
@@ -8326,6 +8422,7 @@ var BA_STYLES = [
                             <div class="hop-input-row" style="margin-top:0; margin-bottom:10px;">
                                 <input type="text" id="h_name" list="hop-list" autocomplete="off" onchange="onHopNameChange()" placeholder="Addition name..." style="flex:3; text-align:left; padding-left:10px; padding-right:10px; font-family:'Barlow',sans-serif; font-weight:500; font-size:0.95em;">
                                 <input type="number" id="h_aa" placeholder="AA%" step="any" min="0" style="flex:1;" onfocus="this.select()" onclick="this.select()">
+                                <select id="h_form" title="Hop form (changes the bitterness adjustment)" style="flex:1.1;"><option value="PELLET">Pellet</option><option value="PLUG">Plug</option><option value="LEAF">Leaf</option></select>
                             </div>
                             <div class="hop-input-row"><input type="number" id="h_lbs" placeholder="Lbs"><input type="number" id="h_oz" placeholder="Oz"><input type="number" id="h_time" placeholder="Min" title="Minutes left in the boil when this goes in"></div>
                             <div style="display:flex; gap:5px; margin-top:10px;">
@@ -8433,6 +8530,26 @@ var BA_STYLES = [
                         <button class="opt-btn" id="opt-vib-test" onclick="buzzAlarm(1)">Test</button>
                     </div>
                 </div>
+            </div>
+
+            <div class="highlight-box">
+                <label style="font-size:1.6em; font-family:'Barlow Condensed',sans-serif; font-weight:900; letter-spacing:0.04em; color:var(--text); display:block; margin-bottom:6px;">Bitterness</label>
+                <div class="opt-desc" style="margin-bottom:10px;">IBU uses the Tinseth formula. These adjustments match BeerSmith's Bitterness settings (set to yours). A positive number raises a hop's IBU, a negative one lowers it. Mash hops are counted as a full-length boil addition at the Mash Hop percentage.</div>
+                <div class="opt-row">
+                    <div class="opt-info"><div class="opt-name">Apply hop adjustments</div><div class="opt-desc">Off gives the plain Tinseth numbers and ignores mash hops.</div></div>
+                    <div class="opt-choice">
+                        <button class="opt-btn active" id="opt-bitt-on" onclick="setBittApply(true)">On</button>
+                        <button class="opt-btn" id="opt-bitt-off" onclick="setBittApply(false)">Off</button>
+                    </div>
+                </div>
+                <div class="bitt-grid" id="bitt-grid">
+                    <label>First wort %<input type="number" id="bitt_fw" step="any" inputmode="decimal" onchange="setBittVal('fw', this.value)"></label>
+                    <label>Mash hop %<input type="number" id="bitt_mash" step="any" inputmode="decimal" onchange="setBittVal('mash', this.value)"></label>
+                    <label>Pellet %<input type="number" id="bitt_pellet" step="any" inputmode="decimal" onchange="setBittVal('pellet', this.value)"></label>
+                    <label>Plug %<input type="number" id="bitt_plug" step="any" inputmode="decimal" onchange="setBittVal('plug', this.value)"></label>
+                    <label>Leaf %<input type="number" id="bitt_leaf" step="any" inputmode="decimal" onchange="setBittVal('leaf', this.value)"></label>
+                </div>
+                <div class="opt-choice" style="margin-top:10px;"><button class="opt-btn" id="opt-bitt-reset" onclick="resetBitt()">Reset to BeerSmith defaults</button></div>
             </div>
 
             <div class="highlight-box">
@@ -8677,6 +8794,8 @@ var BA_STYLES = [
         </div>
 
     </div>
+    <div class="app-ver" id="app-ver" aria-label="App version"></div>
+    <script>document.getElementById('app-ver').textContent = 'ver ' + APP_VERSION;</script>
     <a href="mailto:jsivley@gmail.com" class="credit" style="text-decoration:none; cursor:pointer;" title="Contact the developer">created by JSivley</a>
     <script id="shot-import">
 /* ===== Screenshot recipe import =====
@@ -9093,9 +9212,10 @@ function parseRecipeText(text) {
       if (!/[A-Za-z]{3}/.test(hname)) hname = bestStretch('hop', dropIconTokens(tidyName(unflip(rest).replace(/[\d.]+/g, ' '))));   // the name up to the first bracket or column, without the use words
       var oz = qty0.kind === 'oz' ? qty0.value : qty0.kind === 'g' ? qty0.value / 28.3495 : qty0.kind === 'lb' ? qty0.value * 16 : qty0.kind === 'kg' ? qty0.value * 35.274 : null;
       if (!hname || (oz === null && !qty0.missing)) { res.others.push({ raw: line }); continue; }
+      var form = /\b(?:leaf|whole(?:\s*(?:leaf|cone))?|cones?)\b/i.test(line) ? 'LEAF' : /\bplugs?\b/i.test(line) ? 'PLUG' : 'PELLET';
       if (!use) use = (time === 0 ? 'FLAME' : 'BOIL');
       if (use === 'BOIL' && time === 0) use = 'FLAME';
-      res.hops.push({ raw: line, name: hname, oz: oz === null ? null : round(oz, 2), unsure: !!lflag.uncertain, note: qty0.note || null, temp: wtemp, tempUnit: wunit, aa: aa, time: use === 'DRY' ? (days !== null ? days : time) : time, use: use, dryDays: days });
+      res.hops.push({ raw: line, name: hname, oz: oz === null ? null : round(oz, 2), unsure: !!lflag.uncertain, note: qty0.note || null, temp: wtemp, tempUnit: wunit, aa: aa, form: form, time: use === 'DRY' ? (days !== null ? days : time) : time, use: use, dryDays: days });
       continue;
     }
 
@@ -9531,6 +9651,9 @@ function renderRow(it) {
     if (it.kind === 'hop') {
       f.appendChild(weightPair(function () { return it.p.oz > 0 ? it.p.oz : 0; }, function (t) { it.p.oz = t ? round(t, 3) : null; }, it.p.unsure || (!(it.p.oz > 0) && it.p.use !== 'DRY')));
       f.appendChild(numField('AA %', it.p.aa, function (v) { it.p.aa = v; }));
+      var fm = el('label', 'shot-mini'); fm.appendChild(el('span', null, 'Form'));
+      var fsel = el('select'); [['PELLET', 'Pellet'], ['PLUG', 'Plug'], ['LEAF', 'Leaf']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; fsel.appendChild(op); });
+      fsel.value = it.p.form || 'PELLET'; fsel.onchange = function () { it.p.form = fsel.value; }; fm.appendChild(fsel); f.appendChild(fm);
       var us = el('label', 'shot-mini'); us.appendChild(el('span', null, 'Use'));
       var sel = el('select'); [['BOIL', 'Boil'], ['FW', 'First wort'], ['FLAME', 'Flameout'], ['WP', 'Whirlpool'], ['MASH', 'Mash'], ['DRY', 'Dry hop (cold side)']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; sel.appendChild(op); });
       sel.value = it.p.use || 'BOIL'; sel.onchange = function () { it.p.use = sel.value; renderReview(); }; us.appendChild(sel); f.appendChild(us);
@@ -9642,12 +9765,12 @@ function buildRecipe() {
     } else if (it.kind === 'hop' && c) {
       var d2 = c.data || c, nm = (d2.n || c.n).toUpperCase(), aa = (p.aa !== null && p.aa !== undefined) ? p.aa : (d2.aa || '');
       var tot = p.oz || 0, lb = Math.floor(tot / 16), oz = round(tot - lb * 16, 2);
-      if (p.use === 'DRY') { hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: 0, type: 'COLD', kind: 'DRY', days: p.time ? String(p.time) : '' }); return; }
+      if (p.use === 'DRY') { hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: 0, type: 'COLD', kind: 'DRY', days: p.time ? String(p.time) : '', form: p.form || 'PELLET' }); return; }
       var type = p.use === 'FW' ? 'FW' : p.use === 'FLAME' ? 'FLAME' : p.use === 'WP' ? 'WP' : p.use === 'MASH' ? 'MASH' : 'BOIL';
       var t = p.time || 0;
-      if (type === 'BOIL') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: t, steep: t, type: 'BOIL' });
-      else if (type === 'MASH') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: '', time: 0, steep: 0, type: 'MASH', kind: 'HOP' });
-      else hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: type === 'FW' ? 0 : (t || (type === 'WP' ? 20 : 10)), type: type,
+      if (type === 'BOIL') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: t, steep: t, type: 'BOIL', form: p.form || 'PELLET' });
+      else if (type === 'MASH') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: 0, type: 'MASH', kind: 'HOP', form: p.form || 'PELLET' });
+      else hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: type === 'FW' ? 0 : (t || (type === 'WP' ? 20 : 10)), type: type, form: p.form || 'PELLET',
                           temp: (type === 'WP' && p.temp > 0) ? String(p.temp) : '', tempUnit: (type === 'WP' && p.temp > 0) ? (p.tempUnit === 'C' ? 'C' : 'F') : '' });
     } else if (it.kind === 'yeast' && c) {
       var yn = c.n || c;
