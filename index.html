@@ -2222,6 +2222,8 @@
         button { cursor: pointer; }
         * { -webkit-overflow-scrolling: touch; }
 
+        .seq-note { margin: 10px 0 4px; padding: 9px 12px; border: 1px solid rgba(41,128,185,0.55); border-left: 4px solid var(--blue); border-radius: 8px; background: rgba(41,128,185,0.1); font-family: 'Barlow', sans-serif; font-size: 0.85em; line-height: 1.5; color: var(--text); }
+        .seq-note b { color: var(--text); }
         /* SHOT-IMPORT-CSS-BEGIN */
         .shot-modal { max-width: 760px; width: 94vw; max-height: 92vh; overflow-y: auto; text-align: left; }
         .shot-lead { font-family: 'Barlow', sans-serif; font-size: 0.85em; color: var(--text-dim); line-height: 1.5; margin: 4px 0 14px; }
@@ -2267,11 +2269,14 @@
             0%, 100% { background: transparent; color: var(--text-dim); border-color: var(--border2); box-shadow: none; }
             50% { background: var(--cold); color: #fff; border-color: var(--cold); box-shadow: 0 0 0 5px rgba(22,160,133,0.35), 0 0 16px rgba(22,160,133,0.7); }
         }
+        .shot-row-note { font-family: 'Barlow', sans-serif; font-size: 0.78em; color: #f1c40f; margin-top: 2px; }
+        .shot-pair { display: flex; gap: 8px; }
+        .shot-pair.flag input { border-color: #f1c40f; box-shadow: 0 0 0 1px rgba(241,196,15,0.4); }
         .shot-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .shot-btn { background: transparent; border: 1px solid var(--border2); color: var(--text-dim); border-radius: 5px; padding: 6px 10px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.8em; letter-spacing: 0.06em; cursor: pointer; min-height: 34px; }
         .shot-btn.pri { border-color: rgba(39,174,96,0.6); color: #5dba82; }
         .shot-panel { margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
-        .shot-pick { width: 100%; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+        .shot-pick { width: 100%; max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
         .shot-search { flex: 1 1 100%; }
         .shot-opt { display: flex; justify-content: space-between; gap: 8px; text-align: left; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 8px 10px; font-family: 'Barlow', sans-serif; font-size: 0.9em; cursor: pointer; min-height: 36px; }
         .shot-opt em { font-style: normal; color: var(--text-dim); font-size: 0.85em; }
@@ -2285,8 +2290,6 @@
         .shot-go:disabled { opacity: 0.4; cursor: not-allowed; }
         .opt-ing { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: 'Barlow', sans-serif; font-size: 0.88em; color: var(--text); }
         /* SHOT-IMPORT-CSS-END */
-        .seq-note { margin: 10px 0 4px; padding: 9px 12px; border: 1px solid rgba(41,128,185,0.55); border-left: 4px solid var(--blue); border-radius: 8px; background: rgba(41,128,185,0.1); font-family: 'Barlow', sans-serif; font-size: 0.85em; line-height: 1.5; color: var(--text); }
-        .seq-note b { color: var(--text); }
     </style>
 
     <script>
@@ -8647,13 +8650,16 @@ function round(v, d) { var m = Math.pow(10, d || 0); return Math.round(v * m) / 
 
 // ---------- matching ----------
 var NOISE = {
-  malt: /\b(briess|weyermann|castle|simpsons|crisp|bairds|gambrinus|rahr|great western|root shed|viking|muntons|dingemans|thomas fawcett|best malz|swaen|malteurop|country malt|proximity|admiral|chateau|the|a|of|malt|malted|organic|grain|grains|us|usa|uk|american|english|belgian|german|lovibond|lov|srm)\b/g,
+  malt: /\b(ireks|bestmalz|schill|durst|mecca grade|sheaffer|franco belges|barke|cargill|canada malting|briess|weyermann|castle|simpsons|crisp|bairds|gambrinus|rahr|great western|root shed|viking|muntons|dingemans|thomas fawcett|best malz|swaen|malteurop|country malt|proximity|admiral|chateau|the|a|of|malt|malted|organic|grain|grains|us|usa|uk|american|english|belgian|german|lovibond|lov|srm)\b/g,
   hop:  /\b(hops?|pellets?|leaf|whole|cone|cones|plug|t90|t45|cryo|lupulin|type 90|us|usa|uk|de|nz|au|cz|fr|ger|german|american|english|czech|new zealand|australian|\d+(\.\d+)? ?%)\b/g,
   yeast: /\b(safale|saflager|safbrew|fermentis|lallemand|wyeast|white labs|whitelabs|yeast|dry|liquid|ale|lager|strain|pitchable|smack pack|activator|pack|pkg|dried|imperial organic)\b/g,
   mineral: /\b(food grade|powder|pure|crystals?|anhydrous|dihydrate|tablets?)\b/g
 };
 function clean(kind, s) {
-  s = String(s || '').toLowerCase();
+  s = String(s || '');
+  var cm = (kind === 'malt' || kind === 'hop') ? s.match(/^([^,()]{2,30}),\s*([^,()]{2,30})$/) : null;
+  if (cm) s = cm[2] + ' ' + cm[1];                                  // "Corn, Flaked" -> "Flaked Corn"
+  s = s.toLowerCase();
   try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
   s = s.replace(/[\u2019']/g, '');
   s = kind === 'yeast' ? s.replace(/[^a-z0-9\/\-.]+/g, ' ') : s.replace(/[^a-z0-9.\/ ]+/g, ' ');
@@ -8771,12 +8777,16 @@ function matchState(r) { return !r.length || r[0].score < CLOSE ? 'missing' : (r
 // for 1.5 lb, "Boll" for Boil). flags.uncertain is set when a repair had to guess at a missing digit or decimal
 // point, so the review can ask the brewer to check that amount.
 function ocrFix(line, flags) {
-  var t = line.replace(/[|\u2502\u2503]/g, ' ').replace(/\u00a0/g, ' ');
+  var t = line.replace(/\u00a0/g, ' ').replace(/ {3,}/g, ' \u2016 ').replace(/[|\u2502\u2503]/g, ' ');   // \u2016 marks a column gap
+  t = t.replace(/^[^A-Za-z0-9]+/, '');                                          // leading checkbox / bullet glyphs
+  var AMT = '\\d+(?:\\.\\d+)?\\s*(?:lbs?|oz|kgs?|g|gal)\\b';
+  // Pictures and icons beside an amount are read as stray characters ("W30 lb", "Ow 35 lbs", "8) 35 lbs"): drop them
+  t = t.replace(new RegExp('^(?:(?:[^\\s\\d]{1,3}|\\d[)\\]}:;]+)\\s*){1,2}(?=' + AMT + ')', 'i'), '');
   var before = t;
   t = t.replace(/^\s*1b\b/, '1 lb');                                          // "1b ..." : the numeral was dropped
   if (t !== before) { if (flags) flags.uncertain = true; before = t; }
-  t = t.replace(/^(\d{1,2}(?:\.\d)?)02(?=\s+[A-Za-z])/, '$1 oz');            // "202 Citra" -> "2 oz Citra"
-  t = t.replace(/^(\d{1,3})1(?=\s+[A-Za-z]{3})/, function (m, d) { if (flags) flags.uncertain = true; return d + ' lb'; });   // "151 Flaked Oats": lb glyph lost
+  t = t.replace(/^(\d{1,2}(?:\.\d)?)02(?=[\s\u2016]+[A-Za-z])/, '$1 oz');            // "202 Citra" -> "2 oz Citra"
+  t = t.replace(/^(\d{1,3})1(?=[\s\u2016]+[A-Za-z]{3})/, function (m, d) { if (flags) flags.uncertain = true; return d + ' lb'; });   // "151 Flaked Oats": lb glyph lost
   t = t.replace(/\b([lI|])\s?(?=(?:oz|0z|lb)\b)/gi, '1 ');                    // "loz" -> "1 oz"
   t = t.replace(/(\d+(?:\.\d+)?)\s*([0Oo]{1,2})[zZ]\b/g, function (m, d, g) {                // "8 0z", "20z", "1o0z" (the O of oz read as a zero or twice)
     if (flags && g.length > 1) flags.uncertain = true;
@@ -8793,6 +8803,16 @@ function ocrFix(line, flags) {
        .replace(/\b[1lI]BU\b/g, 'IBU').replace(/\b0G\b/g, 'OG')
        .replace(/\s+/g, ' ').trim();
   return t;
+}
+
+// Where a row's ingredient name ends: at a colour in brackets ("(10 SRM)", even with the number lost), a bracketed
+// alpha acid, a dash, a price, a percentage, a column gap, or a type column (Grain, Hop, Other...).
+function cutName(rest) {
+  var cut = rest.length, m, i;
+  var res = [/\(\s*[\d.]*\s*(?:srm|ebc|lov\w*|\u00b0?\s?l)?\s*\)/i, /\[[^\]]*\]/, /\([^)]*(?:%|pellet|leaf|plug|whole|primary|secondary|boil|mash|\bmins?\b)[^)]*\)/i,
+             /\s[-\u2013\u2014]\s/, /\u2016/, /\$/, /\s\d+(?:\.\d+)?\s*%/, /\b(?:grain|adjunct|hop|other|misc|fining|spice|herb|flavou?r|yeast)\b/i];
+  for (i = 0; i < res.length; i++) { m = res[i].exec(rest); if (m && m.index < cut && m.index > 0) cut = m.index; }
+  return { name: rest.slice(0, cut), tail: rest.slice(cut) };
 }
 
 var UNIT_RE = '(lbs?\\.?|pounds?|oz\\.?|ounces?|kgs?|kilograms?|grams?|gr|g|gal(?:lons?)?|liters?|litres?|ml|tsp|tbsp|teaspoons?|tablespoons?|tablets?|each|pkgs?|packages?|packets?|sachets?)';
@@ -8827,6 +8847,17 @@ function findQty(line) {
     var start = r.index + r[1].length;
     return { kind: k, value: frac(r[2]), idx: start, len: r[0].length - r[1].length };
   }
+  return null;
+}
+// The amount column is the first thing on a row. A unit with no number in front of it ("Ws lbs ...") is an amount
+// the reader lost, not a reason to pick up some other quantity further along the row (a stock or price column).
+function findQtyAtStart(line) {
+  var mx = line.match(new RegExp('^' + NUM + '\\s*(?:lbs?\\.?|pounds?)\\s*' + NUM + '\\s*(?:oz\\.?|ounces?)\\b', 'i'));   // "8 lb 4 oz"
+  if (mx) return { kind: 'lb', value: frac(mx[1]) + frac(mx[2]) / 16, idx: 0, len: mx[0].length };
+  var m = line.match(new RegExp('^' + NUM + '\\s*' + UNIT_RE + '(?![a-z])', 'i'));
+  if (m && /\d/.test(m[1])) return { kind: unitKind(m[2]), value: frac(m[1]), idx: 0, len: m[0].length };
+  var m2 = line.match(/^(?:[A-Za-z&@]{1,2}\s+)?(lbs?|oz|kgs?)\b(?!\w)/i);
+  if (m2) return { kind: unitKind(m2[1]), value: null, idx: 0, len: m2[0].length, missing: true };
   return null;
 }
 function cut(line, q) { return line.slice(0, q.idx) + ' ' + line.slice(q.idx + q.len); }
@@ -8878,7 +8909,7 @@ function parseRecipeText(text) {
     }
 
     // ---- stats that can share a line ----
-    var qty0 = findQty(line);
+    var qty0 = findQtyAtStart(line) || findQty(line);
     var weightLine = qty0 && (qty0.kind === 'lb' || qty0.kind === 'oz' || qty0.kind === 'kg' || qty0.kind === 'g');
     var statLine = weightLine ? '' : line;   // an ingredient row's own numbers (2 SRM, 37 PPG) are not recipe stats
     var st = res.stats, mm, gotStat = false;
@@ -8913,14 +8944,25 @@ function parseRecipeText(text) {
 
     if (qty0.kind === 'gal' || qty0.kind === 'l' || qty0.kind === 'ml' && !MINERAL_RE.test(line) && !/acid/i.test(line)) continue;
     // ---- classify a line that has an amount ----
-    var rest = qty0.missing ? line : cut(line, qty0);
+    var rest = qty0.missing ? (qty0.len ? line.slice(qty0.len) : line) : cut(line, qty0);
+    rest = rest.replace(/^[\s\u2016\-]+/, '');   // the gap after the amount column is not part of the name
+    var nameCut = cutName(rest), tail = nameCut.tail, typeHint = null;
+    // the Type column, when the table has one, settles what the row is
+    if (/\b(?:grain|adjunct|extract|sugar)\b/i.test(tail)) typeHint = 'malt';
+    else if (/\byeast\b/i.test(tail)) typeHint = 'yeast';
+    else if (/\bhop\b/i.test(tail)) typeHint = 'hop';
+    else if (/\b(?:other|misc|fining|spice|herb|flavou?r|water agent)\b/i.test(tail)) typeHint = 'misc';
     var kind = null;
     var yeastish = YEAST_RE.test(line) || section === 'yeast';
     var minish = MINERAL_RE.test(line);
     var hopHit = bestWindow('hop', rest), maltHit = bestWindow('malt', rest);
     var wt = (qty0.kind === 'lb' || qty0.kind === 'oz' || qty0.kind === 'kg' || qty0.kind === 'g');
 
-    if (yeastish && !minish) kind = 'yeast';
+    if (typeHint === 'yeast') kind = 'yeast';
+    else if (typeHint === 'malt' && wt && !minish) kind = 'malt';
+    else if (typeHint === 'hop' && wt && !minish) kind = 'hop';
+    else if (typeHint === 'misc') kind = minish ? 'mineral' : ((COLD_RE.test(line) && !qty0.missing) ? 'cold' : 'other');
+    else if (yeastish && !minish) kind = 'yeast';
     else if (minish) kind = 'mineral';
     else if (/\bdry[\s-]?hop/i.test(line)) kind = 'hop';
     else if (section === 'hop' && wt) kind = 'hop';
@@ -8948,15 +8990,22 @@ function parseRecipeText(text) {
     }
 
     if (kind === 'malt') {
-      var colour = null, ppg = null, work = rest;
-      work = work.replace(/(\d+(?:\.\d+)?)\s*(?:\u00b0\s*)?(?:L|SRM|EBC|lovibond)\b/ig, function (m0, n1) { colour = num(n1); return ' '; });
-      work = work.replace(/(\d+(?:\.\d+)?)\s*ppg\b/ig, function (m0, n1) { ppg = num(n1); return ' '; });
-      work = work.replace(/\b1\.0\d{2}\b/g, ' ').replace(/\d+(?:\.\d+)?\s*%/g, ' ').replace(/\b(grain|adjunct)\b/ig, ' ');
-      var mname = tidyName(work);
-      if (colour && mname && !/\d/.test(mname) && /^(crystal|caramel|caramalt|cara|c|special)\b/i.test(mname) && /^(crystal|caramel|caramalt|cara)\b/i.test(mname)) mname += ' ' + colour;
+      var colour = null, ppg = null, pctRaw = null;
+      // colour may be Lovibond, SRM or EBC; the app works in degrees Lovibond
+      rest.replace(/(\d+(?:\.\d+)?)\s*(?:\u00b0\s*)?(L|SRM|EBC|lovibond)\b/ig, function (m0, n1, u) {
+        if (colour !== null) return m0;
+        var v = num(n1), uu = u.toUpperCase();
+        colour = uu === 'SRM' ? (v + 0.76) / 1.3546 : (uu === 'EBC' ? (v / 1.97 + 0.76) / 1.3546 : v);
+        colour = round(colour, 1); return m0;
+      });
+      rest.replace(/(\d+(?:\.\d+)?)\s*ppg\b/ig, function (m0, n1) { ppg = num(n1); return m0; });
+      var pm = tail.match(/(\d+(?:\.\d+)?)\s*%/); if (pm) pctRaw = pm[1];
+      var mname = tidyName(nameCut.name.replace(/\b(grain|adjunct)\b/ig, ' ').replace(/(\d+(?:\.\d+)?)\s*(?:\u00b0\s*)?(?:ppg|srm|ebc)\b/ig, ' '));
+      if (!mname) mname = tidyName(rest.replace(/\([^)]*\)/g, ' ').replace(/\b(grain|adjunct)\b/ig, ' ').replace(/[\d.]+/g, ' '));
+      mname = bestStretch('malt', dropIconTokens(mname));
       var lbs = qty0.kind === 'lb' ? qty0.value : qty0.kind === 'oz' ? qty0.value / 16 : qty0.kind === 'kg' ? qty0.value * 2.20462 : qty0.kind === 'g' ? qty0.value / 453.592 : null;
       if (!mname || (lbs === null && !qty0.missing)) { res.others.push({ raw: line }); continue; }
-      res.malts.push({ raw: line, name: mname, lbs: lbs === null ? null : round(lbs, 3), srcAmt: qty0.value, srcUnit: qty0.kind, l: colour, ppg: ppg, unsure: !!lflag.uncertain });
+      res.malts.push({ raw: line, name: mname, lbs: lbs === null ? null : round(lbs, 3), srcAmt: qty0.value, srcUnit: qty0.kind, l: colour, ppg: ppg, pctRaw: pctRaw, unsure: !!lflag.uncertain });
       continue;
     }
 
@@ -8970,6 +9019,9 @@ function parseRecipeText(text) {
       work2 = work2.replace(/\b(pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry\s?hop|mash|steep|bittering|flavou?r|use|time|min|mins|late|each|add|hop|hops|days?)\b/ig, ' ');
       work2 = work2.replace(/[@(),]/g, ' ').replace(/\b\d+(?:\.\d+)?\b/g, ' ');
       var hname = tidyName(work2);
+      var hcut = tidyName(nameCut.name.replace(/\b(pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry|mash|steep|bittering|flavou?r|late|add|hops?)\b/ig, ' ').replace(/[\d.]+/g, ' '));
+      if (hcut && (!hname || hcut.length <= hname.length)) hname = hcut;
+      hname = bestStretch('hop', dropIconTokens(hname));   // the name up to the first bracket or column, without the use words
       var oz = qty0.kind === 'oz' ? qty0.value : qty0.kind === 'g' ? qty0.value / 28.3495 : qty0.kind === 'lb' ? qty0.value * 16 : qty0.kind === 'kg' ? qty0.value * 35.274 : null;
       if (!hname || (oz === null && !qty0.missing)) { res.others.push({ raw: line }); continue; }
       if (!use) use = (time === 0 ? 'FLAME' : 'BOIL');
@@ -8980,8 +9032,64 @@ function parseRecipeText(text) {
 
     res.others.push({ raw: line });
   }
+  reconcileBill(res);
   res.name = nameLine;
   return res;
+}
+
+// Grain tables print each grain's share of the bill. BeerSmith shows one decimal, so a share with no point lost it
+// ("314%" is 31.4%). Rows that were read with an amount tell us the whole bill's weight; a row whose amount was
+// unreadable is then worked out from its share, and a row whose amount disagrees with its share is flagged.
+function reconcileBill(res) {
+  var rows = res.malts.filter(function (m) { return m.pctRaw !== null && m.pctRaw !== undefined; });
+  rows.forEach(function (m) {
+    var v = parseFloat(m.pctRaw);
+    m.pct = (String(m.pctRaw).indexOf('.') < 0 && String(m.pctRaw).length >= 2) ? v / 10 : v;
+  });
+  rows = rows.filter(function (m) { return m.pct > 0 && m.pct <= 100; });
+  var totals = rows.filter(function (m) { return m.lbs > 0; }).map(function (m) { return m.lbs / (m.pct / 100); }).sort(function (a, b) { return a - b; });
+  if (totals.length < 2) return;
+  var med = totals[Math.floor(totals.length / 2)];
+  var agree = totals.filter(function (t) { return Math.abs(t - med) / med <= 0.04; });
+  if (agree.length < 2) return;
+  var T = agree.reduce(function (a, b) { return a + b; }, 0) / agree.length;
+  rows.forEach(function (m) {
+    var implied = T * m.pct / 100;
+    if (!(m.lbs > 0)) {
+      m.lbs = implied >= 5 ? Math.round(implied * 2) / 2 : Math.round(implied * 10) / 10;
+      m.unsure = true; m.fromPct = true;
+      m.note = 'The amount was unreadable, so it is worked out from its ' + m.pct + '% share of the grain bill (about ' + Math.round(T) + ' lb in all). Check it.';
+    } else if (Math.abs(implied - m.lbs) / implied > 0.12) {
+      m.unsure = true;
+      m.note = 'Its ' + m.pct + '% share of the grain bill suggests about ' + (implied >= 5 ? Math.round(implied * 2) / 2 : Math.round(implied * 10) / 10) + ' lb, not ' + m.lbs + '.';
+    }
+  });
+}
+
+// An icon or a type column can leave stray characters around a name ("Ow Table Sugar Sugar 8"). Drop isolated
+// one- and two-character fragments at the edges and single characters inside.
+function dropIconTokens(name) {
+  var w = name.split(' ').filter(Boolean), i;
+  w = w.filter(function (x, idx) { return !(x.length === 1 && /[^A-Za-z0-9]/.test(x)) && !(x.length === 1 && /[A-Za-z]/.test(x) && w.length > 1 && !/^[aAiI]$/.test(x)); });
+  while (w.length > 1 && w[0].length <= 2 && !/^(?:ii|iv|vi|xl|ex|of|pa)$/i.test(w[0]) && w[1].length >= 3) w.shift();
+  while (w.length > 1 && /^\d{1,2}$/.test(w[w.length - 1])) w.pop();
+  w = w.filter(function (x, k) { return k === 0 || x.toLowerCase() !== w[k - 1].toLowerCase(); });   // "Sugar Sugar" (name, then the type column)
+  return w.join(' ');
+}
+// Of all the stretches of words in a name, the one that matches an ingredient in the list best (ties go to the
+// longest). Only used when that stretch is a clear match and clearly better than the whole text.
+function bestStretch(kind, name) {
+  var w = name.split(' ').filter(Boolean);
+  if (w.length < 2 || w.length > 10) return name;
+  var pool = poolFor(kind).map(function (it) { return clean(kind, it.n); });
+  function score(txt) { var q = clean(kind, txt), b = 0; if (q.length < 2) return 0; for (var j = 0; j < pool.length; j++) { var v = pairScore(kind, q, pool[j]); if (v > b) b = v; } return b; }
+  var full = score(name), best = name, bestS = full, i, j;
+  for (i = 0; i < w.length; i++) for (j = i + 1; j <= w.length; j++) {
+    if (i === 0 && j === w.length) continue;
+    var cand = w.slice(i, j).join(' '), sc = score(cand);
+    if (sc > bestS + 1e-9 || (Math.abs(sc - bestS) < 1e-9 && cand.length > best.length && best !== name)) { best = cand; bestS = sc; }
+  }
+  return (bestS >= EXACT && bestS >= full + 0.05) ? best : name;
 }
 
 function tidyName(s) {
@@ -9220,6 +9328,7 @@ function startFromText(text, fromOcr, imgUrl) {
 var KIND_LABEL = { malt: 'Fermentables', hop: 'Hops (dry hops go to the cold-side list)', yeast: 'Yeast', mineral: 'Mash additions', cold: 'Cold-side additions', other: 'Other lines (go to Brew Notes)' };
 
 function renderReview() {
+  var box = $('shot-box'), keepTop = box ? box.scrollTop : 0;   // re-drawing the list must not throw the view back to the top
   clear(bodyEl);
   bodyEl.appendChild(el('div', 'recipe-kicker', 'Review'));
   bodyEl.appendChild(el('div', 'recipe-heading', 'Check what was read'));
@@ -9272,6 +9381,12 @@ function renderReview() {
   }));
   var go = btn('BUILD RECIPE', 'timer-btn shot-go', buildRecipe); go.id = 'shot-go'; go.disabled = left > 0; foot.appendChild(go);
   bodyEl.appendChild(foot);
+  if (box) {
+    box.scrollTop = keepTop;
+    // a panel that has just opened may extend below the visible area: bring it into view without moving anything else
+    var openPanel = bodyEl.querySelector('.shot-panel');
+    if (openPanel && openPanel.scrollIntoView) openPanel.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 function refreshHint() {
@@ -9280,6 +9395,28 @@ function refreshHint() {
   if (g) g.disabled = left > 0;
 }
 function chip(text, cls) { return el('span', 'shot-chip ' + cls, text); }
+
+// Lbs and Oz side by side. Both are editable, the total is what is kept, and leaving a box tidies the split
+// (20 oz becomes 1 lb 4 oz).
+function weightPair(getOz, setOz, flag) {
+  var wrap = el('div', 'shot-pair' + (flag ? ' flag' : ''));
+  function box(label) { var w = el('label', 'shot-mini'); w.appendChild(el('span', null, label)); var i = el('input'); i.type = 'number'; i.step = 'any'; i.min = '0'; w.appendChild(i); wrap.appendChild(w); return i; }
+  var lb = box('lb'), oz = box('oz');
+  function paint() {
+    var t = getOz();
+    if (!(t > 0)) { lb.value = ''; oz.value = ''; return; }
+    var l = Math.floor(t / 16 + 1e-9);
+    lb.value = l; oz.value = round(t - 16 * l, 2);
+  }
+  function commit() {
+    var t = (num(lb.value) || 0) * 16 + (num(oz.value) || 0);
+    setOz(t > 0 ? t : null); wrap.classList.remove('flag'); refreshHint();
+  }
+  lb.oninput = oz.oninput = commit;
+  lb.onchange = oz.onchange = function () { commit(); paint(); };
+  paint();
+  return wrap;
+}
 
 function numField(label, val, onch, flag) {
   var w = el('label', 'shot-mini' + (flag ? ' flag' : '')); w.appendChild(el('span', null, label));
@@ -9302,6 +9439,7 @@ function renderRow(it) {
   head.appendChild(status);
   var txt = el('div', 'shot-row-txt');
   txt.appendChild(el('div', 'shot-row-raw', it.kind === 'other' ? it.p.raw : it.p.name));
+  if (it.p.note) txt.appendChild(el('div', 'shot-row-note', it.p.note));
   if (it.kind !== 'other') txt.appendChild(el('div', 'shot-row-line', 'Read as: \u201c' + it.p.raw + '\u201d'));
   if (it.decision === 'matched' || it.decision === 'created') {
     var nm = it.chosen ? (it.chosen.n || it.chosen) : '';
@@ -9315,9 +9453,9 @@ function renderRow(it) {
   // editable numbers (fixes any digit the reader got wrong)
   if (it.decision !== 'disregard') {
     var f = el('div', 'shot-nums');
-    if (it.kind === 'malt') f.appendChild(numField('lb', it.p.lbs, function (v) { it.p.lbs = v; refreshHint(); }, it.p.unsure || !(it.p.lbs > 0)));
+    if (it.kind === 'malt') f.appendChild(weightPair(function () { return it.p.lbs > 0 ? it.p.lbs * 16 : 0; }, function (t) { it.p.lbs = t ? round(t / 16, 4) : null; }, it.p.unsure || !(it.p.lbs > 0)));
     if (it.kind === 'hop') {
-      f.appendChild(numField('oz', it.p.oz, function (v) { it.p.oz = v; refreshHint(); }, it.p.unsure || (!(it.p.oz > 0) && it.p.use !== 'DRY')));
+      f.appendChild(weightPair(function () { return it.p.oz > 0 ? it.p.oz : 0; }, function (t) { it.p.oz = t ? round(t, 3) : null; }, it.p.unsure || (!(it.p.oz > 0) && it.p.use !== 'DRY')));
       f.appendChild(numField('AA %', it.p.aa, function (v) { it.p.aa = v; }));
       var us = el('label', 'shot-mini'); us.appendChild(el('span', null, 'Use'));
       var sel = el('select'); [['BOIL', 'Boil'], ['FW', 'First wort'], ['FLAME', 'Flameout'], ['WP', 'Whirlpool'], ['MASH', 'Mash'], ['DRY', 'Dry hop (cold side)']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; sel.appendChild(op); });
