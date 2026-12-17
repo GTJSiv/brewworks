@@ -2320,7 +2320,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '4.0';
+        var APP_VERSION = '4.1';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -2493,11 +2493,11 @@
         // -- SETTINGS -------------------------------------------------------------
 
         var SETTINGS_KEY = 'brewery_settings';
-        var BITT_DEFAULT = { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10 };
+        var BITT_DEFAULT = { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10, large: 20 };
         var HOP_FORMS = ['PELLET', 'PLUG', 'LEAF'];
         var settings = { theme: 'dark', volUnit: 'GAL', storageMode: 'local', folderName: '',
                          iodinePpm: 12.5, yeastReminder: true, vibrate: true,
-                         bitt: { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10 },
+                         bitt: { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10, large: 20 },
                          custom: { malts: [], hops: [], yeasts: [] } };
 
         function loadSettings() {
@@ -3850,7 +3850,7 @@ var BA_STYLES = [
             var a = document.getElementById('opt-bitt-on'), c = document.getElementById('opt-bitt-off');
             if (a) a.classList.toggle('active', b.apply);
             if (c) c.classList.toggle('active', !b.apply);
-            ['fw', 'mash', 'pellet', 'plug', 'leaf'].forEach(function (k) {
+            ['fw', 'mash', 'pellet', 'plug', 'leaf', 'large'].forEach(function (k) {
                 var e = document.getElementById('bitt_' + k);
                 if (e && document.activeElement !== e) e.value = b[k];
                 if (e) e.disabled = !b.apply;
@@ -4586,11 +4586,12 @@ var BA_STYLES = [
         }
         function hopForm(h) { return HOP_FORMS.indexOf(h && h.form) >= 0 ? h.form : 'PELLET'; }
         // Multiplier on a hop's plain Tinseth figure, and the plain-words reasons behind it
-        function bittAdjust(h) {
+        function bittAdjust(h, gal) {
             var b = cleanBitt(settings.bitt);
             if (!b.apply) return { mult: 1, notes: [] };
             var f = hopForm(h), pct = b[f.toLowerCase()], mult = 1 + pct / 100, notes = [];
             if (pct) notes.push((pct > 0 ? '+' : '') + pct + '% ' + f.toLowerCase());
+            if (gal > 20 && b.large && h.type !== 'MASH') { mult *= 1 + b.large / 100; notes.push((b.large > 0 ? '+' : '') + b.large + '% large batch'); }
             if (h.type === 'FW') { mult *= 1 + b.fw / 100; if (b.fw) notes.push((b.fw > 0 ? '+' : '') + b.fw + '% first wort'); }
             if (h.type === 'MASH') { mult *= 1 + b.mash / 100; if (b.mash) notes.push(b.mash + '% mash hop'); }
             return { mult: mult, notes: notes };
@@ -4615,7 +4616,7 @@ var BA_STYLES = [
             if (t <= 0) return null;
             var bigness = 1.65 * Math.pow(0.000125, sg - 1);
             var btf = (1 - Math.exp(-0.04 * t)) / 4.15;
-            return (aa / 100 * oz * 7490 / gal) * bigness * btf * bittAdjust(h).mult;
+            return (aa / 100 * oz * 7490 / gal) * bigness * btf * bittAdjust(h, gal).mult;
         }
 
         // What one addition contributes to the beer's IBU, for its card in the Boil Sequence. Uses the same
@@ -4630,7 +4631,7 @@ var BA_STYLES = [
             if (h.type === 'WP' && wpTempC(h) === null) return { text: '0 IBU', cls: 'zero', title: 'No whirlpool temperature yet, so this adds nothing. Set one with the pencil button.' };
             var v = hopIBU(h, gal, sg, boilLengthMin());
             if (v === null) return { text: '-- IBU', cls: 'na', title: 'Add a weight to see its IBU' };
-            var ad = bittAdjust(h).notes;
+            var ad = bittAdjust(h, gal).notes;
             return { text: (v > 0 && v < 0.05 ? '<0.1' : (Math.round(v * 10) / 10).toFixed(1)) + ' IBU', cls: '', title: 'About how many IBU this addition adds to the finished beer (Tinseth' + (ad.length ? ', with ' + ad.join(', ') : '') + ')' };
         }
 
@@ -8548,6 +8549,7 @@ var BA_STYLES = [
                     <label>Pellet %<input type="number" id="bitt_pellet" step="any" inputmode="decimal" onchange="setBittVal('pellet', this.value)"></label>
                     <label>Plug %<input type="number" id="bitt_plug" step="any" inputmode="decimal" onchange="setBittVal('plug', this.value)"></label>
                     <label>Leaf %<input type="number" id="bitt_leaf" step="any" inputmode="decimal" onchange="setBittVal('leaf', this.value)"></label>
+                    <label title="BeerSmith's Large Batch Hop Utilization (120% = +20%). Only applies to batches over 20 gallons.">Large batch % (over 20 gal)<input type="number" id="bitt_large" step="any" inputmode="decimal" onchange="setBittVal('large', this.value)"></label>
                 </div>
                 <div class="opt-choice" style="margin-top:10px;"><button class="opt-btn" id="opt-bitt-reset" onclick="resetBitt()">Reset to BeerSmith defaults</button></div>
             </div>
