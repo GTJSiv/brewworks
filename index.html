@@ -8660,7 +8660,7 @@ function clean(kind, s) {
   s = String(s || '');
   var cm = (kind === 'malt' || kind === 'hop') ? s.match(/^([^,()\[\]]{2,30}),\s*([^,()\[\]]{2,30})(\s*[(\[].*)?$/) : null;
   if (cm) s = cm[2] + ' ' + cm[1] + (cm[3] || '');                                  // "Corn, Flaked" -> "Flaked Corn"
-  s = s.toLowerCase();
+  s = s.replace(/\(\s*(?:19|20)\d{2}\s*\)/g, ' ').toLowerCase();
   try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
   s = s.replace(/[\u2019']/g, '');
   s = kind === 'yeast' ? s.replace(/[^a-z0-9\/\-.]+/g, ' ') : s.replace(/[^a-z0-9.\/ ]+/g, ' ');
@@ -8780,6 +8780,8 @@ function matchState(r) { return !r.length || r[0].score < CLOSE ? 'missing' : (r
 function ocrFix(line, flags) {
   var t = line.replace(/\u00a0/g, ' ').replace(/ {3,}/g, ' \u2016 ').replace(/[|\u2502\u2503]/g, ' ');   // \u2016 marks a column gap
   t = t.replace(/^[^A-Za-z0-9]+/, '');                                          // leading checkbox / bullet glyphs
+  t = t.replace(/^(\d+\.\d{2})\s?[9qQ](?=[\s\u2016]|$)/, '$1 g');                      // "50.009" / "50.00 q": the g of 50.00 g
+
   var AMT = '\\d+(?:\\.\\d+)?\\s*(?:lbs?|oz|kgs?|g|gal)\\b';
   // Pictures and icons beside an amount are read as stray characters ("W30 lb", "Ow 35 lbs", "8) 35 lbs"): drop them
   t = t.replace(new RegExp('^(?:(?:[^\\s\\d]{1,3}|\\d[)\\]}:;]+)\\s*){1,2}(?=' + AMT + ')', 'i'), '');
@@ -8793,9 +8795,9 @@ function ocrFix(line, flags) {
     if (flags && g.length > 1) flags.uncertain = true;
     return d + ' oz';
   })
-       .replace(/(\d+(?:\.\d+)?)(\s*)[1Il]b(s?)\b/g, function (m, d, sp) {                        // "10 1b", "1.51b", "151b"
+       .replace(/(\d+(?:\.\d+)?)(\s*)[1Il]b(s?)(?![A-Za-z])/g, function (m, d, sp) {                // "10 1b", "1.51b", "151b", "21bs4.0 oz"
          if (flags && !sp && d.length >= 2 && d.indexOf('.') < 0) flags.uncertain = true;     // 10 lb or 1.0 lb? 15 lb or 1.5 lb?
-         return d + ' lb';
+         return d + ' lb ';
        })
        .replace(/\bI[bB]s?\b/g, 'lb')
        .replace(/(\d)[Oo](?=[\d.])/g, '$10')
@@ -8949,7 +8951,10 @@ function parseRecipeText(text) {
     if (!qty0) {
       // lines with no amount: a yeast named on its own, an ingredient whose amount the reader lost, or nothing we use
       if (section === 'yeast' || YEAST_RE.test(line)) { var yn = yeastName(line); if (yn) res.yeasts.push({ raw: line, name: yn }); continue; }
-      if ((section === 'malt' || section === 'hop') && line.length > 3 && bestWindow(section, line) >= 0.75) {
+      var mg = line.match(/^(\d+(?:\.\d+)?)(?=[\s\u2016])/);
+      if (mg && MINERAL_RE.test(line)) {
+        qty0 = { kind: 'g', value: num(mg[1]), idx: 0, len: mg[0].length, note: 'No unit could be read, so grams are assumed. Check it.' };
+      } else if ((section === 'malt' || section === 'hop') && line.length > 3 && bestWindow(section, line) >= 0.75) {
         qty0 = { kind: section === 'malt' ? 'lb' : 'oz', value: null, idx: 0, len: 0, missing: true };
       } else continue;
     }
@@ -8996,8 +9001,8 @@ function parseRecipeText(text) {
     }
 
     if (kind === 'mineral') {
-      var mn = rest.replace(/\([^)]*\)/g, ' ').replace(/[^A-Za-z0-9 \-\/]+/g, ' ').replace(/\b(\d+(\.\d+)?)\b/g, ' ').replace(/\s+/g, ' ').trim();
-      res.minerals.push({ raw: line, name: mn || line, amt: qty0.value, unit: qty0.kind === 'each' ? 'g' : qty0.kind, lineLow: low });
+      var mn = nameCut.name.replace(/\([^)]*\)/g, ' ').replace(/[^A-Za-z0-9 \-\/]+/g, ' ').replace(/\b(\d+(\.\d+)?)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      res.minerals.push({ raw: line, name: mn || line, amt: qty0.value, unit: qty0.kind === 'each' ? 'g' : qty0.kind, lineLow: low, note: qty0.note || null });
       continue;
     }
 
@@ -9015,6 +9020,7 @@ function parseRecipeText(text) {
       var mname = tidyName(unflip(nameCut.name).replace(/\b(grain|adjunct)\b/ig, ' ').replace(/(\d+(?:\.\d+)?)\s*(?:\u00b0\s*)?(?:ppg|srm|ebc)\b/ig, ' '));
       if (!mname) mname = tidyName(rest.replace(/\([^)]*\)/g, ' ').replace(/\b(grain|adjunct)\b/ig, ' ').replace(/[\d.]+/g, ' '));
       mname = bestStretch('malt', dropIconTokens(mname));
+      if (!/[A-Za-z]{3}/.test(mname)) mname = bestStretch('malt', dropIconTokens(tidyName(unflip(rest).replace(/[\d.]+/g, ' '))));
       var lbs = qty0.kind === 'lb' ? qty0.value : qty0.kind === 'oz' ? qty0.value / 16 : qty0.kind === 'kg' ? qty0.value * 2.20462 : qty0.kind === 'g' ? qty0.value / 453.592 : null;
       if (!mname || (lbs === null && !qty0.missing)) { res.others.push({ raw: line }); continue; }
       res.malts.push({ raw: line, name: mname, lbs: lbs === null ? null : round(lbs, 3), srcAmt: qty0.value, srcUnit: qty0.kind, l: colour, ppg: ppg, pctRaw: pctRaw, unsure: !!lflag.uncertain, note: qty0.note || null });
@@ -9028,17 +9034,20 @@ function parseRecipeText(text) {
       work2 = work2.replace(/(\d+(?:\.\d+)?)\s*(?:days?|d)\b/ig, function (m0, n1) { days = num(n1); return ' '; });
       work2 = work2.replace(/(\d+(?:\.\d+)?)\s*(?:mins?|minutes?|m)\b/ig, function (m0, n1) { if (time === null) time = num(n1); return ' '; });
       for (var u = 0; u < HOP_USE.length; u++) if (HOP_USE[u][1].test(line)) { use = HOP_USE[u][0]; break; }
+      var wtemp = null, wunit = null, tmm = line.match(/(\d{2,3}(?:\.\d)?)\s*\u00b0?\s*([FC])\b/);
+      if (tmm && use === 'WP') { wtemp = num(tmm[1]); wunit = tmm[2].toUpperCase(); }
       work2 = work2.replace(/\b(pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry\s?hop|mash|steep|bittering|flavou?r|use|time|min|mins|late|each|add|hop|hops|days?)\b/ig, ' ');
       work2 = work2.replace(/[@(),]/g, ' ').replace(/\b\d+(?:\.\d+)?\b/g, ' ');
       var hname = tidyName(work2);
       var hcut = tidyName(unflip(nameCut.name).replace(/\b(pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry|mash|steep|bittering|flavou?r|late|add|hops?)\b/ig, ' ').replace(/[\d.]+/g, ' '));
       if (hcut && (!hname || hcut.length <= hname.length)) hname = hcut;
-      hname = bestStretch('hop', dropIconTokens(hname));   // the name up to the first bracket or column, without the use words
+      hname = bestStretch('hop', dropIconTokens(hname));
+      if (!/[A-Za-z]{3}/.test(hname)) hname = bestStretch('hop', dropIconTokens(tidyName(unflip(rest).replace(/[\d.]+/g, ' '))));   // the name up to the first bracket or column, without the use words
       var oz = qty0.kind === 'oz' ? qty0.value : qty0.kind === 'g' ? qty0.value / 28.3495 : qty0.kind === 'lb' ? qty0.value * 16 : qty0.kind === 'kg' ? qty0.value * 35.274 : null;
       if (!hname || (oz === null && !qty0.missing)) { res.others.push({ raw: line }); continue; }
       if (!use) use = (time === 0 ? 'FLAME' : 'BOIL');
       if (use === 'BOIL' && time === 0) use = 'FLAME';
-      res.hops.push({ raw: line, name: hname, oz: oz === null ? null : round(oz, 2), unsure: !!lflag.uncertain, note: qty0.note || null, aa: aa, time: use === 'DRY' ? (days !== null ? days : time) : time, use: use, dryDays: days });
+      res.hops.push({ raw: line, name: hname, oz: oz === null ? null : round(oz, 2), unsure: !!lflag.uncertain, note: qty0.note || null, temp: wtemp, tempUnit: wunit, aa: aa, time: use === 'DRY' ? (days !== null ? days : time) : time, use: use, dryDays: days });
       continue;
     }
 
@@ -9107,7 +9116,7 @@ function bestStretch(kind, name) {
 }
 
 // "Sugar, Table (Sucrose)" -> "Table Sugar (Sucrose)": how some programs list a name under its group
-function unflip(n) { return n.replace(/^([^,()\[\]]{2,30}),\s*([^,()\[\]]{2,30})/, '$2 $1'); }
+function unflip(n) { return n.replace(/\(\s*(?:19|20)\d{2}\s*\)/g, ' ').replace(/^([^,()\[\]]{2,30}),\s*([^,()\[\]]{2,30})/, '$2 $1'); }
 
 function tidyName(s) {
   return s.replace(/[^A-Za-z0-9 .'\-\/&()\u2019]+/g, ' ').replace(/\s+\./g, ' ').replace(/\s+/g, ' ').replace(/^[\s.\-\/]+|[\s.\-\/]+$/g, '').trim();
@@ -9476,8 +9485,14 @@ function renderRow(it) {
       f.appendChild(numField('AA %', it.p.aa, function (v) { it.p.aa = v; }));
       var us = el('label', 'shot-mini'); us.appendChild(el('span', null, 'Use'));
       var sel = el('select'); [['BOIL', 'Boil'], ['FW', 'First wort'], ['FLAME', 'Flameout'], ['WP', 'Whirlpool'], ['MASH', 'Mash'], ['DRY', 'Dry hop (cold side)']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; sel.appendChild(op); });
-      sel.value = it.p.use || 'BOIL'; sel.onchange = function () { it.p.use = sel.value; }; us.appendChild(sel); f.appendChild(us);
+      sel.value = it.p.use || 'BOIL'; sel.onchange = function () { it.p.use = sel.value; renderReview(); }; us.appendChild(sel); f.appendChild(us);
       f.appendChild(numField('min / days', it.p.time, function (v) { it.p.time = v; }));
+      if (it.p.use === 'WP') {
+        f.appendChild(numField('whirlpool temp', it.p.temp, function (v) { it.p.temp = v; }));
+        var tu = el('label', 'shot-mini'); tu.appendChild(el('span', null, 'unit'));
+        var tsel = el('select'); [['F', '\u00b0F'], ['C', '\u00b0C']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; tsel.appendChild(op); });
+        tsel.value = it.p.tempUnit === 'C' ? 'C' : 'F'; tsel.onchange = function () { it.p.tempUnit = tsel.value; }; tu.appendChild(tsel); f.appendChild(tu);
+      }
     }
     if (it.kind === 'mineral') { f.appendChild(numField(it.p.unit || 'g', it.p.amt, function (v) { it.p.amt = v; })); }
     if (it.kind === 'cold') { f.appendChild(numField(it.p.unit || 'amount', it.p.amt, function (v) { it.p.amt = v; })); }
@@ -9584,7 +9599,8 @@ function buildRecipe() {
       var t = p.time || 0;
       if (type === 'BOIL') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: t, steep: t, type: 'BOIL' });
       else if (type === 'MASH') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: '', time: 0, steep: 0, type: 'MASH', kind: 'HOP' });
-      else hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: type === 'FW' ? 0 : (t || (type === 'WP' ? 20 : 10)), type: type });
+      else hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: type === 'FW' ? 0 : (t || (type === 'WP' ? 20 : 10)), type: type,
+                          temp: (type === 'WP' && p.temp > 0) ? String(p.temp) : '', tempUnit: (type === 'WP' && p.temp > 0) ? (p.tempUnit === 'C' ? 'C' : 'F') : '' });
     } else if (it.kind === 'yeast' && c) {
       var yn = c.n || c;
       if (!strain) strain = yn; else notes.push('Also listed: yeast ' + yn);
