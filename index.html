@@ -2207,6 +2207,64 @@
         button { cursor: pointer; }
         * { -webkit-overflow-scrolling: touch; }
 
+        /* SHOT-IMPORT-CSS-BEGIN */
+        .shot-modal { max-width: 760px; width: 94vw; max-height: 92vh; overflow-y: auto; text-align: left; }
+        .shot-lead { font-family: 'Barlow', sans-serif; font-size: 0.85em; color: var(--text-dim); line-height: 1.5; margin: 4px 0 14px; }
+        .shot-drop { border: 2px dashed var(--border2); border-radius: 10px; padding: 28px 12px; text-align: center; cursor: pointer; background: var(--surface2); transition: border-color .15s, background .15s; }
+        .shot-drop.on, .shot-drop:hover { border-color: var(--blue); }
+        .shot-drop-main { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; letter-spacing: 0.06em; font-size: 1.2em; color: var(--text); }
+        .shot-drop-sub { font-family: 'Barlow', sans-serif; font-size: 0.78em; color: var(--text-dim); margin-top: 4px; }
+        .shot-status { font-family: 'Barlow', sans-serif; font-size: 0.85em; color: var(--text-dim); margin-top: 12px; text-align: center; }
+        .shot-status.err { color: #ef5350; }
+        .shot-bar { height: 6px; border-radius: 3px; background: var(--border); margin-top: 8px; overflow: hidden; }
+        .shot-bar i { display: block; height: 100%; width: 0; background: var(--blue); transition: width .2s; }
+        .shot-det { margin-top: 14px; font-family: 'Barlow', sans-serif; font-size: 0.82em; color: var(--text-dim); }
+        .shot-det summary { cursor: pointer; }
+        .shot-ta, .shot-pre { width: 100%; margin-top: 8px; background: var(--bg); color: var(--text); border: 1px solid var(--border2); border-radius: 6px; padding: 8px; font-family: 'Share Tech Mono', monospace; font-size: 0.85em; }
+        .shot-pre { white-space: pre-wrap; max-height: 180px; overflow: auto; }
+        .shot-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 10px 0 6px; }
+        .shot-fact { display: flex; flex-direction: column; gap: 3px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.72em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+        .shot-fact.wide { grid-column: 1 / -1; }
+        .shot-fact input, .shot-fact select, .shot-mini input, .shot-mini select, .shot-search { background: var(--bg); color: var(--text); border: 1px solid var(--border2); border-radius: 6px; padding: 7px 8px; font-size: 1rem; font-family: 'Share Tech Mono', monospace; width: 100%; }
+        .shot-unit { margin-top: 4px; }
+        .shot-sec { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.9em; color: var(--text-dim); margin: 16px 0 6px; border-bottom: 1px solid var(--border); padding-bottom: 3px; }
+        .shot-row { border: 1px solid var(--border); border-left: 3px solid var(--border2); border-radius: 8px; background: var(--surface2); padding: 9px 10px; margin-bottom: 7px; }
+        .shot-row.need { border-left-color: #f1c40f; }
+        .shot-row.done { border-left-color: #27ae60; }
+        .shot-row.off { opacity: 0.55; }
+        .shot-row-head { display: flex; gap: 10px; align-items: flex-start; }
+        .shot-row-txt { flex: 1; min-width: 0; }
+        .shot-row-raw { font-family: 'Barlow', sans-serif; font-size: 0.95em; color: var(--text); word-break: break-word; }
+        .shot-row-to { font-family: 'Barlow', sans-serif; font-size: 0.82em; color: #5dba82; margin-top: 2px; }
+        .shot-row-to.sugg { color: #f1c40f; } .shot-row-to.miss { color: #ef5350; }
+        .shot-chip { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 0.7em; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 7px; border-radius: 10px; white-space: nowrap; }
+        .shot-chip.green { background: rgba(39,174,96,0.18); color: #5dba82; } .shot-chip.amber { background: rgba(241,196,15,0.18); color: #f1c40f; }
+        .shot-chip.red { background: rgba(239,83,80,0.18); color: #ef5350; } .shot-chip.blue { background: rgba(41,128,185,0.2); color: #5aa9e0; } .shot-chip.gray { background: var(--border); color: var(--text-dim); }
+        .shot-nums { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .shot-mini { display: flex; flex-direction: column; gap: 2px; font-family: 'Barlow Condensed', sans-serif; font-size: 0.68em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); width: 92px; }
+        .shot-row-line { font-family: 'Share Tech Mono', monospace; font-size: 0.72em; color: var(--text-dim); margin-top: 2px; word-break: break-word; }
+        .shot-mini.flag input { border-color: #f1c40f; box-shadow: 0 0 0 1px rgba(241,196,15,0.4); }
+        .shot-img { display: block; max-height: 110px; max-width: 100%; margin: 6px auto 4px; border: 1px solid var(--border2); border-radius: 6px; cursor: zoom-in; }
+        .shot-img.big { max-height: 60vh; cursor: zoom-out; }
+        .shot-build-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 8px 10px; border: 1px dashed var(--border2); border-radius: 8px; font-family: 'Barlow', sans-serif; font-size: 0.8em; color: var(--text-dim); }
+        .shot-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .shot-btn { background: transparent; border: 1px solid var(--border2); color: var(--text-dim); border-radius: 5px; padding: 6px 10px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.8em; letter-spacing: 0.06em; cursor: pointer; min-height: 34px; }
+        .shot-btn.pri { border-color: rgba(39,174,96,0.6); color: #5dba82; }
+        .shot-panel { margin-top: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+        .shot-pick { width: 100%; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+        .shot-search { flex: 1 1 100%; }
+        .shot-opt { display: flex; justify-content: space-between; gap: 8px; text-align: left; background: var(--surface2); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 8px 10px; font-family: 'Barlow', sans-serif; font-size: 0.9em; cursor: pointer; min-height: 36px; }
+        .shot-opt em { font-style: normal; color: var(--text-dim); font-size: 0.85em; }
+        .shot-check { font-family: 'Barlow', sans-serif; font-size: 0.82em; color: var(--text-dim); flex: 1 1 100%; }
+        .shot-hint { font-family: 'Barlow', sans-serif; font-size: 0.78em; color: var(--text-dim); flex: 1 1 100%; margin-top: 4px; }
+        .shot-hint.err { color: #ef5350; }
+        .shot-foot-hint { text-align: center; font-family: 'Barlow', sans-serif; font-size: 0.85em; color: #5dba82; margin-top: 14px; }
+        .shot-foot-hint.warn { color: #f1c40f; }
+        .shot-cancel { background: var(--surface2) !important; color: var(--text-dim) !important; border: 1px solid var(--border2) !important; box-shadow: none !important; min-width: 90px; }
+        .shot-go { background: #27ae60 !important; min-width: 140px; }
+        .shot-go:disabled { opacity: 0.4; cursor: not-allowed; }
+        .opt-ing { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: 'Barlow', sans-serif; font-size: 0.88em; color: var(--text); }
+        /* SHOT-IMPORT-CSS-END */
     </style>
 
     <script>
@@ -2382,7 +2440,8 @@
 
         var SETTINGS_KEY = 'brewery_settings';
         var settings = { theme: 'dark', volUnit: 'GAL', storageMode: 'local', folderName: '',
-                         iodinePpm: 12.5, yeastReminder: true, vibrate: true };
+                         iodinePpm: 12.5, yeastReminder: true, vibrate: true,
+                         custom: { malts: [], hops: [], yeasts: [] } };
 
         function loadSettings() {
             var raw;
@@ -2400,6 +2459,7 @@
                     if (s.iodinePpm === 12.5 || s.iodinePpm === 25) settings.iodinePpm = s.iodinePpm;
                     settings.yeastReminder = s.yeastReminder !== false;
                     settings.vibrate = s.vibrate !== false;
+                    settings.custom = cleanCustom(s.custom);
                     settings.storagePrompted = s.storagePrompted === true;
                     if (s.baseWater && typeof s.baseWater === 'object') settings.baseWater = s.baseWater;
                     if (hadGitHub) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) {} }
@@ -2527,6 +2587,7 @@
                 // this device is set to, so a shared file cannot repoint it.
                 if (s.theme === 'light' || s.theme === 'dark') settings.theme = s.theme;
                 if (s.volUnit === 'GAL' || s.volUnit === 'BBL') settings.volUnit = s.volUnit;
+                if (s.custom) mergeCustomIngredients(s.custom);
                 try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) {}
             }
             if (d.session) { try { localStorage.setItem(SESSION_KEY, JSON.stringify(d.session)); } catch(e) {} }
@@ -4117,6 +4178,111 @@ var BA_STYLES = [
         var MALT_BY_NAME = {};
         MALT_LIST.forEach(function(m) { MALT_BY_NAME[m.n.toLowerCase()] = m; });
 
+        // -- INGREDIENT DATABASE: hops, plus ingredients the brewer creates ------------------------
+        // Malts (MALT_LIST) and yeast strains (YEAST_STRAINS) are defined with their screens. Anything the
+        // brewer creates, for example from the screenshot importer, lives in settings.custom, travels with the
+        // data file, and is merged into those lists by registerCustomIngredients().
+        var HOP_BASE = [
+            { n: 'Cascade', aa: 5.5 }, { n: 'Centennial', aa: 10 }, { n: 'Citra', aa: 12 }, { n: 'Mosaic', aa: 11.5 },
+            { n: 'Simcoe', aa: 13 }, { n: 'Amarillo', aa: 9 }, { n: 'Columbus / Tomahawk / Zeus', aa: 15 }, { n: 'Chinook', aa: 13 },
+            { n: 'Warrior', aa: 16 }, { n: 'Magnum', aa: 13 }, { n: 'Nugget', aa: 12.5 }, { n: 'Galaxy', aa: 14 },
+            { n: 'El Dorado', aa: 15 }, { n: 'Azacca', aa: 15 }, { n: 'Ekuanot', aa: 14 }, { n: 'Idaho 7', aa: 12 },
+            { n: 'Sabro', aa: 14 }, { n: 'Strata', aa: 12 }, { n: 'Nelson Sauvin', aa: 12 }, { n: 'Motueka', aa: 7 },
+            { n: 'Riwaka', aa: 5.5 }, { n: 'Hallertau Mittelfruh', aa: 4 }, { n: 'Hallertau Blanc', aa: 9.5 }, { n: 'Tettnang', aa: 4.5 },
+            { n: 'Saaz', aa: 3.5 }, { n: 'Spalt', aa: 4.5 }, { n: 'Perle', aa: 8 }, { n: 'Northern Brewer', aa: 8.5 },
+            { n: 'Fuggle', aa: 4.5 }, { n: 'East Kent Goldings', aa: 5 }, { n: 'Challenger', aa: 7.5 }, { n: 'Target', aa: 10 },
+            { n: 'Willamette', aa: 5 }, { n: 'Mt. Hood', aa: 5 }, { n: 'Liberty', aa: 4 }, { n: 'Crystal', aa: 4.5 },
+            { n: 'Sterling', aa: 6 }, { n: 'Summit', aa: 17 }, { n: 'Apollo', aa: 17 }, { n: 'Bravo', aa: 15.5 },
+            { n: 'Calypso', aa: 14 }, { n: 'Cluster', aa: 7 }, { n: 'Loral', aa: 11 }, { n: 'Vic Secret', aa: 15 },
+            { n: 'Enigma', aa: 17 }, { n: 'Topaz', aa: 16 }, { n: 'Pacifica', aa: 5 }, { n: 'Waimea', aa: 17 },
+            { n: 'Southern Cross', aa: 12.5 }, { n: 'Sorachi Ace', aa: 12 }, { n: 'Styrian Goldings', aa: 4.5 }, { n: 'Hersbrucker', aa: 3 },
+            { n: 'Herkules', aa: 15 }, { n: 'Polaris', aa: 20 }, { n: 'Mandarina Bavaria', aa: 8 }, { n: 'Huell Melon', aa: 7 },
+            { n: 'Cashmere', aa: 8 }, { n: 'Pekko', aa: 15 }, { n: 'Lemondrop', aa: 6.5 }, { n: 'Ahtanum', aa: 6 },
+            { n: 'Palisade', aa: 7.5 }, { n: 'Santiam', aa: 6.5 }, { n: 'Glacier', aa: 5.5 }, { n: 'Triple Pearl', aa: 10 },
+            { n: 'Michigan Copper', aa: 12 }, { n: 'Falconer\u2019s Flight', aa: 10.5 }, { n: 'Hallertau Tradition', aa: 6 }, { n: 'Saphir', aa: 3.5 },
+            { n: 'Medusa', aa: 7 }, { n: 'Talus', aa: 8 }, { n: 'Krush', aa: 8 },
+            { n: 'Comet', aa: 9.5 }, { n: 'Meridian', aa: 7 }, { n: 'Rakau', aa: 10 }, { n: 'Wai-iti', aa: 3 }
+        ];
+        var HOP_ITEMS = HOP_BASE.slice();
+        var YEAST_BASE = YEAST_STRAINS.slice();
+        var MALT_BASE_COUNT = MALT_LIST.length;   // everything after this index is a custom grain
+
+        function cleanCustom(c) {
+            var out = { malts: [], hops: [], yeasts: [] };
+            if (!c || typeof c !== 'object') return out;
+            var num = function(v, lo, hi) { v = parseFloat(v); return (isFinite(v) && v >= lo && v <= hi) ? v : null; };
+            (Array.isArray(c.malts) ? c.malts : []).slice(0, 200).forEach(function(m) {
+                if (!m || typeof m !== 'object') return;
+                var n = String(m.n || '').trim().slice(0, 60), p = num(m.p, 0, 60), l = num(m.l, 0, 600);
+                if (n && p !== null) out.malts.push({ n: n, p: p, l: l === null ? 0 : l, ex: m.ex === true });
+            });
+            (Array.isArray(c.hops) ? c.hops : []).slice(0, 200).forEach(function(h) {
+                if (!h || typeof h !== 'object') return;
+                var n = String(h.n || '').trim().slice(0, 40), aa = num(h.aa, 0, 30);
+                if (n) out.hops.push({ n: n, aa: aa === null ? 0 : aa });
+            });
+            (Array.isArray(c.yeasts) ? c.yeasts : []).slice(0, 200).forEach(function(y) {
+                var n = String(typeof y === 'string' ? y : '').trim().slice(0, 60);
+                if (n) out.yeasts.push(n);
+            });
+            return out;
+        }
+
+        function hopInfo(name) {
+            var k = String(name || '').trim().toLowerCase();
+            for (var i = 0; i < HOP_ITEMS.length; i++) if (HOP_ITEMS[i].n.toLowerCase() === k) return HOP_ITEMS[i];
+            return null;
+        }
+
+        // Fold settings.custom into the live lists and refresh the type-ahead lists built from them
+        function registerCustomIngredients() {
+            var c = settings.custom || { malts: [], hops: [], yeasts: [] };
+            MALT_LIST.length = MALT_BASE_COUNT;
+            c.malts.forEach(function(m) { MALT_LIST.push({ n: m.n, p: m.p, l: m.l, ex: m.ex, custom: true }); });
+            MALT_BY_NAME = {};
+            MALT_LIST.forEach(function(m) { MALT_BY_NAME[m.n.toLowerCase()] = m; });
+            HOP_ITEMS = HOP_BASE.concat(c.hops.map(function(h) { return { n: h.n, aa: h.aa, custom: true }; }));
+            YEAST_STRAINS.length = 0;
+            YEAST_BASE.concat(c.yeasts).forEach(function(y) { YEAST_STRAINS.push(y); });
+            ['malt-list', 'ya-strains'].forEach(function(id) { var dl = document.getElementById(id); if (dl) dl.innerHTML = ''; });
+            var hl = document.getElementById('hop-list');
+            if (hl) { hl.innerHTML = ''; HOP_ITEMS.forEach(function(h) { var o = document.createElement('option'); o.value = h.n; hl.appendChild(o); }); }
+        }
+
+        // kind: 'malts' | 'hops' | 'yeasts'. Returns the stored item, or null when the name is empty or already exists.
+        function addCustomIngredient(kind, item) {
+            var one = cleanCustom({ malts: kind === 'malts' ? [item] : [], hops: kind === 'hops' ? [item] : [], yeasts: kind === 'yeasts' ? [item.n] : [] });
+            var rec = kind === 'yeasts' ? one.yeasts[0] : one[kind][0];
+            if (!rec) return null;
+            var nm = (kind === 'yeasts' ? rec : rec.n).toLowerCase();
+            var exists = (kind === 'malts' ? MALT_LIST.map(function(m) { return m.n; })
+                       : kind === 'hops'  ? HOP_ITEMS.map(function(h) { return h.n; })
+                       : YEAST_STRAINS).some(function(x) { return String(x).toLowerCase() === nm; });
+            if (exists) return null;
+            settings.custom[kind].push(rec);
+            saveSettings();
+            registerCustomIngredients();
+            if (typeof renderCustomIngredients === 'function') renderCustomIngredients();
+            return rec;
+        }
+
+        function removeCustomIngredient(kind, name) {
+            var key = String(name).toLowerCase();
+            settings.custom[kind] = settings.custom[kind].filter(function(x) { return (kind === 'yeasts' ? x : x.n).toLowerCase() !== key; });
+            saveSettings();
+            registerCustomIngredients();
+            if (typeof renderCustomIngredients === 'function') renderCustomIngredients();
+        }
+
+        // A backup or folder file can carry ingredients; add the ones this device lacks and never overwrite
+        function mergeCustomIngredients(c) {
+            var inc = cleanCustom(c), changed = false;
+            inc.malts.forEach(function(m) { if (!MALT_BY_NAME[m.n.toLowerCase()]) { settings.custom.malts.push(m); changed = true; registerCustomIngredients(); } });
+            inc.hops.forEach(function(h) { if (!hopInfo(h.n)) { settings.custom.hops.push(h); changed = true; registerCustomIngredients(); } });
+            inc.yeasts.forEach(function(y) { if (!YEAST_STRAINS.some(function(x) { return x.toLowerCase() === y.toLowerCase(); })) { settings.custom.yeasts.push(y); changed = true; registerCustomIngredients(); } });
+            if (changed && typeof renderCustomIngredients === 'function') renderCustomIngredients();
+        }
+
         function maltInfo(name) { return MALT_BY_NAME[String(name || '').trim().toLowerCase()] || null; }
 
         function effPct() {
@@ -5227,6 +5393,11 @@ var BA_STYLES = [
                 return;
             }
 
+            loadRecipeRecord(rec, false);
+        }
+
+        // Puts a recipe record on the board. dirty=true marks it unsaved (a freshly built recipe).
+        function loadRecipeRecord(rec, dirty) {
             var base = Date.now();
             hops = (rec.hops || []).map(function(h, i) {
                 return { id: base + i, name: h.name, lbs: h.lbs, oz: h.oz, aa: h.aa, time: h.time,
@@ -5257,7 +5428,7 @@ var BA_STYLES = [
             });
 
             // Label first &mdash; renderHops() repaints the card from it
-            setRecipeLabel(rec.name, false);
+            setRecipeLabel(rec.name, !!dirty);
             renderHops();
             renderMarkers();
             saveSession();
@@ -5772,6 +5943,12 @@ var BA_STYLES = [
             if(stageAlarmIv) { clearTimeout(stageAlarmIv); stageAlarmIv = null; }
             Object.keys(timers).forEach(k => { var b = document.getElementById(k+'-btn'); if(b) b.disabled = false; });
             advancePastMash();
+        }
+
+        // Picking a known hop fills its typical alpha acid, unless one is already typed
+        function onHopNameChange() {
+            var info = hopInfo(document.getElementById('h_name').value), aa = document.getElementById('h_aa');
+            if (info && aa && !aa.value && info.aa) aa.value = String(info.aa);
         }
 
         function addHop(type) {
@@ -7169,6 +7346,7 @@ var BA_STYLES = [
         window.addEventListener('load', function() {
             initStyleCombo();
             loadSettings();
+            registerCustomIngredients();
             applyReminderUI();
             applyTheme();
             applyVolUnit();
@@ -7451,7 +7629,12 @@ var BA_STYLES = [
         </div>
     </div>
 
+    <!-- Screenshot recipe import -->
+    <div id="shot-overlay" class="recipe-overlay" role="dialog" aria-modal="true" aria-labelledby="shot-title">
+        <div class="modal-box recipe-modal shot-modal" id="shot-box"><div id="shot-body"></div></div>
+    </div>
     <datalist id="ya-strains"></datalist>
+    <datalist id="hop-list"></datalist>
     <!-- Mash-start yeast reminder -->
     <div id="yeast-alert-overlay" class="alert-overlay" role="alertdialog" aria-modal="true"
          aria-labelledby="ya-title" aria-describedby="ya-body">
@@ -7488,6 +7671,10 @@ var BA_STYLES = [
             <div class="recipe-kicker" id="build-kicker">Edit Recipe</div>
             <div class="recipe-heading" id="build-heading">Numbers</div>
 
+            <div class="shot-build-bar">
+                <button type="button" class="recipe-btn" id="btn-shot-build" onclick="closeBuild(); openShotImport();" title="Read a recipe off a screenshot or photo and build it here">Build from a screenshot</button>
+                <span>Have the recipe as an image? Skip the typing and let the app read it.</span>
+            </div>
             <div class="build-cols">
                 <div class="bcol">
                     <div class="bcol-h">Recipe</div>
@@ -7840,6 +8027,7 @@ var BA_STYLES = [
                 <div class="seq-topbar" id="save-recipe-wrap">
                     <button class="recipe-btn recipe-btn-primary" id="btn-new" onclick="newRecipe()" title="Start a blank recipe: name, style, gravity and yeast">+ New Recipe</button>
                     <button class="recipe-btn" id="btn-build" onclick="openBuild()" title="Edit the open recipe: name, style, malt bill, gravity, yeast and change reminder">Edit Recipe</button>
+                    <button class="recipe-btn" id="btn-shot" onclick="openShotImport()" title="Build a recipe from a screenshot or photo of one">From Screenshot</button>
                     <button class="recipe-btn" id="btn-save" onclick="openSaveRecipe()" title="Save this recipe to your recipe list">Save Recipe</button>
                 </div>
             </div>
@@ -7928,7 +8116,7 @@ var BA_STYLES = [
                         <!-- Boil / kettle entry -->
                         <div id="add-panel-boil">
                             <div class="hop-input-row" style="margin-top:0; margin-bottom:10px;">
-                                <input type="text" id="h_name" placeholder="Addition name..." style="flex:3; text-align:left; padding-left:10px; padding-right:10px; font-family:'Barlow',sans-serif; font-weight:500; font-size:0.95em;">
+                                <input type="text" id="h_name" list="hop-list" autocomplete="off" onchange="onHopNameChange()" placeholder="Addition name..." style="flex:3; text-align:left; padding-left:10px; padding-right:10px; font-family:'Barlow',sans-serif; font-weight:500; font-size:0.95em;">
                                 <input type="number" id="h_aa" placeholder="AA%" step="any" min="0" style="flex:1;">
                             </div>
                             <div class="hop-input-row"><input type="number" id="h_lbs" placeholder="Lbs"><input type="number" id="h_oz" placeholder="Oz"><input type="number" id="h_time" placeholder="Min" title="Minutes left in the boil when this goes in"></div>
@@ -7958,6 +8146,7 @@ var BA_STYLES = [
                             <div id="recipe-list"></div>
                             <div class="recipe-io-bar">
                                 <button class="recipe-btn" onclick="pickRecipeFile()" title="Add recipes from a BrewWorks recipe file without touching the ones you have">Import Recipes</button>
+                                <button class="recipe-btn" id="btn-shot-bank" onclick="openShotImport()" title="Build a recipe from a screenshot or photo of one">From Screenshot</button>
                                 <button class="recipe-btn" onclick="exportAllRecipes()" title="Save every recipe in the bank to one file">Export All</button>
                             </div>
                             <div class="recipe-io-note" id="recipe-io-note"></div>
@@ -8033,6 +8222,12 @@ var BA_STYLES = [
                         <button class="opt-btn" id="opt-vib-test" onclick="buzzAlarm(1)">Test</button>
                     </div>
                 </div>
+            </div>
+
+            <div class="highlight-box">
+                <label style="font-size:1.6em; font-family:'Barlow Condensed',sans-serif; font-weight:900; letter-spacing:0.04em; color:var(--text); display:block; margin-bottom:6px;">My Ingredients</label>
+                <div class="opt-desc" style="margin-bottom:8px;">Grains, hops and yeast you created yourself. They show up in the Edit Recipe lists and travel with your saved data.</div>
+                <div id="opt-custom-list"></div>
             </div>
 
             <div class="highlight-box snd-box" id="snd-box">
@@ -8272,5 +8467,868 @@ var BA_STYLES = [
 
     </div>
     <a href="mailto:jsivley@gmail.com" class="credit" style="text-decoration:none; cursor:pointer;" title="Contact the developer">created by JSivley</a>
+    <script id="shot-import">
+/* ===== Screenshot recipe import =====
+   Reads a recipe off a screenshot or photo with in-browser OCR (Tesseract.js, loaded only when used), turns the
+   text into a recipe, matches every ingredient against the app's lists, and lets the brewer settle anything
+   that did not match: choose an alternative, create a new ingredient, or disregard it. The image never leaves
+   the device. Nothing here is trusted: names are written with textContent and the built recipe is passed
+   through cleanRecipe() like any imported file. */
+(function () {
+'use strict';
+
+var TESS_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+var TESS_SRI = 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';
+
+// ---------- small helpers ----------
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function num(v) { v = parseFloat(String(v).replace(',', '.')); return isFinite(v) ? v : null; }
+function round(v, d) { var m = Math.pow(10, d || 0); return Math.round(v * m) / m; }
+
+// ---------- matching ----------
+var NOISE = {
+  malt: /\b(briess|weyermann|castle|simpsons|crisp|bairds|gambrinus|rahr|great western|root shed|viking|muntons|dingemans|thomas fawcett|best malz|swaen|malteurop|country malt|proximity|admiral|chateau|the|a|of|malt|malted|organic|grain|grains|us|usa|uk|american|english|belgian|german|lovibond|lov|srm)\b/g,
+  hop:  /\b(hops?|pellets?|leaf|whole|cone|cones|plug|t90|t45|cryo|lupulin|type 90|us|usa|uk|de|nz|au|cz|fr|ger|german|american|english|czech|new zealand|australian|\d+(\.\d+)? ?%)\b/g,
+  yeast: /\b(safale|saflager|safbrew|fermentis|lallemand|wyeast|white labs|whitelabs|yeast|dry|liquid|ale|lager|strain|pitchable|smack pack|activator|pack|pkg|dried|imperial organic)\b/g,
+  mineral: /\b(food grade|powder|pure|crystals?|anhydrous|dihydrate|tablets?)\b/g
+};
+function clean(kind, s) {
+  s = String(s || '').toLowerCase();
+  try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+  s = s.replace(/[\u2019']/g, '');
+  s = kind === 'yeast' ? s.replace(/[^a-z0-9\/\-.]+/g, ' ') : s.replace(/[^a-z0-9.\/ ]+/g, ' ');
+  s = s.replace(/(\d)\s?\u00b0?\s?l\b/g, '$1');                    // 60L, 60 L, 60°L -> 60
+  s = s.replace(/\b(\d+)\s*(?:lov|lovibond)\b/g, '$1');
+  s = s.replace(NOISE[kind] || /$^/, ' ');
+  if (kind === 'malt') s = s.replace(/\bcaramel\b/g, 'crystal').replace(/\/ ?/g, ' ');
+  s = s.replace(/\s+/g, ' ').trim();
+  if (kind === 'malt') s = s.replace(/\b(\w+)( \1\b)+/g, '$1');   // "crystal caramel 60" -> "crystal 60"
+  return s;
+}
+
+// full clean string -> canonical list name
+var ALIAS = {
+  malt: { 'two row': 'Pale 2-Row', '2 row': 'Pale 2-Row', 'pale': 'Pale 2-Row', 'pale ale': 'Pale 2-Row', 'brewers': 'Pale 2-Row', 'american pale': 'Pale 2-Row',
+          'pilsener': 'Pilsner Malt', 'pilsner': 'Pilsner Malt', 'pils': 'Pilsner Malt', 'pilsen': 'Pilsner Malt', 'floor malted bohemian pilsner': 'Pilsner Malt',
+          'munich': 'Munich Malt', 'munich 10': 'Munich Malt', 'munich i': 'Munich Malt', 'vienna': 'Vienna Malt', 'wheat': 'Wheat Malt', 'white wheat': 'Wheat Malt',
+          'red wheat': 'Wheat Malt', 'rye': 'Rye Malt', 'oats': 'Flaked Oats', 'rolled oats': 'Flaked Oats', 'oat flakes': 'Flaked Oats', 'torrified wheat': 'Flaked Wheat',
+          'flaked maize': 'Flaked Corn', 'corn flakes': 'Flaked Corn', 'maize': 'Flaked Corn', 'cara pils': 'Carapils / Dextrin', 'carapils': 'Carapils / Dextrin', 'dextrin': 'Carapils / Dextrin',
+          'dextrine': 'Carapils / Dextrin', 'carapils dextrine': 'Carapils / Dextrin', 'cara munich': 'Caramunich', 'caramunich i': 'Caramunich', 'caramunich 1': 'Caramunich',
+          'acid': 'Acidulated Malt', 'acidulated': 'Acidulated Malt', 'sauermalz': 'Acidulated Malt', 'smoked': 'Smoked Malt', 'rauch': 'Smoked Malt', 'rauchmalz': 'Smoked Malt',
+          'chocolate': 'Chocolate Malt', 'roasted barley': 'Roasted Barley', 'roast barley': 'Roasted Barley', 'black': 'Black Patent', 'black patent': 'Black Patent',
+          'rice hulls': 'Rice Hulls', 'dme': 'Dry Malt Extract', 'dry extract': 'Dry Malt Extract', 'dry malt extract': 'Dry Malt Extract', 'light dry extract': 'Dry Malt Extract',
+          'extra light dry extract': 'Dry Malt Extract', 'lme': 'Liquid Malt Extract', 'liquid extract': 'Liquid Malt Extract', 'liquid malt extract': 'Liquid Malt Extract',
+          'corn sugar': 'Corn Sugar (Dextrose)', 'dextrose': 'Corn Sugar (Dextrose)', 'sugar': 'Table Sugar', 'table sugar': 'Table Sugar', 'cane sugar': 'Table Sugar', 'sucrose': 'Table Sugar',
+          'honey': 'Honey', 'lactose': 'Lactose', 'milk sugar': 'Lactose' },
+  hop:  { 'ekg': 'East Kent Goldings', 'east kent golding': 'East Kent Goldings', 'goldings': 'East Kent Goldings', 'ctz': 'Columbus / Tomahawk / Zeus',
+          'columbus': 'Columbus / Tomahawk / Zeus', 'tomahawk': 'Columbus / Tomahawk / Zeus', 'zeus': 'Columbus / Tomahawk / Zeus', 'hallertau': 'Hallertau Mittelfruh',
+          'hallertauer': 'Hallertau Mittelfruh', 'hallertauer mittelfruh': 'Hallertau Mittelfruh', 'mittelfruh': 'Hallertau Mittelfruh', 'mount hood': 'Mt. Hood', 'mt hood': 'Mt. Hood',
+          'saaz': 'Saaz', 'tettnanger': 'Tettnang', 'nelson': 'Nelson Sauvin', 'hbc 1019': 'Cashmere', 'idaho 7': 'Idaho 7' },
+  yeast: {}
+};
+var MIN_POOL = [
+  { key: 'h3po4', n: 'Phosphoric Acid 75%' }, { key: 'lactic', n: 'Lactic Acid 75%' }, { key: 'cacl2', n: 'Calcium Chloride (CaCl\u2082)' },
+  { key: 'caso4', n: 'Calcium Sulfate / Gypsum (CaSO\u2084)' }, { key: 'nacl', n: 'Sodium Chloride (NaCl)' }, { key: 'mgso4', n: 'Epsom Salt (MgSO\u2084)' },
+  { key: 'nahco3', n: 'Baking Soda (NaHCO\u2083)' }, { key: 'caoh2', n: 'Slaked Lime (Ca(OH)\u2082)' }
+];
+var MIN_ALIAS = { 'gypsum': 'caso4', 'calcium sulfate': 'caso4', 'calcium sulphate': 'caso4', 'caso4': 'caso4', 'calcium chloride': 'cacl2', 'cacl2': 'cacl2', 'cacl': 'cacl2',
+                  'epsom': 'mgso4', 'epsom salt': 'mgso4', 'epsom salts': 'mgso4', 'magnesium sulfate': 'mgso4', 'magnesium sulphate': 'mgso4', 'mgso4': 'mgso4',
+                  'baking soda': 'nahco3', 'sodium bicarbonate': 'nahco3', 'nahco3': 'nahco3', 'slaked lime': 'caoh2', 'hydrated lime': 'caoh2', 'pickling lime': 'caoh2',
+                  'calcium hydroxide': 'caoh2', 'salt': 'nacl', 'table salt': 'nacl', 'kosher salt': 'nacl', 'sodium chloride': 'nacl', 'nacl': 'nacl',
+                  'lactic acid': 'lactic', 'lactic': 'lactic', 'phosphoric acid': 'h3po4', 'phosphoric': 'h3po4', 'h3po4': 'h3po4' };
+
+function lev(a, b) {
+  if (a === b) return 0;
+  var m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  var prev = [], cur = [], i, j;
+  for (j = 0; j <= n; j++) prev[j] = j;
+  for (i = 1; i <= m; i++) {
+    cur[0] = i;
+    for (j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+    var t = prev; prev = cur; cur = t;
+  }
+  return prev[n];
+}
+function toks(s) { return s.split(' ').filter(Boolean); }
+function numToks(t) { return t.filter(function (x) { return /^\d+(\.\d+)?$/.test(x); }); }
+
+function pairScore(kind, q, n) {
+  if (!q || !n) return 0;
+  if (q === n) return 1;
+  var a = toks(q), b = toks(n), inter = a.filter(function (x) { return b.indexOf(x) >= 0; }).length;
+  var jac = inter / (a.length + b.length - inter), con = inter / Math.min(a.length, b.length);
+  var sim = 1 - lev(q, n) / Math.max(q.length, n.length);
+  var s = Math.max(sim, 0.5 * jac + 0.5 * con);
+  if (a.length > 1 && b.length === 1 && b[0] && a.indexOf(b[0]) >= 0) s = Math.max(s, 0.6);
+  // a grain or yeast that differs only in its number (Crystal 77 vs 80, US-05 vs US-04) is a near miss, not a match
+  var na = numToks(a), nb = numToks(b);
+  if (na.length && nb.length && na.join() !== nb.join()) {
+    var x = parseFloat(na[0]), y = parseFloat(nb[0]);
+    s = Math.min(s, 0.72 - Math.min(0.2, Math.abs(x - y) / Math.max(x, y, 1) * 0.5));   // the nearer number is the better suggestion
+  }
+  if (kind === 'yeast') {   // a strain code that appears on both sides is the strongest signal there is
+    var codeA = a.filter(function (x) { return /\d/.test(x) && x.length >= 3; });
+    if (codeA.some(function (x) { return b.indexOf(x) >= 0; })) s = Math.max(s, 0.93);
+  }
+  return s;
+}
+
+function poolFor(kind) {
+  if (kind === 'malt') return MALT_LIST.map(function (m) { return { n: m.n, data: m }; });
+  if (kind === 'hop') return HOP_ITEMS.map(function (h) { return { n: h.n, data: h }; });
+  if (kind === 'yeast') return YEAST_STRAINS.map(function (y) { return { n: y, data: y }; });
+  return MIN_POOL.map(function (m) { return { n: m.n, data: m }; });
+}
+
+// Best-first list of {item:{n,data}, score}
+function rank(kind, raw) {
+  var q = clean(kind === 'mineral' ? 'mineral' : kind, raw);
+  if (q.length < 2) return [];
+  var pool = poolFor(kind), aliasName = null, i;
+  if (kind === 'mineral') {
+    var best = '', k;
+    for (k in MIN_ALIAS) if ((q === k || q.indexOf(k + ' ') === 0 || q.indexOf(' ' + k) >= 0) && k.length > best.length) best = k;
+    if (best) aliasName = MIN_POOL.filter(function (m) { return m.key === MIN_ALIAS[best]; })[0].n;
+  } else {
+    var al = ALIAS[kind] || {}, bk = '';
+    for (var key in al) if ((q === key || q.indexOf(key + ' ') === 0) && key.length > bk.length) bk = key;
+    if (bk) aliasName = al[bk];
+  }
+  var out = pool.map(function (it) {
+    var s = pairScore(kind, q, clean(kind === 'mineral' ? 'mineral' : kind, it.n));
+    if (aliasName && aliasName.toLowerCase() === it.n.toLowerCase()) s = Math.max(s, 0.97);
+    return { item: it, score: s };
+  });
+  out.sort(function (x, y) { return (y.score - x.score) || x.item.n.localeCompare(y.item.n); });
+  return out;
+}
+
+var EXACT = 0.9, CLOSE = 0.55;
+function matchState(r) { return !r.length || r[0].score < CLOSE ? 'missing' : (r[0].score >= EXACT ? 'ok' : 'review'); }
+
+// ---------- parsing ----------
+// The reader confuses digits and letters in a handful of predictable ways ("loz" for 1 oz, "20z" for 2 oz, "151b"
+// for 1.5 lb, "Boll" for Boil). flags.uncertain is set when a repair had to guess at a missing digit or decimal
+// point, so the review can ask the brewer to check that amount.
+function ocrFix(line, flags) {
+  var t = line.replace(/[|\u2502\u2503]/g, ' ').replace(/\u00a0/g, ' ');
+  var before = t;
+  t = t.replace(/^\s*1b\b/, '1 lb');                                          // "1b ..." : the numeral was dropped
+  if (t !== before) { if (flags) flags.uncertain = true; before = t; }
+  t = t.replace(/^(\d{1,2}(?:\.\d)?)02(?=\s+[A-Za-z])/, '$1 oz');            // "202 Citra" -> "2 oz Citra"
+  t = t.replace(/^(\d{1,3})1(?=\s+[A-Za-z]{3})/, function (m, d) { if (flags) flags.uncertain = true; return d + ' lb'; });   // "151 Flaked Oats": lb glyph lost
+  t = t.replace(/\b([lI|])\s?(?=(?:oz|0z|lb)\b)/gi, '1 ');                    // "loz" -> "1 oz"
+  t = t.replace(/(\d+(?:\.\d+)?)\s*([0Oo]{1,2})[zZ]\b/g, function (m, d, g) {                // "8 0z", "20z", "1o0z" (the O of oz read as a zero or twice)
+    if (flags && g.length > 1) flags.uncertain = true;
+    return d + ' oz';
+  })
+       .replace(/(\d+(?:\.\d+)?)(\s*)[1Il]b(s?)\b/g, function (m, d, sp) {                        // "10 1b", "1.51b", "151b"
+         if (flags && !sp && d.length >= 2 && d.indexOf('.') < 0) flags.uncertain = true;     // 10 lb or 1.0 lb? 15 lb or 1.5 lb?
+         return d + ' lb';
+       })
+       .replace(/\bI[bB]s?\b/g, 'lb')
+       .replace(/(\d)[Oo](?=[\d.])/g, '$10')
+       .replace(/(\d),(?=\d{1,2}\b)/g, '$1.')
+       .replace(/\bBo[l1I]{2}\b/gi, 'Boil')
+       .replace(/\b[1lI]BU\b/g, 'IBU').replace(/\b0G\b/g, 'OG')
+       .replace(/\s+/g, ' ').trim();
+  return t;
+}
+
+var UNIT_RE = '(lbs?\\.?|pounds?|oz\\.?|ounces?|kgs?|kilograms?|grams?|gr|g|gal(?:lons?)?|liters?|litres?|ml|tsp|tbsp|teaspoons?|tablespoons?|tablets?|each|pkgs?|packages?|packets?|sachets?)';
+var NUM = '(\\d+(?:\\.\\d+)?(?:\\s+\\d\\/\\d)?|\\d\\/\\d)';
+function frac(s) {
+  s = String(s).trim();
+  var m = s.match(/^(\d+)\s+(\d)\/(\d)$/); if (m) return parseInt(m[1], 10) + parseInt(m[2], 10) / parseInt(m[3], 10);
+  m = s.match(/^(\d)\/(\d)$/); if (m) return parseInt(m[1], 10) / parseInt(m[2], 10);
+  return parseFloat(s);
+}
+function unitKind(u) {
+  u = u.toLowerCase().replace(/\./g, '');
+  if (/^(lb|lbs|pound|pounds)$/.test(u)) return 'lb';
+  if (/^(oz|ounce|ounces)$/.test(u)) return 'oz';
+  if (/^(kg|kgs|kilogram|kilograms)$/.test(u)) return 'kg';
+  if (/^(g|gr|gram|grams)$/.test(u)) return 'g';
+  if (/^(ml)$/.test(u)) return 'ml';
+  if (/^(gal|gallon|gallons)$/.test(u)) return 'gal';
+  if (/^(l|liter|liters|litre|litres)$/.test(u)) return 'l';
+  if (/^(tsp|teaspoon|teaspoons)$/.test(u)) return 'tsp';
+  if (/^(tbsp|tablespoon|tablespoons)$/.test(u)) return 'tbsp';
+  return 'each';
+}
+
+// first quantity on the line (handles "8 lb 4 oz"). Returns {kind, value, idx, len} or null
+function findQty(line) {
+  var m = line.match(new RegExp('\\b' + NUM + '\\s*(?:lbs?\\.?|pounds?)\\s*' + NUM + '\\s*(?:oz\\.?|ounces?)\\b', 'i'));
+  if (m) return { kind: 'lb', value: frac(m[1]) + frac(m[2]) / 16, idx: m.index, len: m[0].length };
+  var re = new RegExp('(^|[^\\w.])' + NUM + '\\s*' + UNIT_RE + '(?![a-z])', 'ig'), r;
+  while ((r = re.exec(line))) {
+    var k = unitKind(r[3]);
+    var start = r.index + r[1].length;
+    return { kind: k, value: frac(r[2]), idx: start, len: r[0].length - r[1].length };
+  }
+  return null;
+}
+function cut(line, q) { return line.slice(0, q.idx) + ' ' + line.slice(q.idx + q.len); }
+
+var SECTION = [
+  [/^(fermentables?|grains?|grain bill|malts?|malt bill|grist|grain\s*\/\s*sugar|malts? ?(?:&|and) ?grains?)\b/i, 'malt'],
+  [/^(hops?|hop schedule|hop additions?|hop bill|hopping)\b/i, 'hop'],
+  [/^(yeasts?|yeast ?(?:&|and) ?fermentation|fermentation)\b/i, 'yeast'],
+  [/^(misc(?:ellaneous)?|other|additives?|water agents?|water chemistry|water additions?|adjuncts?|finings?|spices?)\b/i, 'other'],
+  [/^(ingredients?|recipe details?|overview|summary|mash(?: profile| steps?| schedule)?|water|notes?|directions?|instructions?|stats|statistics|specifications?|vitals|recipe stats|brewing instructions|style|equipment)\b/i, 'none']
+];
+function sectionOf(line) {
+  var t = line.replace(/[^A-Za-z&\/ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t || t.split(' ').length > 5 || /\d/.test(line.replace(/\(\d+\)/g, ''))) return null;
+  for (var i = 0; i < SECTION.length; i++) if (SECTION[i][0].test(t)) return SECTION[i][1];
+  return null;
+}
+function isTableHeader(line) {
+  if (/\d/.test(line)) return false;
+  var hits = (line.toLowerCase().match(/\b(amount|name|type|use|time|alpha|aa|ppg|color|yield|form|potential|qty|quantity|weight|ingredient|%|ibu|pct|percent|boil|stage)\b/g) || []).length;
+  return hits >= 2;
+}
+
+var YEAST_RE = /\b(safale|saflager|safbrew|wyeast|white labs|whitelabs|wlp\s?\d|fermentis|lallemand|imperial yeast|omega yeast|us-?0[45]|nottingham|verdant|kveik|voss|belle saison|bry-?97|s-?0[45]|w-?34\/?70|us-?0?5)\b/i;
+var MINERAL_RE = /\b(gypsum|calcium (?:sulfate|sulphate|chloride|hydroxide|carbonate)|epsom|magnesium (?:sulfate|sulphate|chloride)|baking soda|sodium (?:bicarbonate|chloride)|slaked lime|pickling lime|hydrated lime|chalk|table salt|kosher salt|lactic acid|phosphoric acid|cacl2?|caso4|mgso4|nahco3)\b/i;
+var HOP_USE = [
+  ['DRY', /\bdry[\s-]?hop|\bdh\b|\bdry hopping\b/i], ['FW', /\bfwh\b|first[\s-]?wort/i], ['MASH', /\bmash\b/i],
+  ['FLAME', /flame[\s-]?out|knock[\s-]?out/i], ['WP', /whirl[\s-]?pool|hop[\s-]?stand|\bsteep\b|\baroma\b|post[\s-]?boil/i], ['BOIL', /\bboil\b|bittering|\bflavou?r\b/i]
+];
+
+function parseRecipeText(text) {
+  var res = { name: '', stats: {}, malts: [], hops: [], yeasts: [], minerals: [], others: [], styleText: '' };
+  var lineFlags = [];
+  var lines = String(text || '').split(/\r?\n/).map(function (l) { var f = {}; var out = ocrFix(l, f); lineFlags.push(f); return { t: out, f: f }; }).filter(function (o) { return o.t.length > 1; });
+  var section = 'none', nameLine = '', i;
+
+  for (i = 0; i < lines.length; i++) {
+    var line = lines[i].t, lflag = lines[i].f, low = line.toLowerCase();
+
+    var sty = line.match(/^\s*style\b\s*[:=\-]\s*(.+)$/i);
+    if (sty) { res.styleText = sty[1].trim(); continue; }
+    var sec = sectionOf(line);
+    if (sec) { section = sec; continue; }
+    if (isTableHeader(line)) {
+      if (/\b(use|time|alpha|aa)\b/i.test(line)) section = 'hop';
+      else if (/\b(ppg|color|yield|potential)\b/i.test(line)) section = 'malt';
+      continue;
+    }
+
+    // ---- stats that can share a line ----
+    var qty0 = findQty(line);
+    var weightLine = qty0 && (qty0.kind === 'lb' || qty0.kind === 'oz' || qty0.kind === 'kg' || qty0.kind === 'g');
+    var statLine = weightLine ? '' : line;   // an ingredient row's own numbers (2 SRM, 37 PPG) are not recipe stats
+    var st = res.stats, mm, gotStat = false;
+    if ((mm = statLine.match(/\b(?:o\.?g\.?|original gravity)\b[^0-9]{0,14}(1[.,]\d{2,3})/i))) { st.og = num(mm[1]); gotStat = true; }
+    if ((mm = statLine.match(/\b(?:f\.?g\.?|final gravity)\b[^0-9]{0,14}(1[.,]\d{2,3})/i))) { st.fg = num(mm[1]); gotStat = true; }
+    if ((mm = statLine.match(/\bIBUs?\b[^0-9]{0,10}(\d{1,3}(?:\.\d)?)/i)) || (mm = statLine.match(/(\d{1,3}(?:\.\d)?)\s*IBUs?\b/i))) { st.ibu = num(mm[1]); gotStat = true; }
+    if ((mm = statLine.match(/\b(?:SRM|colou?r)\b[^0-9]{0,10}(\d{1,2}(?:\.\d)?)/i))) { st.srm = num(mm[1]); gotStat = true; }
+    if ((mm = statLine.match(/\bABV\b[^0-9]{0,10}(\d{1,2}(?:\.\d{1,2})?)/i))) { st.abv = num(mm[1]); gotStat = true; }
+    if ((mm = statLine.match(/(?:brewhouse |mash |overall )?efficiency\b[^0-9]{0,10}(\d{2,3}(?:\.\d)?)\s*%?/i))) { st.eff = num(mm[1]); gotStat = true; }
+    if ((mm = statLine.match(/\b(?:batch size|batch|final volume|volume into fermenter|post[- ]boil volume)\b[^0-9]{0,10}(\d+(?:\.\d+)?)\s*(gal(?:lons?)?|l(?:iters?|itres?)?|bbl)\b/i)) && !st.batch) {
+      var bu = /^g/i.test(mm[2]) ? 'GAL' : (/^bbl/i.test(mm[2]) ? 'BBL' : 'L'); st.batch = { v: num(mm[1]), u: bu }; gotStat = true;
+    }
+    if ((mm = statLine.match(/\bboil (?:time|length)\b[^0-9]{0,10}(\d{2,3})/i))) {
+      var bt = num(mm[1]); if (bt >= 20 && bt <= 240) { st.boil = bt; gotStat = true; }
+    }
+    if ((mm = line.match(/^\s*style\b\s*[:=\-]?\s*(.+)$/i))) { res.styleText = mm[1].trim(); continue; }
+    if (gotStat && !qty0) continue;
+
+    // ---- the recipe's name: first title-like line before anything else was recognised ----
+    var lab = line.match(/^(?:recipe|beer|name)(?: name)?\s*[:\-]\s*(.{3,70})$/i);
+    if (!nameLine && lab && !qty0) { nameLine = lab[1].trim(); continue; }
+    if (!nameLine && !qty0 && !res.malts.length && !res.hops.length && /[A-Za-z]{4}/.test(line) && !/^(recipe|printed|page|date|created|by|author|brewer)\b/i.test(line)
+        && !/\d{3,}/.test(line) && line.length <= 70) { nameLine = line; continue; }
+
+    if (!qty0) {
+      // lines with no amount: a yeast named on its own, an ingredient whose amount the reader lost, or nothing we use
+      if (section === 'yeast' || YEAST_RE.test(line)) { var yn = yeastName(line); if (yn) res.yeasts.push({ raw: line, name: yn }); continue; }
+      if ((section === 'malt' || section === 'hop') && line.length > 3 && bestWindow(section, line) >= 0.75) {
+        qty0 = { kind: section === 'malt' ? 'lb' : 'oz', value: null, idx: 0, len: 0, missing: true };
+      } else continue;
+    }
+
+    if (qty0.kind === 'gal' || qty0.kind === 'l' || qty0.kind === 'ml' && !MINERAL_RE.test(line) && !/acid/i.test(line)) continue;
+    // ---- classify a line that has an amount ----
+    var rest = qty0.missing ? line : cut(line, qty0);
+    var kind = null;
+    var yeastish = YEAST_RE.test(line) || section === 'yeast';
+    var minish = MINERAL_RE.test(line);
+    var hopHit = bestWindow('hop', rest), maltHit = bestWindow('malt', rest);
+    var wt = (qty0.kind === 'lb' || qty0.kind === 'oz' || qty0.kind === 'kg' || qty0.kind === 'g');
+
+    if (yeastish && !minish) kind = 'yeast';
+    else if (minish) kind = 'mineral';
+    else if (/\bdry[\s-]?hop/i.test(line)) kind = 'hop';
+    else if (section === 'hop' && wt) kind = 'hop';
+    else if (section === 'malt' && wt) kind = 'malt';
+    else if (section === 'other') kind = 'other';
+    else if (wt && hopHit >= 0.75 && hopHit >= maltHit) kind = 'hop';
+    else if (wt && maltHit >= 0.6) kind = 'malt';
+    else if (wt && hopHit >= 0.6) kind = 'hop';
+    else kind = 'other';
+
+    if (kind === 'yeast') { var yn2 = yeastName(rest); if (yn2) res.yeasts.push({ raw: line, name: yn2 }); continue; }
+
+    if (kind === 'mineral') {
+      var mn = rest.replace(/\([^)]*\)/g, ' ').replace(/[^A-Za-z0-9 \-\/]+/g, ' ').replace(/\b(\d+(\.\d+)?)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      res.minerals.push({ raw: line, name: mn || line, amt: qty0.value, unit: qty0.kind === 'each' ? 'g' : qty0.kind, lineLow: low });
+      continue;
+    }
+
+    if (kind === 'malt') {
+      var colour = null, ppg = null, work = rest;
+      work = work.replace(/(\d+(?:\.\d+)?)\s*(?:\u00b0\s*)?(?:L|SRM|EBC|lovibond)\b/ig, function (m0, n1) { colour = num(n1); return ' '; });
+      work = work.replace(/(\d+(?:\.\d+)?)\s*ppg\b/ig, function (m0, n1) { ppg = num(n1); return ' '; });
+      work = work.replace(/\b1\.0\d{2}\b/g, ' ').replace(/\d+(?:\.\d+)?\s*%/g, ' ').replace(/\b(grain|adjunct)\b/ig, ' ');
+      var mname = tidyName(work);
+      if (colour && mname && !/\d/.test(mname) && /^(crystal|caramel|caramalt|cara|c|special)\b/i.test(mname) && /^(crystal|caramel|caramalt|cara)\b/i.test(mname)) mname += ' ' + colour;
+      var lbs = qty0.kind === 'lb' ? qty0.value : qty0.kind === 'oz' ? qty0.value / 16 : qty0.kind === 'kg' ? qty0.value * 2.20462 : qty0.kind === 'g' ? qty0.value / 453.592 : null;
+      if (!mname || (lbs === null && !qty0.missing)) { res.others.push({ raw: line }); continue; }
+      res.malts.push({ raw: line, name: mname, lbs: lbs === null ? null : round(lbs, 3), srcAmt: qty0.value, srcUnit: qty0.kind, l: colour, ppg: ppg, unsure: !!lflag.uncertain });
+      continue;
+    }
+
+    if (kind === 'hop') {
+      var aa = null, time = null, days = null, use = null, work2 = rest;
+      work2 = work2.replace(/(\d+(?:\.\d+)?)\s*%/g, function (m0, n1) { var v = num(n1); if (aa === null && v > 0 && v <= 30) aa = v; return ' '; });
+      work2 = work2.replace(/\b(?:aa|alpha)\s*[:=]?\s*(\d+(?:\.\d+)?)/ig, function (m0, n1) { if (aa === null) aa = num(n1); return ' '; });
+      work2 = work2.replace(/(\d+(?:\.\d+)?)\s*(?:days?|d)\b/ig, function (m0, n1) { days = num(n1); return ' '; });
+      work2 = work2.replace(/(\d+(?:\.\d+)?)\s*(?:mins?|minutes?|m)\b/ig, function (m0, n1) { if (time === null) time = num(n1); return ' '; });
+      for (var u = 0; u < HOP_USE.length; u++) if (HOP_USE[u][1].test(line)) { use = HOP_USE[u][0]; break; }
+      work2 = work2.replace(/\b(pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry\s?hop|mash|steep|bittering|flavou?r|use|time|min|mins|late|each|add|hop|hops|days?)\b/ig, ' ');
+      work2 = work2.replace(/[@(),]/g, ' ').replace(/\b\d+(?:\.\d+)?\b/g, ' ');
+      var hname = tidyName(work2);
+      var oz = qty0.kind === 'oz' ? qty0.value : qty0.kind === 'g' ? qty0.value / 28.3495 : qty0.kind === 'lb' ? qty0.value * 16 : qty0.kind === 'kg' ? qty0.value * 35.274 : null;
+      if (!hname || (oz === null && !qty0.missing)) { res.others.push({ raw: line }); continue; }
+      if (!use) use = (time === 0 ? 'FLAME' : 'BOIL');
+      if (use === 'BOIL' && time === 0) use = 'FLAME';
+      res.hops.push({ raw: line, name: hname, oz: oz === null ? null : round(oz, 2), unsure: !!lflag.uncertain, aa: aa, time: use === 'DRY' ? (days !== null ? days : time) : time, use: use, dryDays: days });
+      continue;
+    }
+
+    res.others.push({ raw: line });
+  }
+  res.name = nameLine;
+  return res;
+}
+
+function tidyName(s) {
+  return s.replace(/[^A-Za-z0-9 .'\-\/&()\u2019]+/g, ' ').replace(/\s+\./g, ' ').replace(/\s+/g, ' ').replace(/^[\s.\-\/]+|[\s.\-\/]+$/g, '').trim();
+}
+function yeastName(s) {
+  var t = s.replace(/\b(\d+(?:\.\d+)?)\s*(?:pkgs?|packages?|packets?|sachets?|each|g|gr|ml|x)\b/ig, ' ')
+           .replace(/\d+(?:\.\d+)?\s*%/g, ' ').replace(/\b(attenuation|atten|flocculation|temp|temperature|form|lab|amount|qty)\b.*$/i, ' ');
+  t = tidyName(t.replace(/\(\s*\)/g, ' '));
+  return /[A-Za-z]{3}/.test(t) ? t : '';
+}
+// best score of any 1-3 word window of the text against the pool (used only to decide what kind of line this is)
+function bestWindow(kind, text) {
+  var w = clean(kind, text).split(' ').filter(Boolean), best = 0, n, i;
+  if (!w.length) return 0;
+  var pool = poolFor(kind).map(function (it) { return clean(kind, it.n); });
+  for (n = 1; n <= 3; n++) for (i = 0; i + n <= w.length; i++) {
+    var q = w.slice(i, i + n).join(' ');
+    for (var j = 0; j < pool.length; j++) { var s = pairScore(kind, q, pool[j]); if (s > best) best = s; }
+  }
+  return best;
+}
+
+function normStyle(t) {
+  t = String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ');
+  t = t.replace(/\bneipa\b/g, 'juicy or hazy india pale ale').replace(/\bipa\b/g, 'india pale ale').replace(/\bdipa\b/g, 'imperial or double india pale ale')
+       .replace(/\bstyle\b/g, ' ').replace(/\bbeers?\b/g, ' ');
+  return t.replace(/\s+/g, ' ').trim();
+}
+
+// ---------- review model ----------
+var S = null;   // current import session
+
+function newItem(kind, parsed) {
+  var it = { kind: kind, p: parsed, state: 'ok', decision: null, chosen: null, created: false, panel: null, ranked: [] };
+  if (kind === 'other') { it.state = 'ok'; it.decision = 'notes'; return it; }
+  it.ranked = rank(kind, parsed.name);
+  it.state = matchState(it.ranked);
+  if (it.state === 'ok') { it.decision = 'matched'; it.chosen = it.ranked[0].item; }
+  return it;
+}
+
+function buildSession(parsed) {
+  var items = [];
+  parsed.malts.forEach(function (m) { items.push(newItem('malt', m)); });
+  parsed.hops.forEach(function (h) { items.push(newItem('hop', h)); });
+  parsed.yeasts.forEach(function (y) { items.push(newItem('yeast', y)); });
+  parsed.minerals.forEach(function (m) { items.push(newItem('mineral', m)); });
+  parsed.others.forEach(function (o) { items.push(newItem('other', { raw: o.raw, name: o.raw })); });
+  return { parsed: parsed, items: items, name: parsed.name || '', stats: parsed.stats, styleText: parsed.styleText };
+}
+function amountMissing(it) {
+  if (it.decision === 'disregard') return false;
+  return (it.kind === 'malt' && !(it.p.lbs > 0)) || (it.kind === 'hop' && !(it.p.oz > 0) && it.p.use !== 'DRY' && !(it.p.oz === 0));
+}
+function unresolved(it) { return ((it.state === 'review' || it.state === 'missing') && !it.decision) || amountMissing(it); }
+function unresolvedCount() { return S ? S.items.filter(unresolved).length : 0; }
+
+// ---------- OCR ----------
+var TESS_SRC2 = 'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js';   // same file, second CDN, same integrity hash
+var _tessP = null;
+function loadScriptOnce(src, withSri) {
+  return new Promise(function (res, rej) {
+    var s = document.createElement('script');
+    s.src = src;
+    if (withSri) { s.integrity = TESS_SRI; s.crossOrigin = 'anonymous'; }
+    s.onload = function () { window.Tesseract ? res(window.Tesseract) : rej(new Error('Text reader did not start')); };
+    s.onerror = function () { s.remove(); rej(new Error('load failed')); };
+    document.head.appendChild(s);
+  });
+}
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve(window.Tesseract);
+  if (_tessP) return _tessP;
+  var cfg = window.BREWWORKS_OCR || {};
+  var tries = cfg.script ? [[cfg.script, false]] : [[TESS_SRC, true], [TESS_SRC2, true]];
+  _tessP = tries.reduce(function (p, t) { return p.catch(function () { return loadScriptOnce(t[0], t[1]); }); }, Promise.reject())
+    .catch(function () { _tessP = null; throw new Error('Could not load the text reader. It needs an internet connection the first time. You can still paste the recipe text instead.'); });
+  return _tessP;
+}
+
+function loadImage(file) {
+  return new Promise(function (res, rej) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () { res({ img: img, url: url }); };
+    img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('That file is not an image this browser can read.')); };
+    img.src = url;
+  });
+}
+
+// The reader works best on large text, so small screenshots are enlarged (up to 3x, to about 3300 px wide);
+// anything over about 20 megapixels is shrunk so a phone's memory is not exhausted.
+function pickScale(w, h) {
+  var s = Math.max(1, Math.min(3, 3300 / w));
+  s = Math.min(s, Math.max(1, Math.sqrt(16e6 / (w * h))));
+  if (w * h > 20e6) s = Math.sqrt(20e6 / (w * h));
+  return s;
+}
+// Upscale small screenshots, flip light-on-dark to dark-on-light, stretch the contrast. Returns a canvas.
+function preprocess(img, scaleOverride) {
+  var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  var scale = scaleOverride || pickScale(w, h);
+  var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+  var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+  var g = c.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = 'high'; g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch); g.drawImage(img, 0, 0, cw, ch);
+  var d = g.getImageData(0, 0, cw, ch), px = d.data, n = cw * ch, i, hist = new Uint32Array(256), sum = 0;
+  for (i = 0; i < n; i++) { var y = (px[i * 4] * 299 + px[i * 4 + 1] * 587 + px[i * 4 + 2] * 114) / 1000 | 0; px[i * 4] = y; hist[y]++; sum += y; }
+  var invert = (sum / n) < 128;
+  var lo = 0, hi = 255, acc = 0;
+  for (i = 0; i < 256; i++) { acc += hist[i]; if (acc >= n * 0.02) { lo = i; break; } }
+  acc = 0; for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc >= n * 0.02) { hi = i; break; } }
+  if (hi - lo < 20) { lo = 0; hi = 255; }
+  var span = hi - lo;
+  for (i = 0; i < n; i++) {
+    var v = Math.max(0, Math.min(255, (px[i * 4] - lo) * 255 / span));
+    if (invert) v = 255 - v;
+    px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v; px[i * 4 + 3] = 255;
+  }
+  g.putImageData(d, 0, 0);
+  return c;
+}
+
+function runOCR(file, onStatus, opt) {
+  opt = opt || {};
+  var cfg = window.BREWWORKS_OCR || {}, worker = null;
+  onStatus('Loading the text reader (first use downloads about 15 MB)\u2026', 0);
+  return loadTesseract().then(function (T) {
+    var opts = { logger: function (m) {
+      if (m && m.status) onStatus(m.status === 'recognizing text' ? 'Reading the screenshot\u2026' : 'Loading the text reader\u2026', m.progress || 0);
+    } };
+    ['workerPath', 'corePath', 'langPath'].forEach(function (k) { if (cfg[k]) opts[k] = cfg[k]; });
+    if (cfg.gzip === false) opts.gzip = false;
+    return T.createWorker('eng', 1, opts);
+  }).then(function (w) {
+    worker = w;
+    return loadImage(file).then(function (li) {
+      var canvas = preprocess(li.img, opt.scale || (opt.scaleMul ? pickScale(li.img.naturalWidth || li.img.width, li.img.naturalHeight || li.img.height) * opt.scaleMul : 0)); URL.revokeObjectURL(li.url);
+      return worker.setParameters({ tessedit_pageseg_mode: String(opt.psm || cfg.psm || 6), preserve_interword_spaces: '1' }).then(function () { return worker.recognize(canvas); });
+    });
+  }).then(function (r) {
+    return worker.terminate().then(function () { return r.data.text; }, function () { return r.data.text; });
+  }, function (e) {
+    if (worker) { try { worker.terminate(); } catch (x) {} }
+    throw e;
+  });
+}
+
+// ---------- UI ----------
+var overlay = null, bodyEl = null;
+function ensureOverlay() {
+  overlay = $('shot-overlay'); bodyEl = $('shot-body');
+}
+function openShotImport() {
+  ensureOverlay();
+  if (typeof anyTimerRunning === 'function' && anyTimerRunning()) { if (typeof setSaveIndicator === 'function') setSaveIndicator('Stop the running timer before importing a recipe'); return; }
+  S = null;
+  renderUpload('');
+  overlay.style.display = 'flex';
+}
+function closeShotImport() { if (overlay) overlay.style.display = 'none'; if (S && S.imgUrl) URL.revokeObjectURL(S.imgUrl); S = null; }
+
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+function btn(label, cls, fn) { var b = el('button', cls || 'shot-btn', label); b.type = 'button'; b.onclick = fn; return b; }
+
+function renderUpload(msg, busy) {
+  clear(bodyEl);
+  bodyEl.appendChild(el('div', 'recipe-kicker', 'Build a recipe'));
+  bodyEl.appendChild(el('div', 'recipe-heading', 'From a screenshot'));
+  bodyEl.appendChild(el('div', 'shot-lead', 'Add a screenshot or photo of a recipe. The app reads the ingredients, matches them against its own lists, and lets you settle anything it is unsure of before the recipe is built. The image stays on this device.'));
+  var drop = el('div', 'shot-drop');
+  drop.appendChild(el('div', 'shot-drop-main', 'Choose an image'));
+  drop.appendChild(el('div', 'shot-drop-sub', 'or drop one here, or paste it (Ctrl+V)'));
+  var inp = el('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'shot-file'; inp.style.display = 'none';
+  inp.onchange = function () { if (inp.files && inp.files[0]) handleFile(inp.files[0]); inp.value = ''; };
+  drop.appendChild(inp);
+  drop.onclick = function () { if (!busy) inp.click(); };
+  ['dragover', 'dragenter'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add('on'); }); });
+  ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('on'); }); });
+  drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) handleFile(f); });
+  bodyEl.appendChild(drop);
+  var st = el('div', 'shot-status' + (msg && !busy ? ' err' : ''), msg || ''); st.id = 'shot-status'; st.style.display = msg ? 'block' : 'none';
+  bodyEl.appendChild(st);
+  var bar = el('div', 'shot-bar'); bar.id = 'shot-bar'; bar.style.display = busy ? 'block' : 'none'; var fill = el('i'); fill.id = 'shot-fill'; bar.appendChild(fill); bodyEl.appendChild(bar);
+
+  var det = el('details', 'shot-det'); det.appendChild(el('summary', null, 'Or paste the recipe text instead'));
+  var ta = el('textarea', 'shot-ta'); ta.id = 'shot-text'; ta.rows = 6; ta.placeholder = 'Paste a recipe here, for example:\n10 lb Pale 2-Row\n1 oz Citra 12% 60 min'; det.appendChild(ta);
+  det.appendChild(btn('Read this text', 'shot-btn', function () { if (ta.value.trim()) startFromText(ta.value); }));
+  bodyEl.appendChild(det);
+  var foot = el('div', 'recipe-modal-btns'); foot.appendChild(btn('CANCEL', 'timer-btn shot-cancel', closeShotImport)); bodyEl.appendChild(foot);
+}
+function setStatus(msg, pct) {
+  var st = $('shot-status'), bar = $('shot-bar'), fill = $('shot-fill');
+  if (st) { st.textContent = msg; st.className = 'shot-status'; st.style.display = 'block'; }
+  if (bar) bar.style.display = 'block';
+  if (fill) fill.style.width = Math.round((pct || 0) * 100) + '%';
+}
+
+function handleFile(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type) && !/\.(png|jpe?g|webp|heic|bmp|gif)$/i.test(file.name || '')) { renderUpload('Choose an image file (PNG, JPG or WebP).'); return; }
+  if (file.size > 25 * 1024 * 1024) { renderUpload('That image is larger than 25 MB. Try a smaller screenshot.'); return; }
+  renderUpload('Preparing the image\u2026', true);
+  var imgUrl = URL.createObjectURL(file);
+  runOCR(file, setStatus).then(function (text) {
+    // nothing recognisable: one more try with a different page layout and a smaller scale before giving up
+    if (!parseRecipeText(text).malts.length && !parseRecipeText(text).hops.length) {
+      setStatus('Trying again with a different layout\u2026', 0);
+      return runOCR(file, setStatus, { psm: 4, scaleMul: 0.7 }).then(function (t2) { return t2 && t2.length ? t2 : text; });
+    }
+    return text;
+  }).then(function (text) { startFromText(text, true, imgUrl); }, function (e) {
+    URL.revokeObjectURL(imgUrl);
+    renderUpload((e && e.message) || 'Could not read that image.', false);
+  });
+}
+
+function startFromText(text, fromOcr, imgUrl) {
+  ensureOverlay();
+  var parsed = parseRecipeText(text);
+  if (overlay.style.display !== 'flex') overlay.style.display = 'flex';
+  S = buildSession(parsed);
+  S.rawText = String(text || '');
+  S.imgUrl = imgUrl || '';
+  if (!S.items.length) {
+    if (imgUrl) URL.revokeObjectURL(imgUrl);
+    renderUpload(fromOcr ? 'No ingredients were found in that image. Try a sharper or larger screenshot, or paste the text below.' : 'No ingredients were found in that text.', false);
+    var det = bodyEl.querySelector('details'); if (det) { det.open = true; var ta = $('shot-text'); if (ta) ta.value = S.rawText; }
+    S = null; return;
+  }
+  renderReview();
+}
+
+var KIND_LABEL = { malt: 'Fermentables', hop: 'Hops', yeast: 'Yeast', mineral: 'Mash additions', other: 'Other lines (go to Brew Notes)' };
+
+function renderReview() {
+  clear(bodyEl);
+  bodyEl.appendChild(el('div', 'recipe-kicker', 'Review'));
+  bodyEl.appendChild(el('div', 'recipe-heading', 'Check what was read'));
+  bodyEl.appendChild(el('div', 'shot-lead', 'Compare the amounts with your screenshot. The reader can drop a decimal point or mistake a letter for a digit, so fix anything that looks off before building.'));
+  if (S.imgUrl) { var im = el('img', 'shot-img'); im.src = S.imgUrl; im.alt = 'Your screenshot'; im.title = 'Click to enlarge'; im.onclick = function () { im.classList.toggle('big'); }; bodyEl.appendChild(im); }
+
+  // recipe facts
+  var facts = el('div', 'shot-facts');
+  function fact(label, key, ph, wide) {
+    var w = el('label', 'shot-fact' + (wide ? ' wide' : '')); w.appendChild(el('span', null, label));
+    var i = el('input'); i.type = key === 'name' ? 'text' : 'number'; i.step = 'any'; i.placeholder = ph || ''; i.maxLength = 80;
+    var cur = key === 'name' ? S.name : (key === 'batch' ? (S.stats.batch ? S.stats.batch.v : '') : S.stats[key]);
+    i.value = (cur === undefined || cur === null) ? '' : cur;
+    i.oninput = function () {
+      if (key === 'name') S.name = i.value; else if (key === 'batch') { var v = num(i.value); S.stats.batch = v ? { v: v, u: (S.stats.batch && S.stats.batch.u) || S.stats.batchUnit || 'GAL' } : null; }
+      else S.stats[key] = num(i.value);
+    };
+    w.appendChild(i); facts.appendChild(w); return w;
+  }
+  fact('Recipe name', 'name', 'Name', true);
+  var bw = fact('Batch size', 'batch', '5.5');
+  var us = el('select', 'shot-unit'); ['GAL', 'L', 'BBL'].forEach(function (u) { var o = el('option', null, u); o.value = u; us.appendChild(o); });
+  us.value = (S.stats.batch && S.stats.batch.u) || 'GAL';
+  us.onchange = function () { if (S.stats.batch) S.stats.batch.u = us.value; else S.stats.batchUnit = us.value; };
+  bw.appendChild(us);
+  fact('Boil (min)', 'boil', '60'); fact('Efficiency %', 'eff', '72'); fact('OG', 'og', '1.050'); fact('FG', 'fg', '1.010');
+  bodyEl.appendChild(facts);
+  if (S.styleText) bodyEl.appendChild(el('div', 'shot-hint', 'Style on the screenshot: ' + S.styleText));
+
+  ['malt', 'hop', 'yeast', 'mineral', 'other'].forEach(function (k) {
+    var group = S.items.filter(function (it) { return it.kind === k; });
+    if (!group.length) return;
+    bodyEl.appendChild(el('div', 'shot-sec', KIND_LABEL[k]));
+    group.forEach(function (it) { bodyEl.appendChild(renderRow(it)); });
+  });
+
+  var det = el('details', 'shot-det'); det.appendChild(el('summary', null, 'Show the text that was read'));
+  var pre = el('pre', 'shot-pre'); pre.textContent = S.rawText; det.appendChild(pre); bodyEl.appendChild(det);
+
+  var left = unresolvedCount();
+  var hint = el('div', 'shot-foot-hint' + (left ? ' warn' : ''), left ? left + ' item' + (left === 1 ? '' : 's') + ' still need your decision.' : 'Everything is settled.'); hint.id = 'shot-foot-hint';
+  bodyEl.appendChild(hint);
+  var foot = el('div', 'recipe-modal-btns');
+  foot.appendChild(btn('CANCEL', 'timer-btn shot-cancel', closeShotImport));
+  foot.appendChild(btn('START OVER', 'timer-btn shot-cancel', function () { if (S && S.imgUrl) URL.revokeObjectURL(S.imgUrl); S = null; renderUpload(''); }));
+  var sugg = S.items.filter(function (it) { return it.state === 'review' && !it.decision; }).length;
+  if (sugg) foot.appendChild(btn('ACCEPT ALL SUGGESTIONS', 'timer-btn shot-cancel', function () {
+    S.items.forEach(function (it) { if (it.state === 'review' && !it.decision && it.ranked.length) { it.decision = 'matched'; it.chosen = it.ranked[0].item; } });
+    renderReview();
+  }));
+  var go = btn('BUILD RECIPE', 'timer-btn shot-go', buildRecipe); go.id = 'shot-go'; go.disabled = left > 0; foot.appendChild(go);
+  bodyEl.appendChild(foot);
+}
+
+function refreshHint() {
+  var left = unresolvedCount(), h = $('shot-foot-hint'), g = $('shot-go');
+  if (h) { h.textContent = left ? left + ' item' + (left === 1 ? '' : 's') + ' still need your decision.' : 'Everything is settled.'; h.className = 'shot-foot-hint' + (left ? ' warn' : ''); }
+  if (g) g.disabled = left > 0;
+}
+function chip(text, cls) { return el('span', 'shot-chip ' + cls, text); }
+
+function numField(label, val, onch, flag) {
+  var w = el('label', 'shot-mini' + (flag ? ' flag' : '')); w.appendChild(el('span', null, label));
+  var i = el('input'); i.type = 'number'; i.step = 'any'; i.value = (val === null || val === undefined) ? '' : val;
+  i.oninput = function () { onch(num(i.value)); w.classList.remove('flag'); };
+  w.appendChild(i); return w;
+}
+
+function renderRow(it) {
+  var row = el('div', 'shot-row ' + (it.decision === 'disregard' ? 'off' : (unresolved(it) ? 'need' : 'done')));
+  var head = el('div', 'shot-row-head');
+  var status;
+  if (it.decision === 'disregard') status = chip('Skipped', 'gray');
+  else if (it.decision === 'notes') status = chip('Note', 'gray');
+  else if (it.decision === 'created') status = chip('New ingredient', 'blue');
+  else if (it.decision === 'matched') status = chip(it.state === 'ok' ? 'Matched' : 'Chosen', 'green');
+  else status = chip(it.state === 'review' ? 'Check' : 'Not found', it.state === 'review' ? 'amber' : 'red');
+  if (amountMissing(it)) status = chip('Amount?', 'amber');
+  head.appendChild(status);
+  var txt = el('div', 'shot-row-txt');
+  txt.appendChild(el('div', 'shot-row-raw', it.kind === 'other' ? it.p.raw : it.p.name));
+  if (it.kind !== 'other') txt.appendChild(el('div', 'shot-row-line', 'Read as: \u201c' + it.p.raw + '\u201d'));
+  if (it.decision === 'matched' || it.decision === 'created') {
+    var nm = it.chosen ? (it.chosen.n || it.chosen) : '';
+    txt.appendChild(el('div', 'shot-row-to', '\u2192 ' + nm));
+  } else if (!it.decision && it.state === 'review' && it.ranked.length) {
+    txt.appendChild(el('div', 'shot-row-to sugg', 'Closest: ' + it.ranked[0].item.n + ' (' + Math.round(it.ranked[0].score * 100) + '%)'));
+  } else if (!it.decision) txt.appendChild(el('div', 'shot-row-to miss', 'Nothing in the lists matches this.'));
+  head.appendChild(txt);
+  row.appendChild(head);
+
+  // editable numbers (fixes any digit the reader got wrong)
+  if (it.decision !== 'disregard') {
+    var f = el('div', 'shot-nums');
+    if (it.kind === 'malt') f.appendChild(numField('lb', it.p.lbs, function (v) { it.p.lbs = v; refreshHint(); }, it.p.unsure || !(it.p.lbs > 0)));
+    if (it.kind === 'hop') {
+      f.appendChild(numField('oz', it.p.oz, function (v) { it.p.oz = v; refreshHint(); }, it.p.unsure || (!(it.p.oz > 0) && it.p.use !== 'DRY')));
+      f.appendChild(numField('AA %', it.p.aa, function (v) { it.p.aa = v; }));
+      var us = el('label', 'shot-mini'); us.appendChild(el('span', null, 'Use'));
+      var sel = el('select'); [['BOIL', 'Boil'], ['FW', 'First wort'], ['FLAME', 'Flameout'], ['WP', 'Whirlpool'], ['MASH', 'Mash'], ['DRY', 'Dry hop (note)']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; sel.appendChild(op); });
+      sel.value = it.p.use || 'BOIL'; sel.onchange = function () { it.p.use = sel.value; }; us.appendChild(sel); f.appendChild(us);
+      f.appendChild(numField('min / days', it.p.time, function (v) { it.p.time = v; }));
+    }
+    if (it.kind === 'mineral') { f.appendChild(numField(it.p.unit || 'g', it.p.amt, function (v) { it.p.amt = v; })); }
+    if (f.children.length) row.appendChild(f);
+  }
+
+  // actions
+  var act = el('div', 'shot-act');
+  if (it.decision === 'disregard') act.appendChild(btn('Undo', 'shot-btn', function () { it.decision = it.prev || null; renderReview(); }));
+  else if (it.kind === 'other') { act.appendChild(btn('Disregard', 'shot-btn', function () { it.prev = it.decision; it.decision = 'disregard'; renderReview(); })); }
+  else {
+    if (!it.decision && it.state === 'review' && it.ranked.length) act.appendChild(btn('Accept', 'shot-btn pri', function () { it.decision = 'matched'; it.chosen = it.ranked[0].item; renderReview(); }));
+    act.appendChild(btn(it.decision ? 'Change' : 'Choose alternative', 'shot-btn', function () { it.panel = it.panel === 'pick' ? null : 'pick'; renderReview(); }));
+    act.appendChild(btn('Create new', 'shot-btn', function () { it.panel = it.panel === 'create' ? null : 'create'; renderReview(); }));
+    act.appendChild(btn('Disregard', 'shot-btn', function () { it.prev = it.decision; it.decision = 'disregard'; it.panel = null; renderReview(); }));
+  }
+  row.appendChild(act);
+
+  if (it.panel === 'pick') row.appendChild(pickPanel(it));
+  if (it.panel === 'create') row.appendChild(createPanel(it));
+  return row;
+}
+
+function pickPanel(it) {
+  var p = el('div', 'shot-panel');
+  var q = el('input'); q.type = 'text'; q.placeholder = 'Search the list\u2026'; q.className = 'shot-search'; q.autocomplete = 'off';
+  var list = el('div', 'shot-pick');
+  function fill() {
+    clear(list);
+    var all = it.ranked.length ? it.ranked : poolFor(it.kind).map(function (x) { return { item: x, score: 0 }; });
+    var qs = q.value.trim().toLowerCase();
+    var shown = all.filter(function (r) { return !qs || r.item.n.toLowerCase().indexOf(qs) >= 0 || clean(it.kind, r.item.n).indexOf(clean(it.kind, qs)) >= 0; });
+    shown.slice(0, 12).forEach(function (r) {
+      var b = el('button', 'shot-opt'); b.type = 'button';
+      b.appendChild(el('span', null, r.item.n)); if (r.score > 0.3) b.appendChild(el('em', null, Math.round(r.score * 100) + '%'));
+      b.onclick = function () { it.decision = 'matched'; it.chosen = r.item; it.panel = null; renderReview(); };
+      list.appendChild(b);
+    });
+    if (!shown.length) list.appendChild(el('div', 'shot-hint', 'No match for that search. Use Create new instead.'));
+  }
+  q.oninput = fill; p.appendChild(q); p.appendChild(list); fill();
+  setTimeout(function () { q.focus(); }, 0);
+  return p;
+}
+
+function createPanel(it) {
+  var p = el('div', 'shot-panel'), fields = {};
+  function f(label, key, val, type, ph) {
+    var w = el('label', 'shot-mini'); w.appendChild(el('span', null, label));
+    var i = el('input'); i.type = type || 'text'; i.step = 'any'; i.value = (val === null || val === undefined) ? '' : val; if (ph) i.placeholder = ph; i.maxLength = 60;
+    w.appendChild(i); fields[key] = i; p.appendChild(w); return w;
+  }
+  f(it.kind === 'malt' ? 'Name' : it.kind === 'hop' ? 'Hop name' : it.kind === 'yeast' ? 'Strain name' : 'Addition name', 'n', it.p.name);
+  if (it.kind === 'malt') {
+    f('PPG', 'p', it.p.ppg || 34, 'number'); f('\u00b0L colour', 'l', it.p.l === null || it.p.l === undefined ? 2 : it.p.l, 'number');
+    var cb = el('label', 'shot-check'); var c = el('input'); c.type = 'checkbox'; fields.ex = c; cb.appendChild(c); cb.appendChild(document.createTextNode(' Extract or sugar (not mashed)')); p.appendChild(cb);
+  }
+  if (it.kind === 'hop') f('Typical AA %', 'aa', it.p.aa || '', 'number');
+  if (it.kind === 'mineral') p.appendChild(el('div', 'shot-hint', 'Added to the mash as a custom addition. It will not count in the water chemistry figures.'));
+  var warn = el('div', 'shot-hint err'); warn.style.display = 'none'; p.appendChild(warn);
+  var save = btn('Save to my ingredients', 'shot-btn pri', function () {
+    var n = String(fields.n.value || '').trim();
+    if (!n) { warn.textContent = 'Give it a name first.'; warn.style.display = 'block'; return; }
+    if (it.kind === 'mineral') { it.decision = 'created'; it.chosen = { n: n.toUpperCase(), custom: true }; it.panel = null; renderReview(); return; }
+    var kind = it.kind === 'malt' ? 'malts' : it.kind === 'hop' ? 'hops' : 'yeasts', item;
+    if (it.kind === 'malt') { var pv = num(fields.p.value); if (!(pv >= 0 && pv <= 60)) { warn.textContent = 'PPG should be between 0 and 60.'; warn.style.display = 'block'; return; }
+      item = { n: n, p: pv, l: num(fields.l.value) || 0, ex: !!fields.ex.checked }; }
+    else if (it.kind === 'hop') item = { n: n, aa: num(fields.aa.value) || 0 };
+    else item = { n: n };
+    var stored = addCustomIngredient(kind, item);
+    if (!stored) {   // already in the lists: use that one instead of making a duplicate
+      var existing = poolFor(it.kind).filter(function (x) { return x.n.toLowerCase() === n.toLowerCase(); })[0];
+      if (existing) { it.decision = 'matched'; it.chosen = existing; it.panel = null; renderReview(); return; }
+      warn.textContent = 'That name could not be saved.'; warn.style.display = 'block'; return;
+    }
+    it.decision = 'created';
+    it.chosen = poolFor(it.kind).filter(function (x) { return x.n.toLowerCase() === n.toLowerCase(); })[0] || { n: n };
+    it.created = true; it.panel = null; renderReview();
+  });
+  p.appendChild(save);
+  p.appendChild(btn('Cancel', 'shot-btn', function () { it.panel = null; renderReview(); }));
+  return p;
+}
+
+// ---------- build ----------
+function buildRecipe() {
+  if (!S || unresolvedCount()) return;
+  if (typeof anyTimerRunning === 'function' && anyTimerRunning()) { setSaveIndicator('Stop the running timer before importing a recipe'); return; }
+  if ((hops.length || hasBuildData() || currentRecipeName) &&
+      !confirm('Building this recipe replaces what is on the board now.\n\nUse Save Recipe first if you want to keep the current one. Continue?')) return;
+
+  var notes = [], malts = [], hopsOut = [], strain = '', b = {}, st = S.stats;
+  S.items.forEach(function (it) {
+    if (it.decision === 'disregard') return;
+    var p = it.p, c = it.chosen;
+    if (it.kind === 'malt' && c) {
+      var d = c.data || c, lbs = p.lbs;
+      if (lbs > 0) malts.push({ name: d.n || c.n, lbs: String(round(lbs, 2)), ppg: String(d.p), l: String(d.l === undefined ? '' : d.l) });
+    } else if (it.kind === 'hop' && c) {
+      var d2 = c.data || c, nm = (d2.n || c.n).toUpperCase(), aa = (p.aa !== null && p.aa !== undefined) ? p.aa : (d2.aa || '');
+      var tot = p.oz || 0, lb = Math.floor(tot / 16), oz = round(tot - lb * 16, 2);
+      if (p.use === 'DRY') { notes.push('Dry hop: ' + (tot ? round(tot, 2) + ' oz ' : '') + (d2.n || c.n) + (p.time ? ' for ' + p.time + ' days' : '')); return; }
+      var type = p.use === 'FW' ? 'FW' : p.use === 'FLAME' ? 'FLAME' : p.use === 'WP' ? 'WP' : p.use === 'MASH' ? 'MASH' : 'BOIL';
+      var t = p.time || 0;
+      if (type === 'BOIL') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: t, steep: t, type: 'BOIL' });
+      else if (type === 'MASH') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: '', time: 0, steep: 0, type: 'MASH', kind: 'HOP' });
+      else hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: t || (type === 'WP' ? 20 : 10), type: type });
+    } else if (it.kind === 'yeast' && c) {
+      var yn = c.n || c;
+      if (!strain) strain = yn; else notes.push('Also listed: yeast ' + yn);
+    } else if (it.kind === 'mineral' && c) {
+      var key = c.data && c.data.key, def = null, i;
+      for (i = 0; i < MASH_MINERALS.length; i++) if (MASH_MINERALS[i].key === key) def = MASH_MINERALS[i];
+      var unit = p.unit === 'ml' ? 'mL' : (p.unit && p.unit !== 'each' ? p.unit : (def ? def.unit : 'g'));
+      hopsOut.push({ name: def ? def.name : String(c.n || '').toUpperCase(), lbs: '', oz: '', aa: '', time: 0, steep: 0, type: 'MASH', kind: def ? 'MIN' : 'CUSTOM', amt: String(p.amt || 0), unit: unit });
+    } else if (it.kind === 'other' && it.decision === 'notes') {
+      notes.push(p.raw);
+    }
+  });
+
+  b.malts = malts; b.strain = strain;
+  if (st.batch && st.batch.v > 0) {
+    var v = st.batch.v, u = st.batch.u;
+    if (u === 'L') { v = round(v / 3.78541, 2); u = 'GAL'; }
+    b.batchVol = String(v); b.volUnit = u;
+  }
+  if (st.og > 1) b.ogExp = String(st.og);
+  if (st.fg > 1) b.fgExp = String(st.fg);
+  if (st.eff > 0 && st.eff <= 100) b.eff = String(st.eff);
+  if (S.styleText) {
+    var cands = Object.keys(typeof BA_STYLE_MAP !== 'undefined' ? BA_STYLE_MAP : {}), sq = normStyle(S.styleText), bestS = 0, bestN = '';
+    cands.forEach(function (n) { var sc = pairScore('style', sq, normStyle(n)); if (sc > bestS) { bestS = sc; bestN = n; } });
+    if (bestS >= 0.9) b.style = bestN; else notes.unshift('Style on the screenshot: ' + S.styleText);
+  }
+  var head = 'Built from a screenshot on ' + new Date().toLocaleDateString() + '.';
+  var rec = cleanRecipe({ name: (S.name || 'Recipe from screenshot').trim().slice(0, 80), mashSecs: 3600, boilSecs: (st.boil > 0 ? st.boil : 60) * 60,
+                          water: {}, notes: [head].concat(notes).join('\n'), build: b, hops: hopsOut });
+  if (!rec) { setSaveIndicator('Could not build that recipe: it needs a name'); return; }
+  var count = malts.length + hopsOut.length;
+  closeShotImport();
+  loadRecipeRecord(rec, true);
+  setSaveIndicator('Recipe built (' + count + ' ingredients). Check it, then press Save Recipe');
+}
+
+// ---------- Options: my ingredients ----------
+function renderCustomIngredients() {
+  var box = $('opt-custom-list'); if (!box) return;
+  clear(box);
+  var c = settings.custom || { malts: [], hops: [], yeasts: [] }, total = 0;
+  [['malts', 'Grains & sugars', function (x) { return x.n + ' \u00b7 ' + x.p + ' PPG \u00b7 ' + x.l + '\u00b0L'; }, function (x) { return x.n; }],
+   ['hops', 'Hops', function (x) { return x.n + (x.aa ? ' \u00b7 ' + x.aa + '% AA' : ''); }, function (x) { return x.n; }],
+   ['yeasts', 'Yeast', function (x) { return x; }, function (x) { return x; }]].forEach(function (g) {
+    c[g[0]].forEach(function (x) {
+      total++;
+      var r = el('div', 'opt-ing'); r.appendChild(el('span', null, g[1] + ': ' + g[2](x)));
+      var rm = el('button', 'opt-btn', 'Remove'); rm.type = 'button'; rm.onclick = function () { removeCustomIngredient(g[0], g[3](x)); };
+      r.appendChild(rm); box.appendChild(r);
+    });
+  });
+  if (!total) box.appendChild(el('div', 'opt-desc', 'None yet. Ingredients you create while importing a screenshot are kept here.'));
+}
+
+// paste an image anywhere while the importer is open
+document.addEventListener('paste', function (e) {
+  if (!overlay || overlay.style.display !== 'flex' || !e.clipboardData) return;
+  var items = e.clipboardData.items || [];
+  for (var i = 0; i < items.length; i++) if (items[i].kind === 'file' && /^image\//.test(items[i].type)) { handleFile(items[i].getAsFile()); e.preventDefault(); return; }
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && overlay && overlay.style.display === 'flex') closeShotImport(); });
+window.addEventListener('load', function () { ensureOverlay(); renderCustomIngredients(); });
+
+// exposed for the buttons and for tests
+window.openShotImport = openShotImport;
+window.closeShotImport = closeShotImport;
+window.renderCustomIngredients = renderCustomIngredients;
+window.ShotImport = { ocr: runOCR, parse: parseRecipeText, rank: rank, matchState: matchState, start: startFromText, session: function () { return S; }, build: buildRecipe, clean: clean };
+})();
+
+    </script>
 </body>
 </html>
