@@ -8819,6 +8819,16 @@ function cutName(rest) {
 
 var UNIT_RE = '(lbs?\\.?|pounds?|oz\\.?|ounces?|kgs?|kilograms?|grams?|gr|g|gal(?:lons?)?|liters?|litres?|ml|tsp|tbsp|teaspoons?|tablespoons?|tablets?|each|pkgs?|packages?|packets?|sachets?)';
 var NUM = '(\\d+(?:\\.\\d+)?(?:\\s+\\d\\/\\d)?|\\d\\/\\d)';
+// "1 lb 11.4 oz" where the reader dropped the point ("1lbs114 oz"): ounces alongside whole pounds are always under
+// 16, and these programs print one decimal, so 114 is 11.4. Returns the total in pounds plus an explanation.
+function mixedLbOz(lbTxt, ozTxt) {
+  var lb = frac(lbTxt), oz = frac(ozTxt), note = null;
+  if (oz >= 16 && String(ozTxt).indexOf('.') < 0 && oz / 10 < 16) {
+    note = 'Read \u201c' + String(lbTxt).trim() + ' lb ' + String(ozTxt).trim() + ' oz\u201d as ' + lb + ' lb ' + (oz / 10) + ' oz: a pound-and-ounce amount cannot have 16 or more ounces, so the decimal point was lost.';
+    oz = oz / 10;
+  }
+  return { value: lb + oz / 16, note: note };
+}
 function frac(s) {
   s = String(s).trim();
   var m = s.match(/^(\d+)\s+(\d)\/(\d)$/); if (m) return parseInt(m[1], 10) + parseInt(m[2], 10) / parseInt(m[3], 10);
@@ -8842,7 +8852,7 @@ function unitKind(u) {
 // first quantity on the line (handles "8 lb 4 oz"). Returns {kind, value, idx, len} or null
 function findQty(line) {
   var m = line.match(new RegExp('\\b' + NUM + '\\s*(?:lbs?\\.?|pounds?)\\s*' + NUM + '\\s*(?:oz\\.?|ounces?)\\b', 'i'));
-  if (m) return { kind: 'lb', value: frac(m[1]) + frac(m[2]) / 16, idx: m.index, len: m[0].length };
+  if (m) { var mo2 = mixedLbOz(m[1], m[2]); return { kind: 'lb', value: mo2.value, idx: m.index, len: m[0].length, note: mo2.note }; }
   var re = new RegExp('(^|[^\\w.])' + NUM + '\\s*' + UNIT_RE + '(?![a-z])', 'ig'), r;
   while ((r = re.exec(line))) {
     var k = unitKind(r[3]);
@@ -8855,7 +8865,7 @@ function findQty(line) {
 // the reader lost, not a reason to pick up some other quantity further along the row (a stock or price column).
 function findQtyAtStart(line) {
   var mx = line.match(new RegExp('^' + NUM + '\\s*(?:lbs?\\.?|pounds?)\\s*' + NUM + '\\s*(?:oz\\.?|ounces?)\\b', 'i'));   // "8 lb 4 oz"
-  if (mx) return { kind: 'lb', value: frac(mx[1]) + frac(mx[2]) / 16, idx: 0, len: mx[0].length };
+  if (mx) { var mo = mixedLbOz(mx[1], mx[2]); return { kind: 'lb', value: mo.value, idx: 0, len: mx[0].length, note: mo.note }; }
   var m = line.match(new RegExp('^' + NUM + '\\s*' + UNIT_RE + '(?![a-z])', 'i'));
   if (m && /\d/.test(m[1])) return { kind: unitKind(m[2]), value: frac(m[1]), idx: 0, len: m[0].length };
   var m2 = line.match(/^(?:\S{1,4}\s+){0,2}(lbs?|oz|kgs?)\b(?!\w)/i);
@@ -9007,7 +9017,7 @@ function parseRecipeText(text) {
       mname = bestStretch('malt', dropIconTokens(mname));
       var lbs = qty0.kind === 'lb' ? qty0.value : qty0.kind === 'oz' ? qty0.value / 16 : qty0.kind === 'kg' ? qty0.value * 2.20462 : qty0.kind === 'g' ? qty0.value / 453.592 : null;
       if (!mname || (lbs === null && !qty0.missing)) { res.others.push({ raw: line }); continue; }
-      res.malts.push({ raw: line, name: mname, lbs: lbs === null ? null : round(lbs, 3), srcAmt: qty0.value, srcUnit: qty0.kind, l: colour, ppg: ppg, pctRaw: pctRaw, unsure: !!lflag.uncertain });
+      res.malts.push({ raw: line, name: mname, lbs: lbs === null ? null : round(lbs, 3), srcAmt: qty0.value, srcUnit: qty0.kind, l: colour, ppg: ppg, pctRaw: pctRaw, unsure: !!lflag.uncertain, note: qty0.note || null });
       continue;
     }
 
@@ -9028,7 +9038,7 @@ function parseRecipeText(text) {
       if (!hname || (oz === null && !qty0.missing)) { res.others.push({ raw: line }); continue; }
       if (!use) use = (time === 0 ? 'FLAME' : 'BOIL');
       if (use === 'BOIL' && time === 0) use = 'FLAME';
-      res.hops.push({ raw: line, name: hname, oz: oz === null ? null : round(oz, 2), unsure: !!lflag.uncertain, aa: aa, time: use === 'DRY' ? (days !== null ? days : time) : time, use: use, dryDays: days });
+      res.hops.push({ raw: line, name: hname, oz: oz === null ? null : round(oz, 2), unsure: !!lflag.uncertain, note: qty0.note || null, aa: aa, time: use === 'DRY' ? (days !== null ? days : time) : time, use: use, dryDays: days });
       continue;
     }
 
@@ -9574,7 +9584,7 @@ function buildRecipe() {
       var t = p.time || 0;
       if (type === 'BOIL') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: t, steep: t, type: 'BOIL' });
       else if (type === 'MASH') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: '', time: 0, steep: 0, type: 'MASH', kind: 'HOP' });
-      else hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: t || (type === 'WP' ? 20 : 10), type: type });
+      else hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: type === 'FW' ? 0 : (t || (type === 'WP' ? 20 : 10)), type: type });
     } else if (it.kind === 'yeast' && c) {
       var yn = c.n || c;
       if (!strain) strain = yn; else notes.push('Also listed: yeast ' + yn);
