@@ -2272,6 +2272,7 @@
         .shot-row-note { font-family: 'Barlow', sans-serif; font-size: 0.78em; color: #f1c40f; margin-top: 2px; }
         .shot-pair { display: flex; gap: 8px; }
         .shot-pair.flag input { border-color: #f1c40f; box-shadow: 0 0 0 1px rgba(241,196,15,0.4); }
+        .shot-row-note.info { color: var(--text-dim); }
         .shot-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .shot-btn { background: transparent; border: 1px solid var(--border2); color: var(--text-dim); border-radius: 5px; padding: 6px 10px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.8em; letter-spacing: 0.06em; cursor: pointer; min-height: 34px; }
         .shot-btn.pri { border-color: rgba(39,174,96,0.6); color: #5dba82; }
@@ -8657,8 +8658,8 @@ var NOISE = {
 };
 function clean(kind, s) {
   s = String(s || '');
-  var cm = (kind === 'malt' || kind === 'hop') ? s.match(/^([^,()]{2,30}),\s*([^,()]{2,30})$/) : null;
-  if (cm) s = cm[2] + ' ' + cm[1];                                  // "Corn, Flaked" -> "Flaked Corn"
+  var cm = (kind === 'malt' || kind === 'hop') ? s.match(/^([^,()\[\]]{2,30}),\s*([^,()\[\]]{2,30})(\s*[(\[].*)?$/) : null;
+  if (cm) s = cm[2] + ' ' + cm[1] + (cm[3] || '');                                  // "Corn, Flaked" -> "Flaked Corn"
   s = s.toLowerCase();
   try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
   s = s.replace(/[\u2019']/g, '');
@@ -8802,6 +8803,7 @@ function ocrFix(line, flags) {
        .replace(/\bBo[l1I]{2}\b/gi, 'Boil')
        .replace(/\b[1lI]BU\b/g, 'IBU').replace(/\b0G\b/g, 'OG')
        .replace(/\s+/g, ' ').trim();
+  t = t.replace(new RegExp('^(?:(?:[^\\s\\d]{1,3}|\\d[)\\]}:;]+)\\s*){1,2}(?=' + AMT + ')', 'i'), '');   // again, now that "Ib" has become "lb"
   return t;
 }
 
@@ -8856,7 +8858,7 @@ function findQtyAtStart(line) {
   if (mx) return { kind: 'lb', value: frac(mx[1]) + frac(mx[2]) / 16, idx: 0, len: mx[0].length };
   var m = line.match(new RegExp('^' + NUM + '\\s*' + UNIT_RE + '(?![a-z])', 'i'));
   if (m && /\d/.test(m[1])) return { kind: unitKind(m[2]), value: frac(m[1]), idx: 0, len: m[0].length };
-  var m2 = line.match(/^(?:[A-Za-z&@]{1,2}\s+)?(lbs?|oz|kgs?)\b(?!\w)/i);
+  var m2 = line.match(/^(?:\S{1,4}\s+){0,2}(lbs?|oz|kgs?)\b(?!\w)/i);
   if (m2) return { kind: unitKind(m2[1]), value: null, idx: 0, len: m2[0].length, missing: true };
   return null;
 }
@@ -9000,7 +9002,7 @@ function parseRecipeText(text) {
       });
       rest.replace(/(\d+(?:\.\d+)?)\s*ppg\b/ig, function (m0, n1) { ppg = num(n1); return m0; });
       var pm = tail.match(/(\d+(?:\.\d+)?)\s*%/); if (pm) pctRaw = pm[1];
-      var mname = tidyName(nameCut.name.replace(/\b(grain|adjunct)\b/ig, ' ').replace(/(\d+(?:\.\d+)?)\s*(?:\u00b0\s*)?(?:ppg|srm|ebc)\b/ig, ' '));
+      var mname = tidyName(unflip(nameCut.name).replace(/\b(grain|adjunct)\b/ig, ' ').replace(/(\d+(?:\.\d+)?)\s*(?:\u00b0\s*)?(?:ppg|srm|ebc)\b/ig, ' '));
       if (!mname) mname = tidyName(rest.replace(/\([^)]*\)/g, ' ').replace(/\b(grain|adjunct)\b/ig, ' ').replace(/[\d.]+/g, ' '));
       mname = bestStretch('malt', dropIconTokens(mname));
       var lbs = qty0.kind === 'lb' ? qty0.value : qty0.kind === 'oz' ? qty0.value / 16 : qty0.kind === 'kg' ? qty0.value * 2.20462 : qty0.kind === 'g' ? qty0.value / 453.592 : null;
@@ -9019,7 +9021,7 @@ function parseRecipeText(text) {
       work2 = work2.replace(/\b(pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry\s?hop|mash|steep|bittering|flavou?r|use|time|min|mins|late|each|add|hop|hops|days?)\b/ig, ' ');
       work2 = work2.replace(/[@(),]/g, ' ').replace(/\b\d+(?:\.\d+)?\b/g, ' ');
       var hname = tidyName(work2);
-      var hcut = tidyName(nameCut.name.replace(/\b(pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry|mash|steep|bittering|flavou?r|late|add|hops?)\b/ig, ' ').replace(/[\d.]+/g, ' '));
+      var hcut = tidyName(unflip(nameCut.name).replace(/\b(pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry|mash|steep|bittering|flavou?r|late|add|hops?)\b/ig, ' ').replace(/[\d.]+/g, ' '));
       if (hcut && (!hname || hcut.length <= hname.length)) hname = hcut;
       hname = bestStretch('hop', dropIconTokens(hname));   // the name up to the first bracket or column, without the use words
       var oz = qty0.kind === 'oz' ? qty0.value : qty0.kind === 'g' ? qty0.value / 28.3495 : qty0.kind === 'lb' ? qty0.value * 16 : qty0.kind === 'kg' ? qty0.value * 35.274 : null;
@@ -9056,9 +9058,11 @@ function reconcileBill(res) {
   rows.forEach(function (m) {
     var implied = T * m.pct / 100;
     if (!(m.lbs > 0)) {
-      m.lbs = implied >= 5 ? Math.round(implied * 2) / 2 : Math.round(implied * 10) / 10;
-      m.unsure = true; m.fromPct = true;
-      m.note = 'The amount was unreadable, so it is worked out from its ' + m.pct + '% share of the grain bill (about ' + Math.round(T) + ' lb in all). Check it.';
+      // a share that works out to (nearly) a whole number of pounds is almost certainly that number: accept it quietly
+      var whole = Math.round(implied), nearWhole = implied >= 5 && Math.abs(implied - whole) <= 0.0025 * implied + 0.05;
+      m.lbs = nearWhole ? whole : (implied >= 5 ? Math.round(implied * 2) / 2 : Math.round(implied * 10) / 10);
+      m.fromPct = true; m.unsure = !nearWhole;
+      m.note = 'The amount could not be read, so it is worked out from its ' + m.pct + '% share of the grain bill (about ' + Math.round(T) + ' lb in all).' + (nearWhole ? '' : ' Check it.');
     } else if (Math.abs(implied - m.lbs) / implied > 0.12) {
       m.unsure = true;
       m.note = 'Its ' + m.pct + '% share of the grain bill suggests about ' + (implied >= 5 ? Math.round(implied * 2) / 2 : Math.round(implied * 10) / 10) + ' lb, not ' + m.lbs + '.';
@@ -9091,6 +9095,9 @@ function bestStretch(kind, name) {
   }
   return (bestS >= EXACT && bestS >= full + 0.05) ? best : name;
 }
+
+// "Sugar, Table (Sucrose)" -> "Table Sugar (Sucrose)": how some programs list a name under its group
+function unflip(n) { return n.replace(/^([^,()\[\]]{2,30}),\s*([^,()\[\]]{2,30})/, '$2 $1'); }
 
 function tidyName(s) {
   return s.replace(/[^A-Za-z0-9 .'\-\/&()\u2019]+/g, ' ').replace(/\s+\./g, ' ').replace(/\s+/g, ' ').replace(/^[\s.\-\/]+|[\s.\-\/]+$/g, '').trim();
@@ -9439,7 +9446,7 @@ function renderRow(it) {
   head.appendChild(status);
   var txt = el('div', 'shot-row-txt');
   txt.appendChild(el('div', 'shot-row-raw', it.kind === 'other' ? it.p.raw : it.p.name));
-  if (it.p.note) txt.appendChild(el('div', 'shot-row-note', it.p.note));
+  if (it.p.note) txt.appendChild(el('div', 'shot-row-note' + (it.p.unsure ? '' : ' info'), it.p.note));
   if (it.kind !== 'other') txt.appendChild(el('div', 'shot-row-line', 'Read as: \u201c' + it.p.raw + '\u201d'));
   if (it.decision === 'matched' || it.decision === 'created') {
     var nm = it.chosen ? (it.chosen.n || it.chosen) : '';
