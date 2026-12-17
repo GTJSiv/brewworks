@@ -1031,6 +1031,21 @@
 
         .seg-btn.on-mash { background: var(--mash); border-color: var(--mash); color: #fff; }
         .seg-btn.on-boil { background: var(--green); border-color: var(--green); color: #04140a; }
+        .seg-btn.on-cold { background: var(--cold); border-color: var(--cold); color: #fff; }
+        :root { --cold: #16a085; }
+        [data-theme="light"] { --cold: #0e8a73; }
+
+        /* -- COLD SIDE LIST: shaded, separated, clearly secondary -- */
+        .cold-section { margin-top: 22px; padding: 10px 10px 4px; border-top: 2px dashed var(--border2); border-radius: 0 0 10px 10px; background: rgba(22,160,133,0.07); }
+        .cold-head { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 8px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+        .cold-head span { font-weight: 800; font-size: 0.95em; color: var(--cold); }
+        .cold-head em { font-style: normal; font-size: 0.72em; color: var(--text-mute); letter-spacing: 0.06em; flex: 1; }
+        .cold-head b { font-size: 0.8em; color: var(--cold); }
+        .cold-entry { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 7px; border-radius: 8px;
+                      border: 1px solid var(--border); border-left: 4px solid var(--cold); background: rgba(22,160,133,0.06); }
+        .cold-entry strong { color: var(--text); font-size: 0.92em; }
+        .cold-entry span { color: var(--text-dim); font-size: 0.78em; }
+        .cold-btns { display: flex; gap: 6px; flex-shrink: 0; }
 
         .mash-sel {
             width: 100%;
@@ -2247,6 +2262,11 @@
         .shot-img { display: block; max-height: 110px; max-width: 100%; margin: 6px auto 4px; border: 1px solid var(--border2); border-radius: 6px; cursor: zoom-in; }
         .shot-img.big { max-height: 60vh; cursor: zoom-out; }
         .shot-build-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 8px 10px; border: 1px dashed var(--border2); border-radius: 8px; font-family: 'Barlow', sans-serif; font-size: 0.8em; color: var(--text-dim); }
+        .shot-build-bar.flash #btn-shot-build { animation: shotFlash 0.7s ease-in-out 2; }
+        @keyframes shotFlash {
+            0%, 100% { background: transparent; color: var(--text-dim); border-color: var(--border2); box-shadow: none; }
+            50% { background: var(--cold); color: #fff; border-color: var(--cold); box-shadow: 0 0 0 5px rgba(22,160,133,0.35), 0 0 16px rgba(22,160,133,0.7); }
+        }
         .shot-act { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
         .shot-btn { background: transparent; border: 1px solid var(--border2); color: var(--text-dim); border-radius: 5px; padding: 6px 10px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 0.8em; letter-spacing: 0.06em; cursor: pointer; min-height: 34px; }
         .shot-btn.pri { border-color: rgba(39,174,96,0.6); color: #5dba82; }
@@ -2265,6 +2285,8 @@
         .shot-go:disabled { opacity: 0.4; cursor: not-allowed; }
         .opt-ing { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-family: 'Barlow', sans-serif; font-size: 0.88em; color: var(--text); }
         /* SHOT-IMPORT-CSS-END */
+        .seq-note { margin: 10px 0 4px; padding: 9px 12px; border: 1px solid rgba(41,128,185,0.55); border-left: 4px solid var(--blue); border-radius: 8px; background: rgba(41,128,185,0.1); font-family: 'Barlow', sans-serif; font-size: 0.85em; line-height: 1.5; color: var(--text); }
+        .seq-note b { color: var(--text); }
     </style>
 
     <script>
@@ -4033,7 +4055,7 @@ var BA_STYLES = [
 
         function hopsTotalLbs() {
             return hops.reduce(function(a, h) {
-                var isHop = h.type === 'BOIL' || h.type === 'FW' || h.type === 'FLAME' || h.type === 'WP' || (h.type === 'MASH' && h.kind === 'HOP');
+                var isHop = h.type === 'BOIL' || h.type === 'FW' || h.type === 'FLAME' || h.type === 'WP' || (h.type === 'MASH' && h.kind === 'HOP') || (h.type === 'COLD' && h.kind === 'DRY');
                 if (!isHop) return a;
                 return a + numOr0(h.lbs) + numOr0(h.oz) / 16;
             }, 0);
@@ -4537,6 +4559,7 @@ var BA_STYLES = [
             // "New Recipe" when the popup opens on a blank board, "Edit Recipe" once there is something to edit
             var fresh = !(hops.length || currentRecipeName || hasBuildData());
             document.getElementById('build-kicker').innerText = fresh ? 'New Recipe' : 'Edit Recipe';
+            if (typeof shotBarShow === 'function') shotBarShow(fresh);   // screenshot import is offered on New Recipe only
             document.getElementById('build-heading').innerText = currentRecipeName || 'Untitled recipe';
             document.getElementById('bd-name').value = currentRecipeName;
             if (!build.volUnit) build.volUnit = settings.volUnit;
@@ -4798,11 +4821,52 @@ var BA_STYLES = [
 
         function setAddMode(mode) {
             addMode = mode;
-            var sm = document.getElementById('seg-mash'), sb = document.getElementById('seg-boil');
-            if (mode === 'mash') { sm.classList.add('on-mash'); sb.classList.remove('on-boil'); }
-            else                 { sm.classList.remove('on-mash'); sb.classList.add('on-boil'); }
+            var sm = document.getElementById('seg-mash'), sb = document.getElementById('seg-boil'), sc = document.getElementById('seg-cold');
+            sm.classList.toggle('on-mash', mode === 'mash');
+            sb.classList.toggle('on-boil', mode === 'boil');
+            if (sc) sc.classList.toggle('on-cold', mode === 'cold');
             document.getElementById('add-panel-mash').style.display = (mode === 'mash') ? 'block' : 'none';
             document.getElementById('add-panel-boil').style.display = (mode === 'boil') ? 'block' : 'none';
+            var pc = document.getElementById('add-panel-cold'); if (pc) pc.style.display = (mode === 'cold') ? 'block' : 'none';
+        }
+
+        // -- Cold-side entry: dry hops and other additions made after the boil ------------------
+        function onColdKind() {
+            var dry = document.getElementById('c_kind').value === 'DRY';
+            document.getElementById('c_hop_row').style.display = dry ? 'flex' : 'none';
+            document.getElementById('c_amt_row').style.display = dry ? 'none' : 'flex';
+            var nm = document.getElementById('c_name');
+            nm.placeholder = dry ? 'Hop name...' : 'Addition (gelatin, oak, fruit...)';
+            if (dry) nm.setAttribute('list', 'hop-list'); else nm.removeAttribute('list');
+        }
+
+        function onColdName() {
+            if (document.getElementById('c_kind').value !== 'DRY') return;
+            var info = hopInfo(document.getElementById('c_name').value), aa = document.getElementById('c_aa');
+            if (info && aa && !aa.value && info.aa) aa.value = String(info.aa);
+        }
+
+        function addColdItem() {
+            ensureFreshTimers();
+            var kind = document.getElementById('c_kind').value === 'DRY' ? 'DRY' : 'ADD';
+            var val = function (id) { return document.getElementById(id).value; };
+            var name = val('c_name').trim().toUpperCase().slice(0, 40) || (kind === 'DRY' ? 'DRY HOP' : 'ADDITION');
+            var item = { id: Date.now(), type: 'COLD', kind: kind, name: name, lbs: '', oz: '', aa: '', amt: '', unit: '',
+                         days: val('c_days') || '', note: val('c_note').trim().slice(0, 60), time: 0, steep: 0, trigger: false, done: false };
+            if (kind === 'DRY') {
+                item.lbs = val('c_lbs') || 0; item.oz = val('c_oz') || 0; item.aa = val('c_aa') || '';
+                if (!(parseFloat(item.lbs) > 0 || parseFloat(item.oz) > 0)) { setSaveIndicator('Enter the dry hop weight'); return; }
+            } else {
+                item.amt = val('c_amt') || 0; item.unit = val('c_unit');
+                if (!val('c_name').trim()) { setSaveIndicator('Name the addition'); return; }
+            }
+            hops.push(item);
+            sortHops();
+            renderHops();
+            markRecipeModified();
+            saveSession();
+            ['c_name', 'c_lbs', 'c_oz', 'c_aa', 'c_amt', 'c_days', 'c_note'].forEach(function (id) { document.getElementById(id).value = ''; });
+            setSaveIndicator('Cold-side addition listed');
         }
 
         function onMashSelect() {
@@ -4960,7 +5024,11 @@ var BA_STYLES = [
         }
 
         function countAdditions(list) {
-            return (list || []).filter(function(h) { return h.type !== 'SANITIZE' && h.type !== 'MASH'; }).length;
+            return (list || []).filter(function(h) { return h.type !== 'SANITIZE' && h.type !== 'MASH' && h.type !== 'COLD'; }).length;
+        }
+
+        function countCold(list) {
+            return (list || []).filter(function(h) { return h.type === 'COLD'; }).length;
         }
 
         function countMash(list) {
@@ -4969,9 +5037,9 @@ var BA_STYLES = [
 
         // "2 mash + 4 boil" / "4 additions"
         function additionSummary(list) {
-            var nb = countAdditions(list), nm = countMash(list);
-            if (nm) return nm + ' mash + ' + nb + ' boil';
-            return nb + ' addition' + (nb === 1 ? '' : 's');
+            var nb = countAdditions(list), nm = countMash(list), nc = countCold(list);
+            var out = nm ? nm + ' mash + ' + nb + ' boil' : nb + ' addition' + (nb === 1 ? '' : 's');
+            return nc ? out + ' + ' + nc + ' cold side' : out;
         }
 
         // -- Save ----------------------------------------------------------------
@@ -5038,7 +5106,7 @@ var BA_STYLES = [
                 hops: hops.map(function(h) {
                     return { name: h.name, lbs: h.lbs, oz: h.oz, aa: h.aa, time: h.time,
                              steep: h.steep, type: h.type, kind: h.kind, temp: h.temp, tempUnit: h.tempUnit,
-                             amt: h.amt, unit: h.unit, permanent: !!h.permanent };
+                             amt: h.amt, unit: h.unit, permanent: !!h.permanent, days: h.days, note: h.note };
                 })
             };
             if (dupIdx !== -1) list[dupIdx] = rec; else list.push(rec);
@@ -5120,7 +5188,7 @@ var BA_STYLES = [
         // A file from another brewer is untrusted, so every recipe is rebuilt field by field, with types
         // and lengths forced, before it can reach the bank.
 
-        var HOP_TYPES = ['BOIL', 'FW', 'FLAME', 'WP', 'MASH', 'SANITIZE'];
+        var HOP_TYPES = ['BOIL', 'FW', 'FLAME', 'WP', 'MASH', 'SANITIZE', 'COLD'];
 
         function cleanStr(v, n) { return (v === null || v === undefined || typeof v === 'object') ? '' : String(v).slice(0, n); }
         // keeps a number a number (the timers do arithmetic on some of these) and everything else a short string
@@ -5144,8 +5212,9 @@ var BA_STYLES = [
                 var o = { name: cleanStr(h.name, 80), lbs: cleanVal(h.lbs, 12), oz: cleanVal(h.oz, 12), aa: cleanVal(h.aa, 12),
                           time: cleanVal(h.time, 12), steep: cleanVal(h.steep, 12), type: h.type,
                           temp: cleanVal(h.temp, 12), tempUnit: (h.tempUnit === 'C' || h.tempUnit === 'F') ? h.tempUnit : '',
-                          amt: cleanVal(h.amt, 12), unit: cleanStr(h.unit, 8), permanent: h.permanent === true };
-                if (h.kind === 'HOP' || h.kind === 'MIN' || h.kind === 'CUSTOM') o.kind = h.kind;
+                          amt: cleanVal(h.amt, 12), unit: cleanStr(h.unit, 8), permanent: h.permanent === true,
+                          days: cleanVal(h.days, 8), note: cleanStr(h.note, 60) };
+                if (h.kind === 'HOP' || h.kind === 'MIN' || h.kind === 'CUSTOM' || h.kind === 'DRY' || h.kind === 'ADD') o.kind = h.kind;
                 hopsOut.push(o);
             });
 
@@ -5403,7 +5472,7 @@ var BA_STYLES = [
                 return { id: base + i, name: h.name, lbs: h.lbs, oz: h.oz, aa: h.aa, time: h.time,
                          steep: h.steep, type: h.type, kind: h.kind, temp: h.temp, tempUnit: h.tempUnit,
                          amt: h.amt, unit: h.unit, trigger: false, done: false,
-                         permanent: !!h.permanent };
+                         permanent: !!h.permanent, days: h.days, note: h.note };
             });
             // Recipes saved before the auto-SANITIZE step still get the reminder
             if (needsSanitize() &&
@@ -5976,11 +6045,11 @@ var BA_STYLES = [
 
         function sortHops() {
             hops.sort((a, b) => {
-                var order = { MASH: -1, FW: 0, BOIL: 1, SANITIZE: 1, FLAME: 2, WP: 3 };
+                var order = { MASH: -1, FW: 0, BOIL: 1, SANITIZE: 1, FLAME: 2, WP: 3, COLD: 4 };
                 var ao = order[a.type] !== undefined ? order[a.type] : 1;
                 var bo = order[b.type] !== undefined ? order[b.type] : 1;
                 if (ao !== bo) return ao - bo;
-                return b.time - a.time;
+                return (b.time || 0) - (a.time || 0);
             });
         }
 
@@ -6035,6 +6104,7 @@ var BA_STYLES = [
             var phase = effectivePhase();
 
             hops.forEach((h, i) => {
+                if (h.type === 'COLD') return;   // not timed: listed separately, below
                 // Only the half of the brew the card is currently showing
                 if (isMashItem(h) !== (phase === 'mash')) return;
 
@@ -6073,17 +6143,59 @@ var BA_STYLES = [
             });
 
             // The board has items, just none in this half of the brew
-            if (!container.children.length && hops.length) {
+            if (!container.children.length && hops.some(function (x) { return x.type !== 'COLD'; })) {
                 container.innerHTML = '<div class="recipe-empty">' +
                     (phase === 'mash' ? 'No mash additions.' : 'No boil additions in this recipe.') +
                     '<br>Add one with the Add to Sequence panel.</div>';
             }
+            renderColdList();
             updateHopTimers();
             renderSequencePanel();
         }
 
+        // Dry hops and other cold-side additions: a clearly secondary list under the timed sequence. Nothing here
+        // is timed, counted in the IBU or alarmed; it is the record of what goes in after the boil.
+        function renderColdList() {
+            var sec = document.getElementById('cold_section'), box = document.getElementById('cold_list');
+            if (!sec || !box) return;
+            box.innerHTML = '';
+            var n = 0;
+            hops.forEach(function (h, i) {
+                if (h.type !== 'COLD') return;
+                n++;
+                var card = document.createElement('div'); card.className = 'cold-entry'; card.id = 'hop-card-' + h.id;
+                var info = document.createElement('div'), nm = document.createElement('strong'), sub = document.createElement('span');
+                var w = (parseFloat(h.lbs) > 0 ? parseFloat(h.lbs) + 'lb ' : '') + (parseFloat(h.oz) > 0 ? parseFloat(h.oz) + 'oz ' : '');
+                var bits = [];
+                if (h.kind === 'DRY') {
+                    nm.textContent = (w + h.name).trim();
+                    bits.push('DRY HOP');
+                    if (parseFloat(h.days) > 0) bits.push(parseFloat(h.days) + (parseFloat(h.days) === 1 ? ' day' : ' days'));
+                    if (isFinite(parseFloat(h.aa))) bits.push(parseFloat(h.aa) + '% AA');
+                } else {
+                    nm.textContent = h.name;
+                    bits.push('COLD SIDE');
+                    if (parseFloat(h.amt) > 0) bits.push(parseFloat(h.amt) + ' ' + (h.unit || ''));
+                    if (parseFloat(h.days) > 0) bits.push(parseFloat(h.days) + (parseFloat(h.days) === 1 ? ' day' : ' days'));
+                }
+                if (h.note) bits.push(h.note);
+                sub.textContent = bits.join(' \u00b7 ').trim();
+                info.appendChild(nm); info.appendChild(document.createElement('br')); info.appendChild(sub);
+                var btns = document.createElement('div'); btns.className = 'cold-btns';
+                var ed = document.createElement('button'); ed.className = 'btn-edit'; ed.type = 'button'; ed.innerHTML = '&#9998;'; ed.title = 'Edit this addition'; ed.setAttribute('aria-label', 'Edit this addition');
+                ed.onclick = function () { openHopEdit(i); };
+                var rm = document.createElement('button'); rm.className = 'btn-red'; rm.type = 'button'; rm.textContent = 'X'; rm.title = 'Remove this addition';
+                rm.onclick = function () { removeHop(i); };
+                btns.appendChild(ed); btns.appendChild(rm);
+                card.appendChild(info); card.appendChild(btns); box.appendChild(card);
+            });
+            sec.style.display = n ? 'block' : 'none';
+            var cnt = document.getElementById('cold_count'); if (cnt) cnt.textContent = n ? String(n) : '';
+        }
+
         function updateHopTimers() {
             hops.forEach((h, i) => {
+                if (h.type === 'COLD') return;
                 var target = h.time * 60, display = document.getElementById('ht-'+i);
                 var marker = (h.type === 'BOIL') ? document.getElementById('marker-' + h.id) : null;
                 var card = document.getElementById('hop-card-' + h.id);
@@ -6255,6 +6367,16 @@ var BA_STYLES = [
                     body.appendChild(field('Addition', el('input', { type: 'text', id: 'he-name', maxLength: 40, value: h.name })));
                     body.appendChild(pair(field('Amount', num('he-amt', h.amt)), field('Unit', sel('he-unit', ['g', 'kg', 'mL', 'L', 'oz', 'lb'].map(function (u) { return [u, u]; }), h.unit || 'g'))));
                 }
+            } else if (h.type === 'COLD') {
+                heading.innerText = h.kind === 'DRY' ? 'Dry hop' : 'Cold-side addition';
+                body.appendChild(field(h.kind === 'DRY' ? 'Hop' : 'Addition', el('input', { type: 'text', id: 'he-name', maxLength: 40, value: h.name })));
+                if (h.kind === 'DRY') {
+                    body.appendChild(pair(field('Lbs', num('he-lbs', h.lbs)), field('Oz', num('he-oz', h.oz))));
+                    body.appendChild(field('AA %', num('he-aa', h.aa, '0')));
+                } else {
+                    body.appendChild(pair(field('Amount', num('he-amt', h.amt)), field('Unit', sel('he-unit', ['g', 'kg', 'mL', 'L', 'oz', 'lb'].map(function (u) { return [u, u]; }), h.unit || 'g'))));
+                }
+                body.appendChild(pair(field('Days', num('he-days', h.days)), field('When', el('input', { type: 'text', id: 'he-note', maxLength: 60, value: h.note || '', placeholder: 'e.g. day 4' }))));
             } else if (h.type === 'SANITIZE') {
                 heading.innerText = 'Chiller & kettle fining';
                 body.appendChild(field('Minutes left in the boil', num('he-min', h.time)));
@@ -6315,6 +6437,13 @@ var BA_STYLES = [
                     h.name = (g('he-name').trim() || 'ADDITION').toUpperCase();
                     h.amt = g('he-amt') || 0; h.unit = g('he-unit');
                 }
+            } else if (h.type === 'COLD') {
+                h.name = (g('he-name').trim() || (h.kind === 'DRY' ? 'DRY HOP' : 'ADDITION')).toUpperCase();
+                if (h.kind === 'DRY') {
+                    h.lbs = g('he-lbs') || 0; h.oz = g('he-oz') || 0; h.aa = g('he-aa') || '';
+                    if (!(parseFloat(h.lbs) > 0 || parseFloat(h.oz) > 0)) { bad('Enter the weight.'); return; }
+                } else { h.amt = g('he-amt') || 0; h.unit = g('he-unit'); }
+                h.days = g('he-days') || ''; h.note = g('he-note').trim().slice(0, 60);
             } else if (h.type === 'SANITIZE') {
                 var sm = parseInt(g('he-min'));
                 if (!(sm >= 0)) { bad('Enter the minutes.'); return; }
@@ -7742,6 +7871,9 @@ var BA_STYLES = [
                     <div class="malt-note" id="malt-note"></div>
                 </div>
             </details>
+            <div class="seq-note" id="seq-note" role="note">
+                <b>Hops and boil ingredients go on the main page.</b> Use <b>ADD TO SEQUENCE</b> on the Timer screen to add all hops and boil additions (and mash additions, dry hops and cold-side items). Only the malt bill is entered here.
+            </div>
 
                 </div>
 
@@ -8027,7 +8159,6 @@ var BA_STYLES = [
                 <div class="seq-topbar" id="save-recipe-wrap">
                     <button class="recipe-btn recipe-btn-primary" id="btn-new" onclick="newRecipe()" title="Start a blank recipe: name, style, gravity and yeast">+ New Recipe</button>
                     <button class="recipe-btn" id="btn-build" onclick="openBuild()" title="Edit the open recipe: name, style, malt bill, gravity, yeast and change reminder">Edit Recipe</button>
-                    <button class="recipe-btn" id="btn-shot" onclick="openShotImport()" title="Build a recipe from a screenshot or photo of one">From Screenshot</button>
                     <button class="recipe-btn" id="btn-save" onclick="openSaveRecipe()" title="Save this recipe to your recipe list">Save Recipe</button>
                 </div>
             </div>
@@ -8078,6 +8209,7 @@ var BA_STYLES = [
                         <div class="seg-row">
                             <button class="seg-btn" id="seg-mash" onclick="setAddMode('mash')">Mash</button>
                             <button class="seg-btn on-boil" id="seg-boil" onclick="setAddMode('boil')">Boil / Kettle</button>
+                            <button class="seg-btn" id="seg-cold" onclick="setAddMode('cold')" title="Dry hops and other additions made after the boil">Cold Side</button>
                         </div>
                         <!-- Mash entry -->
                         <div id="add-panel-mash" style="display:none;">
@@ -8113,6 +8245,30 @@ var BA_STYLES = [
                                 <button class="calc-btn" onclick="addMashItem()" style="flex:1; background:var(--mash); font-size:1em; padding:12px 5px; min-width:0;">ADD TO MASH</button>
                             </div>
                         </div>
+                        <!-- Cold side entry: dry hops and other post-boil additions -->
+                        <div id="add-panel-cold" style="display:none;">
+                            <select id="c_kind" class="mash-sel" onchange="onColdKind()">
+                                <option value="DRY">Dry hop</option>
+                                <option value="ADD">Other cold-side addition</option>
+                            </select>
+                            <input type="text" id="c_name" list="hop-list" autocomplete="off" maxlength="40" onchange="onColdName()" placeholder="Hop name..." style="width:100%; padding:10px; margin-top:8px; text-align:left;">
+                            <div class="hop-input-row" id="c_hop_row">
+                                <input type="number" id="c_lbs" placeholder="Lbs"><input type="number" id="c_oz" placeholder="Oz" step="any"><input type="number" id="c_aa" placeholder="AA%" step="any" min="0">
+                            </div>
+                            <div class="hop-input-row" id="c_amt_row" style="display:none;">
+                                <input type="number" id="c_amt" placeholder="Amount" step="any" style="flex:2">
+                                <select id="c_unit" class="mash-sel" style="flex:1; margin:0; padding:10px 6px; font-size:0.85em; width:0;">
+                                    <option>g</option><option>kg</option><option>mL</option><option>L</option><option>oz</option><option>lb</option>
+                                </select>
+                            </div>
+                            <div class="hop-input-row">
+                                <input type="number" id="c_days" placeholder="Days" step="any" min="0" title="Contact days"><input type="text" id="c_note" maxlength="60" placeholder="When (day 4...)" style="flex:2; font-family:'Barlow',sans-serif; font-weight:500; font-size:0.95em; text-align:left; padding-left:10px;">
+                            </div>
+                            <div style="display:flex; gap:5px; margin-top:10px;">
+                                <button class="calc-btn" onclick="addColdItem()" style="flex:1; background:var(--cold); font-size:1em; padding:12px 5px; min-width:0;">ADD COLD SIDE</button>
+                            </div>
+                            <div class="add-hint">Listed under the timed sequence. Not timed, no alerts, not counted in the IBU. <b>Days</b> is contact time; <b>When</b> is free text such as <b>day 4</b> or <b>after crash</b>.</div>
+                        </div>
                         <!-- Boil / kettle entry -->
                         <div id="add-panel-boil">
                             <div class="hop-input-row" style="margin-top:0; margin-bottom:10px;">
@@ -8139,6 +8295,10 @@ var BA_STYLES = [
                         </div>
                         <!-- Sequence view &mdash; shown once the board has additions -->
                         <div id="hop_list" style="margin-top:8px; display:none;"></div>
+                        <div id="cold_section" class="cold-section" style="display:none;">
+                            <div class="cold-head"><span>Cold side</span><em>dry hops &amp; additions &middot; not timed</em><b id="cold_count"></b></div>
+                            <div id="cold_list"></div>
+                        </div>
                         <div id="seq-empty" class="recipe-browser-hint" style="display:none; margin-top:14px; text-align:center;">No additions yet. Use <b>Add to sequence</b> on the left, or fill in the recipe details with <b>Edit Recipe</b>. To open a saved recipe instead, use <b>Reset Data / Load Recipe</b>.</div>
                         <!-- Recipe browser &mdash; shown while the board is empty -->
                         <div id="recipe-browser">
@@ -8146,7 +8306,6 @@ var BA_STYLES = [
                             <div id="recipe-list"></div>
                             <div class="recipe-io-bar">
                                 <button class="recipe-btn" onclick="pickRecipeFile()" title="Add recipes from a BrewWorks recipe file without touching the ones you have">Import Recipes</button>
-                                <button class="recipe-btn" id="btn-shot-bank" onclick="openShotImport()" title="Build a recipe from a screenshot or photo of one">From Screenshot</button>
                                 <button class="recipe-btn" onclick="exportAllRecipes()" title="Save every recipe in the bank to one file">Export All</button>
                             </div>
                             <div class="recipe-io-note" id="recipe-io-note"></div>
@@ -8692,6 +8851,7 @@ function isTableHeader(line) {
 }
 
 var YEAST_RE = /\b(safale|saflager|safbrew|wyeast|white labs|whitelabs|wlp\s?\d|fermentis|lallemand|imperial yeast|omega yeast|us-?0[45]|nottingham|verdant|kveik|voss|belle saison|bry-?97|s-?0[45]|w-?34\/?70|us-?0?5)\b/i;
+var COLD_RE = /\b(gelatin|biofine|isinglass|clarex|polyclar|silica gel|finings?|oak|cacao|cocoa|coffee|vanilla|puree|nibs|fruit|cherries|raspberr\w*|blueberr\w*|mango|peach\w*|cold crash)\b/i;
 var MINERAL_RE = /\b(gypsum|calcium (?:sulfate|sulphate|chloride|hydroxide|carbonate)|epsom|magnesium (?:sulfate|sulphate|chloride)|baking soda|sodium (?:bicarbonate|chloride)|slaked lime|pickling lime|hydrated lime|chalk|table salt|kosher salt|lactic acid|phosphoric acid|cacl2?|caso4|mgso4|nahco3)\b/i;
 var HOP_USE = [
   ['DRY', /\bdry[\s-]?hop|\bdh\b|\bdry hopping\b/i], ['FW', /\bfwh\b|first[\s-]?wort/i], ['MASH', /\bmash\b/i],
@@ -8699,7 +8859,7 @@ var HOP_USE = [
 ];
 
 function parseRecipeText(text) {
-  var res = { name: '', stats: {}, malts: [], hops: [], yeasts: [], minerals: [], others: [], styleText: '' };
+  var res = { name: '', stats: {}, malts: [], hops: [], yeasts: [], minerals: [], colds: [], others: [], styleText: '' };
   var lineFlags = [];
   var lines = String(text || '').split(/\r?\n/).map(function (l) { var f = {}; var out = ocrFix(l, f); lineFlags.push(f); return { t: out, f: f }; }).filter(function (o) { return o.t.length > 1; });
   var section = 'none', nameLine = '', i;
@@ -8765,13 +8925,21 @@ function parseRecipeText(text) {
     else if (/\bdry[\s-]?hop/i.test(line)) kind = 'hop';
     else if (section === 'hop' && wt) kind = 'hop';
     else if (section === 'malt' && wt) kind = 'malt';
+    else if (COLD_RE.test(line) && qty0 && !qty0.missing && !minish) kind = 'cold';
     else if (section === 'other') kind = 'other';
     else if (wt && hopHit >= 0.75 && hopHit >= maltHit) kind = 'hop';
     else if (wt && maltHit >= 0.6) kind = 'malt';
     else if (wt && hopHit >= 0.6) kind = 'hop';
+    else if (COLD_RE.test(line) && qty0 && !qty0.missing) kind = 'cold';
     else kind = 'other';
 
     if (kind === 'yeast') { var yn2 = yeastName(rest); if (yn2) res.yeasts.push({ raw: line, name: yn2 }); continue; }
+
+    if (kind === 'cold') {
+      var cn = tidyName(rest.replace(/\([^)]*\)/g, ' ').replace(/\b\d+(?:\.\d+)?\b/g, ' '));
+      res.colds.push({ raw: line, name: cn || line, amt: qty0.value, unit: qty0.kind === 'each' ? '' : (qty0.kind === 'l' ? 'L' : qty0.kind === 'ml' ? 'mL' : qty0.kind) });
+      continue;
+    }
 
     if (kind === 'mineral') {
       var mn = rest.replace(/\([^)]*\)/g, ' ').replace(/[^A-Za-z0-9 \-\/]+/g, ' ').replace(/\b(\d+(\.\d+)?)\b/g, ' ').replace(/\s+/g, ' ').trim();
@@ -8850,6 +9018,7 @@ var S = null;   // current import session
 function newItem(kind, parsed) {
   var it = { kind: kind, p: parsed, state: 'ok', decision: null, chosen: null, created: false, panel: null, ranked: [] };
   if (kind === 'other') { it.state = 'ok'; it.decision = 'notes'; return it; }
+  if (kind === 'cold') { it.state = 'ok'; it.decision = 'cold'; return it; }
   it.ranked = rank(kind, parsed.name);
   it.state = matchState(it.ranked);
   if (it.state === 'ok') { it.decision = 'matched'; it.chosen = it.ranked[0].item; }
@@ -8862,6 +9031,7 @@ function buildSession(parsed) {
   parsed.hops.forEach(function (h) { items.push(newItem('hop', h)); });
   parsed.yeasts.forEach(function (y) { items.push(newItem('yeast', y)); });
   parsed.minerals.forEach(function (m) { items.push(newItem('mineral', m)); });
+  parsed.colds.forEach(function (c) { items.push(newItem('cold', c)); });
   parsed.others.forEach(function (o) { items.push(newItem('other', { raw: o.raw, name: o.raw })); });
   return { parsed: parsed, items: items, name: parsed.name || '', stats: parsed.stats, styleText: parsed.styleText };
 }
@@ -9047,7 +9217,7 @@ function startFromText(text, fromOcr, imgUrl) {
   renderReview();
 }
 
-var KIND_LABEL = { malt: 'Fermentables', hop: 'Hops', yeast: 'Yeast', mineral: 'Mash additions', other: 'Other lines (go to Brew Notes)' };
+var KIND_LABEL = { malt: 'Fermentables', hop: 'Hops (dry hops go to the cold-side list)', yeast: 'Yeast', mineral: 'Mash additions', cold: 'Cold-side additions', other: 'Other lines (go to Brew Notes)' };
 
 function renderReview() {
   clear(bodyEl);
@@ -9079,7 +9249,7 @@ function renderReview() {
   bodyEl.appendChild(facts);
   if (S.styleText) bodyEl.appendChild(el('div', 'shot-hint', 'Style on the screenshot: ' + S.styleText));
 
-  ['malt', 'hop', 'yeast', 'mineral', 'other'].forEach(function (k) {
+  ['malt', 'hop', 'yeast', 'mineral', 'cold', 'other'].forEach(function (k) {
     var group = S.items.filter(function (it) { return it.kind === k; });
     if (!group.length) return;
     bodyEl.appendChild(el('div', 'shot-sec', KIND_LABEL[k]));
@@ -9124,6 +9294,7 @@ function renderRow(it) {
   var status;
   if (it.decision === 'disregard') status = chip('Skipped', 'gray');
   else if (it.decision === 'notes') status = chip('Note', 'gray');
+  else if (it.decision === 'cold') status = chip('Cold side', 'blue');
   else if (it.decision === 'created') status = chip('New ingredient', 'blue');
   else if (it.decision === 'matched') status = chip(it.state === 'ok' ? 'Matched' : 'Chosen', 'green');
   else status = chip(it.state === 'review' ? 'Check' : 'Not found', it.state === 'review' ? 'amber' : 'red');
@@ -9149,18 +9320,19 @@ function renderRow(it) {
       f.appendChild(numField('oz', it.p.oz, function (v) { it.p.oz = v; refreshHint(); }, it.p.unsure || (!(it.p.oz > 0) && it.p.use !== 'DRY')));
       f.appendChild(numField('AA %', it.p.aa, function (v) { it.p.aa = v; }));
       var us = el('label', 'shot-mini'); us.appendChild(el('span', null, 'Use'));
-      var sel = el('select'); [['BOIL', 'Boil'], ['FW', 'First wort'], ['FLAME', 'Flameout'], ['WP', 'Whirlpool'], ['MASH', 'Mash'], ['DRY', 'Dry hop (note)']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; sel.appendChild(op); });
+      var sel = el('select'); [['BOIL', 'Boil'], ['FW', 'First wort'], ['FLAME', 'Flameout'], ['WP', 'Whirlpool'], ['MASH', 'Mash'], ['DRY', 'Dry hop (cold side)']].forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; sel.appendChild(op); });
       sel.value = it.p.use || 'BOIL'; sel.onchange = function () { it.p.use = sel.value; }; us.appendChild(sel); f.appendChild(us);
       f.appendChild(numField('min / days', it.p.time, function (v) { it.p.time = v; }));
     }
     if (it.kind === 'mineral') { f.appendChild(numField(it.p.unit || 'g', it.p.amt, function (v) { it.p.amt = v; })); }
+    if (it.kind === 'cold') { f.appendChild(numField(it.p.unit || 'amount', it.p.amt, function (v) { it.p.amt = v; })); }
     if (f.children.length) row.appendChild(f);
   }
 
   // actions
   var act = el('div', 'shot-act');
   if (it.decision === 'disregard') act.appendChild(btn('Undo', 'shot-btn', function () { it.decision = it.prev || null; renderReview(); }));
-  else if (it.kind === 'other') { act.appendChild(btn('Disregard', 'shot-btn', function () { it.prev = it.decision; it.decision = 'disregard'; renderReview(); })); }
+  else if (it.kind === 'other' || it.kind === 'cold') { act.appendChild(btn('Disregard', 'shot-btn', function () { it.prev = it.decision; it.decision = 'disregard'; renderReview(); })); }
   else {
     if (!it.decision && it.state === 'review' && it.ranked.length) act.appendChild(btn('Accept', 'shot-btn pri', function () { it.decision = 'matched'; it.chosen = it.ranked[0].item; renderReview(); }));
     act.appendChild(btn(it.decision ? 'Change' : 'Choose alternative', 'shot-btn', function () { it.panel = it.panel === 'pick' ? null : 'pick'; renderReview(); }));
@@ -9252,7 +9424,7 @@ function buildRecipe() {
     } else if (it.kind === 'hop' && c) {
       var d2 = c.data || c, nm = (d2.n || c.n).toUpperCase(), aa = (p.aa !== null && p.aa !== undefined) ? p.aa : (d2.aa || '');
       var tot = p.oz || 0, lb = Math.floor(tot / 16), oz = round(tot - lb * 16, 2);
-      if (p.use === 'DRY') { notes.push('Dry hop: ' + (tot ? round(tot, 2) + ' oz ' : '') + (d2.n || c.n) + (p.time ? ' for ' + p.time + ' days' : '')); return; }
+      if (p.use === 'DRY') { hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: 0, type: 'COLD', kind: 'DRY', days: p.time ? String(p.time) : '' }); return; }
       var type = p.use === 'FW' ? 'FW' : p.use === 'FLAME' ? 'FLAME' : p.use === 'WP' ? 'WP' : p.use === 'MASH' ? 'MASH' : 'BOIL';
       var t = p.time || 0;
       if (type === 'BOIL') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: t, steep: t, type: 'BOIL' });
@@ -9266,6 +9438,8 @@ function buildRecipe() {
       for (i = 0; i < MASH_MINERALS.length; i++) if (MASH_MINERALS[i].key === key) def = MASH_MINERALS[i];
       var unit = p.unit === 'ml' ? 'mL' : (p.unit && p.unit !== 'each' ? p.unit : (def ? def.unit : 'g'));
       hopsOut.push({ name: def ? def.name : String(c.n || '').toUpperCase(), lbs: '', oz: '', aa: '', time: 0, steep: 0, type: 'MASH', kind: def ? 'MIN' : 'CUSTOM', amt: String(p.amt || 0), unit: unit });
+    } else if (it.kind === 'cold' && it.decision === 'cold') {
+      hopsOut.push({ name: String(p.name || 'ADDITION').toUpperCase(), lbs: '', oz: '', aa: '', time: 0, steep: 0, type: 'COLD', kind: 'ADD', amt: String(p.amt || 0), unit: p.unit || '' });
     } else if (it.kind === 'other' && it.decision === 'notes') {
       notes.push(p.raw);
     }
@@ -9323,6 +9497,15 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov
 window.addEventListener('load', function () { ensureOverlay(); renderCustomIngredients(); });
 
 // exposed for the buttons and for tests
+// The New Recipe popup offers the importer, and nudges it with two flashes every time the popup opens
+function shotBarShow(isNew) {
+  var bar = document.querySelector('.shot-build-bar');
+  if (!bar) return;
+  bar.style.display = isNew ? 'flex' : 'none';
+  bar.classList.remove('flash');
+  if (isNew) { void bar.offsetWidth; bar.classList.add('flash'); }   // reflow so the animation restarts each time
+}
+window.shotBarShow = shotBarShow;
 window.openShotImport = openShotImport;
 window.closeShotImport = closeShotImport;
 window.renderCustomIngredients = renderCustomIngredients;
