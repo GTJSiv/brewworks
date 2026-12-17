@@ -607,6 +607,9 @@
         }
 
         .hop-entry strong { color: var(--text); font-size: 0.95em; }
+        .hop-ibu { display: block; width: fit-content; margin-top: 6px; padding: 1px 8px; border-radius: 10px; border: 1px solid rgba(241,196,15,0.45); background: rgba(241,196,15,0.1);
+                   font-family: 'Share Tech Mono', monospace; font-size: 0.78em; font-weight: 700; letter-spacing: 0.04em; color: var(--yellow); }
+        .hop-ibu.na, .hop-ibu.zero { border-color: var(--border2); background: transparent; color: var(--text-mute); }
         .hop-entry span { color: var(--text-dim); }
 
         .hop-entry.triggered {
@@ -2860,6 +2863,14 @@
         var mashFinished = false;   // this brew day's mash is over; dims the Mash card (never saved with a recipe)
 
         function isMashItem(h) { return h.type === 'MASH'; }
+        // "1lb 11.4oz", "2oz", "35lb": a zero is never shown (no "0lb 2oz", no "35lb 0oz")
+        function weightLabel(lbs, oz) {
+            var fmt = function (v) { return String(Math.round(v * 100) / 100); };
+            var l = parseFloat(lbs) || 0, o = parseFloat(oz) || 0, out = [];
+            if (l > 0) out.push(fmt(l) + 'lb');
+            if (o > 0 || !out.length) out.push(fmt(o) + 'oz');
+            return out.join(' ');
+        }
         function hasMashItems() { return hops.some(isMashItem); }
         // Reference figures shown under the boil timer while it runs. Only filled-in values appear, and
         // everything typed by the user goes in through innerText.
@@ -4525,6 +4536,29 @@ var BA_STYLES = [
             return (aa / 100 * oz * 7490 / gal) * bigness * btf;
         }
 
+        // What one addition contributes to the beer's IBU, for its card in the Boil Sequence. Uses the same
+        // calculation as the recipe total, so the cards add up to the figure in the banner.
+        function hopIbuInfo(h) {
+            if (h.type !== 'BOIL' && h.type !== 'FW' && h.type !== 'FLAME' && h.type !== 'WP') return null;   // sanitize, mash and cold-side items carry none
+            var gal = batchGal(), sg = gravSG(ogEffective()) || gravSG(build.ogMeas);
+            if (gal === null || sg === null) return { text: '-- IBU', cls: 'na', title: 'Add a batch volume and an OG in Edit Recipe to see how many IBU this hop adds' };
+            if (h.type === 'FLAME') return { text: '0 IBU', cls: 'zero', title: 'Flameout additions are not counted toward the IBU' };
+            if (!(parseFloat(h.aa) > 0)) return { text: '-- IBU', cls: 'na', title: 'Add an AA % to this hop (pencil button) to see its IBU' };
+            if (h.type === 'WP' && wpTempC(h) === null) return { text: '0 IBU', cls: 'zero', title: 'No whirlpool temperature yet, so this adds nothing. Set one with the pencil button.' };
+            var v = hopIBU(h, gal, sg, boilLengthMin());
+            if (v === null) return { text: '-- IBU', cls: 'na', title: 'Add a weight to see its IBU' };
+            return { text: (v > 0 && v < 0.05 ? '<0.1' : (Math.round(v * 10) / 10).toFixed(1)) + ' IBU', cls: '', title: 'About how many IBU this addition adds to the finished beer (Tinseth)' };
+        }
+
+        // Repaint the IBU on every hop card already on screen (batch size, OG, boil length or an edit changed it)
+        function refreshHopIBUs() {
+            hops.forEach(function (h) {
+                var chip = document.getElementById('hop-ibu-' + h.id), info = hopIbuInfo(h);
+                if (!chip || !info) return;
+                chip.textContent = info.text; chip.title = info.title; chip.className = 'hop-ibu' + (info.cls ? ' ' + info.cls : '');
+            });
+        }
+
         function calcIBU() {
             var gal = batchGal();
             var sg  = gravSG(ogEffective()) || gravSG(build.ogMeas);
@@ -4724,6 +4758,7 @@ var BA_STYLES = [
         }
 
         function renderBuildBanner() {
+            refreshHopIBUs();
             var el = document.getElementById('build-banner');
             if (!el) return;
             var show = hops.length > 0 || hasBuildData() || !!currentRecipeName;
@@ -4847,7 +4882,7 @@ var BA_STYLES = [
         function onColdName() {
             if (document.getElementById('c_kind').value !== 'DRY') return;
             var info = hopInfo(document.getElementById('c_name').value), aa = document.getElementById('c_aa');
-            if (info && aa && !aa.value && info.aa) aa.value = String(info.aa);
+            if (info && aa && !aa.value && info.aa) autoFillAA(aa, info.aa);
         }
 
         function addColdItem() {
@@ -4859,6 +4894,7 @@ var BA_STYLES = [
                          days: val('c_days') || '', note: val('c_note').trim().slice(0, 60), time: 0, steep: 0, trigger: false, done: false };
             if (kind === 'DRY') {
                 item.lbs = val('c_lbs') || 0; item.oz = val('c_oz') || 0; item.aa = val('c_aa') || '';
+                if (parseFloat(item.aa) > 30) { setSaveIndicator('AA % should be under 30. Check the number'); return; }
                 if (!(parseFloat(item.lbs) > 0 || parseFloat(item.oz) > 0)) { setSaveIndicator('Enter the dry hop weight'); return; }
             } else {
                 item.amt = val('c_amt') || 0; item.unit = val('c_unit');
@@ -5902,11 +5938,11 @@ var BA_STYLES = [
                 saveSession();
                 var fwHops = hops.filter(h => h.type === 'FW' && !h.done);
                 if (fwHops.length > 0) {
-                    var hopList = fwHops.map(h => h.lbs + 'lb ' + h.oz + 'oz ' + h.name).join('\n');
+                    var hopList = fwHops.map(h => weightLabel(h.lbs, h.oz) + ' ' + h.name).join('\n');
                     document.getElementById('modal-text').innerHTML =
                         'FIRST WORT ADDITION<br>'
                         + '<div style="font-size:1.35em; font-weight:800; color:#2ecc71; margin-top:14px; line-height:1.7; letter-spacing:0.04em;">'
-                        + fwHops.map(h => h.lbs + 'lb ' + h.oz + 'oz ' + h.name).join('<br>')
+                        + fwHops.map(h => weightLabel(h.lbs, h.oz) + ' ' + h.name).join('<br>')
                         + '</div>';
                     _mashDone = true;
                     setModal('fw');
@@ -6019,9 +6055,12 @@ var BA_STYLES = [
         }
 
         // Picking a known hop fills its typical alpha acid, unless one is already typed
+        // The alpha acid filled in for a known hop. Clicking or tabbing into the box selects it (see the inputs'
+        // onclick), so typing the real value replaces it instead of being added on the end ("16" + "16.4").
+        function autoFillAA(aa, v) { aa.value = String(v); }
         function onHopNameChange() {
             var info = hopInfo(document.getElementById('h_name').value), aa = document.getElementById('h_aa');
-            if (info && aa && !aa.value && info.aa) aa.value = String(info.aa);
+            if (info && aa && !aa.value && info.aa) autoFillAA(aa, info.aa);
         }
 
         function addHop(type) {
@@ -6031,6 +6070,7 @@ var BA_STYLES = [
             var o = document.getElementById('h_oz').value || 0;
             var t = parseInt(document.getElementById('h_time').value) || 0;
             var aa = document.getElementById('h_aa').value || '';
+            if (parseFloat(aa) > 30) { setSaveIndicator('AA % should be under 30. Check the number'); return; }
             var entryT = (type === 'BOIL') ? t : 0;
             var newHop = { id: Date.now(), name: n, lbs: l, oz: o, aa: aa, time: entryT, steep: t, type: type, trigger: false, done: false };
             hops.push(newHop);
@@ -6124,7 +6164,7 @@ var BA_STYLES = [
                 if (isMashItem(h)) {
                     // Mash items are a checklist, not a countdown &mdash; no timer reset
                     div.style.cursor = 'default';
-                    nameDisplay = (h.kind === 'HOP') ? h.lbs + 'lb ' + h.oz + 'oz ' + h.name : h.name;
+                    nameDisplay = (h.kind === 'HOP') ? weightLabel(h.lbs, h.oz) + ' ' + h.name : h.name;
                     suffix  = (h.kind === 'HOP') ? 'MASH HOP' : '@MASH-IN';
                     valText = (h.kind === 'HOP') ? 'MASH' : (h.amt + ' ' + h.unit);
                 } else {
@@ -6137,12 +6177,18 @@ var BA_STYLES = [
                                (h.type === 'WP' ? (wpTempC(h) !== null ? ' @ ' + h.temp + '\u00b0' + (h.tempUnit === 'C' ? 'C' : 'F') : ' \u00b7 no temp') : '') + ")";
                     var aaNum = parseFloat(h.aa);
                     if (isFinite(aaNum)) suffix += ' &middot; ' + aaNum + '% AA';
-                    nameDisplay = (h.type === 'SANITIZE') ? h.name : h.lbs + 'lb ' + h.oz + 'oz ' + h.name;
+                    nameDisplay = (h.type === 'SANITIZE') ? h.name : weightLabel(h.lbs, h.oz) + ' ' + h.name;
                     valText = '--:--';
                 }
 
                 var valCls = isMashItem(h) ? ' mash-val' : '';
                 div.innerHTML = '<div><strong>' + nameDisplay + '</strong><br><span style="font-size:0.8em">' + suffix + '</span></div><div style="text-align:right"><div class="hop-timer-val' + valCls + '" id="ht-'+i+'">' + valText + '</div><div class="hop-btns">' + editBtn + removeBtn + '</div></div>';
+                var ib = hopIbuInfo(h);
+                if (ib && div.firstChild) {
+                    var chip = document.createElement('div');
+                    chip.id = 'hop-ibu-' + h.id; chip.className = 'hop-ibu' + (ib.cls ? ' ' + ib.cls : ''); chip.textContent = ib.text; chip.title = ib.title;
+                    div.firstChild.appendChild(chip);
+                }
                 container.appendChild(div);
             });
 
@@ -6169,7 +6215,7 @@ var BA_STYLES = [
                 n++;
                 var card = document.createElement('div'); card.className = 'cold-entry'; card.id = 'hop-card-' + h.id;
                 var info = document.createElement('div'), nm = document.createElement('strong'), sub = document.createElement('span');
-                var w = (parseFloat(h.lbs) > 0 ? parseFloat(h.lbs) + 'lb ' : '') + (parseFloat(h.oz) > 0 ? parseFloat(h.oz) + 'oz ' : '');
+                var w = (parseFloat(h.lbs) > 0 || parseFloat(h.oz) > 0) ? weightLabel(h.lbs, h.oz) + ' ' : '';
                 var bits = [];
                 if (h.kind === 'DRY') {
                     nm.textContent = (w + h.name).trim();
@@ -6270,7 +6316,7 @@ var BA_STYLES = [
             _wpTempId = h.id;
             var last = settings.wpTemp || {};
             _wpTempUnit = (h.tempUnit === 'C' || h.tempUnit === 'F') ? h.tempUnit : (last.u || pitchTempUnit());
-            document.getElementById('wt-heading').innerText = (h.lbs || 0) + 'lb ' + (h.oz || 0) + 'oz ' + h.name + ' · ' + (h.steep || 0) + ' min';
+            document.getElementById('wt-heading').innerText = weightLabel(h.lbs, h.oz) + ' ' + h.name + ' · ' + (h.steep || 0) + ' min';
             document.getElementById('wt-temp').value = h.temp || (last.v && last.u === _wpTempUnit ? last.v : '');
             document.getElementById('wt-warn').style.display = 'none';
             syncWpTempUnit();
@@ -6445,6 +6491,7 @@ var BA_STYLES = [
                 h.name = (g('he-name').trim() || (h.kind === 'DRY' ? 'DRY HOP' : 'ADDITION')).toUpperCase();
                 if (h.kind === 'DRY') {
                     h.lbs = g('he-lbs') || 0; h.oz = g('he-oz') || 0; h.aa = g('he-aa') || '';
+                    if (parseFloat(h.aa) > 30) { bad('AA % should be under 30.'); return; }
                     if (!(parseFloat(h.lbs) > 0 || parseFloat(h.oz) > 0)) { bad('Enter the weight.'); return; }
                 } else { h.amt = g('he-amt') || 0; h.unit = g('he-unit'); }
                 h.days = g('he-days') || ''; h.note = g('he-note').trim().slice(0, 60);
@@ -6459,6 +6506,7 @@ var BA_STYLES = [
                 var mins = newType === 'FW' ? 0 : parseInt(g('he-min'));
                 if (newType !== 'FW' && !(mins >= 0)) { bad('Enter the minutes.'); return; }
                 var before = h.type + '|' + h.time + '|' + h.steep;
+                if (parseFloat(g('he-aa')) > 30) { bad('AA % should be under 30.'); return; }
                 h.name = (g('he-name').trim() || 'HOPS').toUpperCase();
                 h.lbs = g('he-lbs') || 0; h.oz = g('he-oz') || 0; h.aa = g('he-aa') || '';
                 h.type = newType;
@@ -6634,7 +6682,7 @@ var BA_STYLES = [
             var h = hops[idx];
             if (!h || h.permanent) return;
             _hopResetIdx = idx;
-            var name = h.lbs + 'lb ' + h.oz + 'oz ' + h.name;
+            var name = weightLabel(h.lbs, h.oz) + ' ' + h.name;
             document.getElementById('hop-reset-text').innerText = name;
             if (h.type === 'WP') {
                 document.getElementById('hop-reset-sub').innerText = 'Reset to ' + h.steep + ' min whirlpool countdown';
@@ -8257,7 +8305,7 @@ var BA_STYLES = [
                             </select>
                             <input type="text" id="c_name" list="hop-list" autocomplete="off" maxlength="40" onchange="onColdName()" placeholder="Hop name..." style="width:100%; padding:10px; margin-top:8px; text-align:left;">
                             <div class="hop-input-row" id="c_hop_row">
-                                <input type="number" id="c_lbs" placeholder="Lbs"><input type="number" id="c_oz" placeholder="Oz" step="any"><input type="number" id="c_aa" placeholder="AA%" step="any" min="0">
+                                <input type="number" id="c_lbs" placeholder="Lbs"><input type="number" id="c_oz" placeholder="Oz" step="any"><input type="number" id="c_aa" onfocus="this.select()" onclick="this.select()" placeholder="AA%" step="any" min="0">
                             </div>
                             <div class="hop-input-row" id="c_amt_row" style="display:none;">
                                 <input type="number" id="c_amt" placeholder="Amount" step="any" style="flex:2">
@@ -8277,7 +8325,7 @@ var BA_STYLES = [
                         <div id="add-panel-boil">
                             <div class="hop-input-row" style="margin-top:0; margin-bottom:10px;">
                                 <input type="text" id="h_name" list="hop-list" autocomplete="off" onchange="onHopNameChange()" placeholder="Addition name..." style="flex:3; text-align:left; padding-left:10px; padding-right:10px; font-family:'Barlow',sans-serif; font-weight:500; font-size:0.95em;">
-                                <input type="number" id="h_aa" placeholder="AA%" step="any" min="0" style="flex:1;">
+                                <input type="number" id="h_aa" placeholder="AA%" step="any" min="0" style="flex:1;" onfocus="this.select()" onclick="this.select()">
                             </div>
                             <div class="hop-input-row"><input type="number" id="h_lbs" placeholder="Lbs"><input type="number" id="h_oz" placeholder="Oz"><input type="number" id="h_time" placeholder="Min" title="Minutes left in the boil when this goes in"></div>
                             <div style="display:flex; gap:5px; margin-top:10px;">
