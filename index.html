@@ -2333,7 +2333,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '5.2';
+        var APP_VERSION = '5.3';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -3714,9 +3714,18 @@ var BA_STYLES = [
             saveSettings(); saveSession();
             setSaveIndicator('Temperature unit: \u00b0' + u);
         }
+        // Imperial = gallons (or barrels) and F; Metric = liters and C. Neither lit when the two are mixed.
+        function setUnitSystem(sys) {
+            if (sys === 'METRIC') { setVolUnit('LIT'); setTempUnit('C'); }
+            else { setVolUnit(settings.volUnit === 'BBL' ? 'BBL' : 'GAL'); setTempUnit('F'); }
+            markRecipeModified();
+        }
         function applyTempUI() {
             var u = tempUnit(), lab = u === 'C' ? '&deg;C' : '&deg;F';
             ['w_temp_unit', 'w_mash_temp_unit'].forEach(function (id) { var e = document.getElementById(id); if (e) e.innerHTML = lab; });
+            var si = document.getElementById('opt-sys-imp'), sm = document.getElementById('opt-sys-met');
+            if (si) si.classList.toggle('active', u === 'F' && settings.volUnit !== 'LIT');
+            if (sm) sm.classList.toggle('active', u === 'C' && settings.volUnit === 'LIT');
             var f = document.getElementById('opt-temp-f'), c = document.getElementById('opt-temp-c');
             if (f) f.classList.toggle('active', u === 'F');
             if (c) c.classList.toggle('active', u === 'C');
@@ -8612,6 +8621,16 @@ var BA_STYLES = [
 
             <div class="highlight-box">
                 <label style="font-size:1.6em; font-family:'Barlow Condensed',sans-serif; font-weight:900; letter-spacing:0.04em; color:var(--text); display:block; margin-bottom:6px;">Units</label>
+                <div class="opt-row">
+                    <div class="opt-info">
+                        <div class="opt-name">Measurement system</div>
+                        <div class="opt-desc">Imperial is the default (gallons or barrels, &deg;F). Metric switches the volume to liters and the temperature to &deg;C in one tap, and converts what is entered. You can still set each one below.</div>
+                    </div>
+                    <div class="opt-choice">
+                        <button class="opt-btn active" id="opt-sys-imp" onclick="setUnitSystem('IMPERIAL')">Imperial</button>
+                        <button class="opt-btn" id="opt-sys-met" onclick="setUnitSystem('METRIC')">Metric</button>
+                    </div>
+                </div>
                 <div class="opt-row">
                     <div class="opt-info">
                         <div class="opt-name">Volume</div>
