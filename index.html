@@ -460,11 +460,11 @@
             color: var(--text); margin: 0; flex: 1; min-width: 0;
         }
         /* Mash temperature beside the title: the small spaced-out label look, in the red of the mash's heat */
-        .phase-head .mash-temp { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 3px; }
+        .phase-head .mash-temp { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: flex-start; gap: 3px; }
         .phase-head .mash-temp input {
             width: 3em; min-width: 0; background: transparent; border: none; border-bottom: 1px dotted var(--accent);
             color: var(--accent); font-family: 'Barlow Condensed', sans-serif; font-size: 1.23em; font-weight: 700; letter-spacing: 0.1em;
-            padding: 0; margin-left: 0; text-align: center; outline: none; -moz-appearance: textfield; appearance: textfield;
+            padding: 0; margin-left: 8px; text-align: center; outline: none; -moz-appearance: textfield; appearance: textfield;
         }
         .phase-head .mash-temp input::placeholder { color: var(--accent); opacity: 0.45; }
         .phase-head .mash-temp input::-webkit-inner-spin-button, .phase-head .mash-temp input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -2333,7 +2333,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '5.4';
+        var APP_VERSION = '5.5';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
