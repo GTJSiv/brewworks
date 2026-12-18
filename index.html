@@ -459,6 +459,15 @@
             font-size: 1.5em; font-weight: 900; letter-spacing: 0.04em;
             color: var(--text); margin: 0; flex: 1; min-width: 0;
         }
+        .phase-head .mash-temp { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 2px; }
+        .phase-head .mash-temp input {
+            width: 3.4em; min-width: 0; background: transparent; border: none; border-bottom: 1px dashed var(--border2);
+            color: var(--green); font-family: 'Barlow Condensed', sans-serif; font-size: 1.5em; font-weight: 900;
+            padding: 0; margin-left: 4px; text-align: left; outline: none; -moz-appearance: textfield; appearance: textfield;
+        }
+        .phase-head .mash-temp input::-webkit-inner-spin-button, .phase-head .mash-temp input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        .phase-head .mash-temp input:focus { border-bottom-color: var(--blue); }
+        .phase-head .mash-temp .wu { font-size: 0.9em; cursor: pointer; }
         .phase-step {
             width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center;
@@ -2322,7 +2331,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '5.0';
+        var APP_VERSION = '5.1';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -3014,7 +3023,7 @@
             return was;
         }
         function onPhaseCardClick(e, k) {
-            if (e.target.closest && e.target.closest('button, input, select, textarea, a')) return;
+            if (e.target.closest && e.target.closest('button, input, select, textarea, a, .wu')) return;
             var sel = window.getSelection && window.getSelection();
             if (sel && String(sel).length) return;
             viewSequence(k);
@@ -3027,6 +3036,7 @@
                 mashVol:    document.getElementById('w_mash_vol').value,
                 mashUnit:   settings.volUnit,
                 strikeTemp: document.getElementById('w_strike_temp').value,
+                mashTemp:   document.getElementById('w_mash_temp').value,
                 tempUnit:   document.getElementById('w_temp_unit').innerText,
                 spargeVol:  document.getElementById('w_sparge_vol').value,
                 spargeUnit: settings.volUnit
@@ -3037,10 +3047,17 @@
             w = w || {};
             document.getElementById('w_mash_vol').value     = w.mashVol    || '';
             document.getElementById('w_strike_temp').value  = w.strikeTemp || '';
+            document.getElementById('w_mash_temp').value    = w.mashTemp || '';
             document.getElementById('w_sparge_vol').value   = w.spargeVol  || '';
             var t = document.getElementById('w_temp_unit');
             if (w.tempUnit && w.tempUnit.indexOf('C') !== -1) t.innerHTML = '&deg;C';
             else t.innerHTML = '&deg;F';
+            syncMashTempUnit();
+        }
+
+        function syncMashTempUnit() {
+            var a = document.getElementById('w_temp_unit'), b = document.getElementById('w_mash_temp_unit');
+            if (a && b) b.innerHTML = (a.innerText.indexOf('C') !== -1) ? '&deg;C' : '&deg;F';
         }
 
         function onWaterEdit() { markRecipeModified(); saveSession(); }
@@ -4969,6 +4986,7 @@ var BA_STYLES = [
         function cycleTempUnit() {
             var el = document.getElementById('w_temp_unit');
             el.innerHTML = (el.innerText.indexOf('C') !== -1) ? '&deg;F' : '&deg;C';
+            syncMashTempUnit();
             onWaterEdit();
         }
 
@@ -5395,7 +5413,7 @@ var BA_STYLES = [
 
             var wIn = (r.water && typeof r.water === 'object') ? r.water : {};
             var w = {};
-            ['mashVol', 'mashUnit', 'strikeTemp', 'tempUnit', 'spargeVol', 'spargeUnit'].forEach(function(k) { w[k] = cleanStr(wIn[k], 12); });
+            ['mashVol', 'mashUnit', 'strikeTemp', 'mashTemp', 'tempUnit', 'spargeVol', 'spargeUnit'].forEach(function(k) { w[k] = cleanStr(wIn[k], 12); });
 
             var saved = parseFloat(r.savedAt);
             return { id: cleanStr(r.id, 40), name: name, savedAt: isFinite(saved) && saved > 0 ? saved : Date.now(),
@@ -8351,7 +8369,7 @@ var BA_STYLES = [
             <div class="timer-layout">
                 <div class="timer-controls-col">
                     <section class="phase-card" id="phase-mash" onclick="onPhaseCardClick(event, 'mash')" title="Click to show the mash additions">
-                    <div class="phase-head"><span class="phase-step" id="step-mash">1</span><label>MASH</label><span class="phase-pill" id="pill-mash"></span></div>
+                    <div class="phase-head"><span class="phase-step" id="step-mash">1</span><label style="flex:0 0 auto;">MASH</label><span class="mash-temp" title="Mash (rest) temperature"><input type="number" id="w_mash_temp" step="any" placeholder="---" aria-label="Mash temperature" oninput="onWaterEdit()"><span class="wu" id="w_mash_temp_unit" onclick="cycleTempUnit()" title="Tap to change unit">&deg;F</span></span><span class="phase-pill" id="pill-mash"></span></div>
                     <div class="timer-row"><div class="timer-inputs"><input type="number" id="mash-m" value="60"><span class="timer-colon">:</span><input type="number" id="mash-s" value="00"></div><div class="timer-actions"><button type="button" class="timer-reset" id="mash-reset" onclick="resetTimer('mash')" title="Back to the recipe's mash time (60 min if none was set)">Reset</button><button class="timer-btn" id="mash-btn" onclick="toggleT('mash')">START</button></div></div>
                     <div id="mash-progress-wrap" class="progress-container" style="display:none;"><div id="mash-progress" style="height:100%;border-radius:8px;position:absolute;top:0;left:0;width:100%;background:linear-gradient(90deg,#7a6000,#f1c40f);transition:width 0.5s linear;box-shadow:0 0 10px rgba(241,196,15,0.4);"></div></div>
                     <div class="water-strip">
