@@ -426,6 +426,8 @@
             box-shadow: 0 0 0 1px rgba(39,174,96,0.4), 0 16px 26px -6px rgba(30,45,70,0.35), 0 4px 8px rgba(30,45,70,0.18);
         }
         .phase-card.is-wait { opacity: 0.72; }
+        .phase-card[onclick] { cursor: pointer; }
+        .phase-card.is-viewing { box-shadow: 0 0 0 2px var(--blue); }
         /* While the boil runs its card grows a point toward the sequence card it is driving.
            Side-by-side layout only: stacked on a phone there is nothing beside it to point at. */
         .phase-card { position: relative; }
@@ -2320,7 +2322,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '4.1';
+        var APP_VERSION = '5.0';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -2987,7 +2989,36 @@
         }
         setInterval(updatePhaseStatus, 1000);
 
-        function effectivePhase() { return (brewPhase === 'mash' && hasMashItems()) ? 'mash' : 'boil'; }
+        // Which half of the sequence is on screen. Normally the one belonging to the running step; tapping a timer
+        // card (viewSequence) shows the other half instead, without touching any timer. The view lapses on its own
+        // when the step changes (viewBase no longer matches), and clearView() drops it when an addition triggers.
+        var viewPhase = null, viewBase = null;
+        function activePhase() { return (brewPhase === 'mash' && hasMashItems()) ? 'mash' : 'boil'; }
+        function effectivePhase() {
+            if (viewPhase && viewBase === brewPhase && (viewPhase === 'boil' || hasMashItems())) return viewPhase;
+            return activePhase();
+        }
+        function isViewingOther() { return effectivePhase() !== activePhase(); }
+        function viewSequence(k) {
+            if (k !== 'mash' && k !== 'boil') return;
+            if (k === 'mash' && !hasMashItems()) { setSaveIndicator('No mash additions yet'); return; }
+            viewPhase = k; viewBase = brewPhase;
+            renderHops();
+        }
+        // An addition has triggered: show the active timer's sequence again
+        function clearView() {
+            if (!viewPhase) return false;
+            var was = isViewingOther();
+            viewPhase = null; viewBase = null;
+            if (was) renderHops();
+            return was;
+        }
+        function onPhaseCardClick(e, k) {
+            if (e.target.closest && e.target.closest('button, input, select, textarea, a')) return;
+            var sel = window.getSelection && window.getSelection();
+            if (sel && String(sel).length) return;
+            viewSequence(k);
+        }
 
         // -- Water figures -------------------------------------------------------
 
@@ -5111,6 +5142,9 @@ var BA_STYLES = [
             if (title) title.innerText = !started ? 'Load Recipe'
                        : !hasHops ? 'Sequence'
                        : (effectivePhase() === 'mash' ? 'Mash Sequence' : 'Boil Sequence');
+            var viewing = hasHops && isViewingOther();
+            if (title && viewing) title.innerText += ' (viewing)';
+            ['mash', 'boil'].forEach(function (k) { var c = document.getElementById('phase-' + k); if (c) c.classList.toggle('is-viewing', viewing && effectivePhase() === k); });
             if (typeof updatePhaseStatus === 'function') updatePhaseStatus();
 
             // An empty board carries no brew in progress
@@ -5954,6 +5988,7 @@ var BA_STYLES = [
                 if (k === 'mash') { mashFinished = false; updatePhaseStatus(); }
                 if(k === 'mash' && !timers[k].lead) { timers[k].lead = true; timers.mash.total = m * 60 + s; document.getElementById('mash-progress-wrap').style.display = 'block'; updateMashBar(); }
                 // The running timer decides which half of the sequence is on screen
+                viewPhase = null; viewBase = null;
                 if (k === 'mash' && hasMashItems() && brewPhase !== 'mash') { brewPhase = 'mash'; renderHops(); }
                 if (k === 'boil' && brewPhase !== 'boil') { brewPhase = 'boil'; renderHops(); }
                 btn.innerText = 'PAUSE'; btn.classList.add('running'); updatePhaseStatus();
@@ -6085,6 +6120,7 @@ var BA_STYLES = [
 
         function confirmFWHops() {
             advancePastMash();
+            clearView();
             hops.forEach(h => {
                 if (h.type === 'FW' && !h.done) {
                     h.done = true;
@@ -6102,6 +6138,7 @@ var BA_STYLES = [
             var fHop = hops.find(h => h.type === 'FLAME' && !h.done);
             if (!fHop) return;
             clearModal();
+            clearView();
             fHop.done = true;
             fHop.trigger = true;
             var card = document.getElementById('hop-card-' + fHop.id);
@@ -6120,6 +6157,7 @@ var BA_STYLES = [
             var wHop = hops.find(h => h.type === 'WP' && !h.done);
             if (!wHop) return;
             clearModal();
+            clearView();
             wHop.done = true;
             wHop.trigger = true;
             var card = document.getElementById('hop-card-' + wHop.id);
@@ -6336,10 +6374,9 @@ var BA_STYLES = [
         function updateHopTimers() {
             hops.forEach((h, i) => {
                 if (h.type === 'COLD') return;
-                var target = h.time * 60, display = document.getElementById('ht-'+i);
+                var target = h.time * 60, display = document.getElementById('ht-'+i) || { innerText: '', style: {} };   // not on screen while the other half is being viewed - still has to trigger
                 var marker = (h.type === 'BOIL') ? document.getElementById('marker-' + h.id) : null;
                 var card = document.getElementById('hop-card-' + h.id);
-                if (!display) return;
                 // Mash items show their weight, set once by renderHops()
                 if (isMashItem(h)) return;
 
@@ -6389,6 +6426,7 @@ var BA_STYLES = [
                     if (marker) marker.classList.add('triggered');
                     if (!h.trigger && timers.boil.iv) {
                         h.trigger = true;
+                        if (clearView()) card = document.getElementById('hop-card-' + h.id);
                         if (card) card.classList.add('triggered');
                         showAdditionToast(h.name || 'addition');
                         playAlarm('ASC', ALERT_REPEATS, 'hop');
@@ -8312,7 +8350,7 @@ var BA_STYLES = [
             <div class="build-banner" id="build-banner"></div>
             <div class="timer-layout">
                 <div class="timer-controls-col">
-                    <section class="phase-card" id="phase-mash">
+                    <section class="phase-card" id="phase-mash" onclick="onPhaseCardClick(event, 'mash')" title="Click to show the mash additions">
                     <div class="phase-head"><span class="phase-step" id="step-mash">1</span><label>MASH</label><span class="phase-pill" id="pill-mash"></span></div>
                     <div class="timer-row"><div class="timer-inputs"><input type="number" id="mash-m" value="60"><span class="timer-colon">:</span><input type="number" id="mash-s" value="00"></div><div class="timer-actions"><button type="button" class="timer-reset" id="mash-reset" onclick="resetTimer('mash')" title="Back to the recipe's mash time (60 min if none was set)">Reset</button><button class="timer-btn" id="mash-btn" onclick="toggleT('mash')">START</button></div></div>
                     <div id="mash-progress-wrap" class="progress-container" style="display:none;"><div id="mash-progress" style="height:100%;border-radius:8px;position:absolute;top:0;left:0;width:100%;background:linear-gradient(90deg,#7a6000,#f1c40f);transition:width 0.5s linear;box-shadow:0 0 10px rgba(241,196,15,0.4);"></div></div>
@@ -8340,7 +8378,7 @@ var BA_STYLES = [
                         </div>
                     </div>
                     </section>
-                    <section class="phase-card" id="phase-boil">
+                    <section class="phase-card" id="phase-boil" onclick="onPhaseCardClick(event, 'boil')" title="Click to show the boil additions">
                     <div class="phase-head"><span class="phase-step">2</span><label id="boil-label">BOIL</label><span class="phase-pill" id="pill-boil"></span></div>
                     <div class="timer-row"><div class="timer-inputs"><input type="number" id="boil-m" value="60" oninput="onBoilTimerEdit()"><span class="timer-colon">:</span><input type="number" id="boil-s" value="00" oninput="onBoilTimerEdit()"></div><div class="timer-actions"><button type="button" class="timer-reset" id="boil-reset" onclick="resetTimer('boil')" title="Back to the recipe's boil time (60 min if none was set)">Reset</button><button class="timer-btn" id="boil-btn" onclick="toggleT('boil')">START</button></div></div>
                     <div id="boil-progress-wrap" class="progress-container" style="display:none;">
