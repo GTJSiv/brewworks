@@ -459,15 +459,17 @@
             font-size: 1.5em; font-weight: 900; letter-spacing: 0.04em;
             color: var(--text); margin: 0; flex: 1; min-width: 0;
         }
-        .phase-head .mash-temp { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 2px; }
+        /* Mash temperature beside the title: the small spaced-out label look, in the red of the mash's heat */
+        .phase-head .mash-temp { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 3px; }
         .phase-head .mash-temp input {
-            width: 3.4em; min-width: 0; background: transparent; border: none; border-bottom: 1px dashed var(--border2);
-            color: var(--green); font-family: 'Barlow Condensed', sans-serif; font-size: 1.5em; font-weight: 900;
+            width: 3.2em; min-width: 0; background: transparent; border: none; border-bottom: 1px dotted var(--accent);
+            color: var(--accent); font-family: 'Barlow Condensed', sans-serif; font-size: 0.82em; font-weight: 700; letter-spacing: 0.1em;
             padding: 0; margin-left: 4px; text-align: left; outline: none; -moz-appearance: textfield; appearance: textfield;
         }
+        .phase-head .mash-temp input::placeholder { color: var(--accent); opacity: 0.45; }
         .phase-head .mash-temp input::-webkit-inner-spin-button, .phase-head .mash-temp input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        .phase-head .mash-temp input:focus { border-bottom-color: var(--blue); }
-        .phase-head .mash-temp .wu { font-size: 0.9em; cursor: pointer; }
+        .phase-head .mash-temp input:focus { border-bottom-style: solid; }
+        .phase-head .mash-temp .wu { font-size: 0.7em; color: var(--accent); border-bottom: none; cursor: pointer; letter-spacing: 0.1em; }
         .phase-step {
             width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0;
             display: flex; align-items: center; justify-content: center;
@@ -2331,7 +2333,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '5.1';
+        var APP_VERSION = '5.2';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -2411,6 +2413,7 @@
 
             // Restore hops array
             hops = snap.hops || [];
+            normalizeHopTemps();
 
             // Restore the recipe label, water figures and brew phase
             setRecipeLabel(snap.recipeName || '', snap.recipeDirty);
@@ -2504,9 +2507,26 @@
         // -- SETTINGS -------------------------------------------------------------
 
         var SETTINGS_KEY = 'brewery_settings';
+        var VOL_GAL = { GAL: 1, BBL: 31, LIT: 1 / 3.78541 };   // gallons in one of each
+        function volUnitOk(u) { return u === 'GAL' || u === 'BBL' || u === 'LIT'; }
+        function volLabel(u) { return u === 'LIT' ? 'L' : u; }
+        // A volume typed in one unit, re-expressed in another (blank or unusable stays as it was)
+        function convVol(v, from, to) {
+            var x = parseFloat(v);
+            if (!(x > 0) || !volUnitOk(from) || !volUnitOk(to) || from === to) return v;
+            return String(Math.round(x * VOL_GAL[from] / VOL_GAL[to] * 100) / 100);
+        }
+        // Temperatures likewise (whole number or one decimal)
+        function convTemp(v, from, to) {
+            var x = parseFloat(v);
+            if (!isFinite(x) || String(v).trim() === '' || from === to || (from !== 'F' && from !== 'C') || (to !== 'F' && to !== 'C')) return v;
+            var r = Math.round((to === 'C' ? (x - 32) * 5 / 9 : x * 9 / 5 + 32) * 10) / 10;
+            if (Math.abs(r - Math.round(r)) <= 0.1) r = Math.round(r);   // 152F > 66.7C > 152F, not 152.1
+            return String(r);
+        }
         var BITT_DEFAULT = { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10, large: 20 };
         var HOP_FORMS = ['PELLET', 'PLUG', 'LEAF'];
-        var settings = { theme: 'dark', volUnit: 'GAL', storageMode: 'local', folderName: '',
+        var settings = { theme: 'dark', volUnit: 'GAL', tempUnit: 'F', storageMode: 'local', folderName: '',
                          iodinePpm: 12.5, yeastReminder: true, vibrate: true,
                          bitt: { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10, large: 20 },
                          custom: { malts: [], hops: [], yeasts: [] } };
@@ -2519,7 +2539,8 @@
                 var s = JSON.parse(raw);
                 if (s && typeof s === 'object') {
                     if (s.theme === 'light' || s.theme === 'dark') settings.theme = s.theme;
-                    if (s.volUnit === 'GAL' || s.volUnit === 'BBL') settings.volUnit = s.volUnit;
+                    if (volUnitOk(s.volUnit)) settings.volUnit = s.volUnit;
+                    settings.tempUnit = s.tempUnit === 'C' ? 'C' : 'F';
                     // GitHub storage was removed: anyone who had it is back on the browser, and the token is dropped
                     if (s.storageMode === 'folder') settings.storageMode = 'folder';
                     var hadGitHub = s.storageMode === 'github' || !!s.ghToken || !!s.ghRepo;
@@ -2549,10 +2570,11 @@
             var u = settings.volUnit;
             currentYeastUnit = u;
             sugarVolUnit     = u;
-            dilVolUnit       = u;
+            dilVolUnit       = volLabel(u);
             chemVolUnit      = u;
 
-            document.querySelectorAll('.vu').forEach(function(el) { el.innerText = u; });
+            document.querySelectorAll('.vu').forEach(function(el) { el.innerText = volLabel(u); });
+            ['w_mash_unit', 'w_sparge_unit'].forEach(function (id) { var e = document.getElementById(id); if (e) e.innerText = volLabel(u); });
 
             // The chem calculator offers a fractional-ounce field for gallon users
             var ozCell = document.getElementById('chem_oz_cell');
@@ -2561,24 +2583,36 @@
                 if (u === 'BBL') { var oz = document.getElementById('chem_oz'); if (oz) oz.value = ''; }
             }
             var cl = document.getElementById('chem_vol_label');
-            if (cl) cl.innerText = (u === 'GAL') ? 'GALLONS' : 'BARRELS';
+            if (cl) cl.innerText = u === 'GAL' ? 'GALLONS' : u === 'LIT' ? 'LITERS' : 'BARRELS';
 
-            var gb = document.getElementById('opt-vol-gal'), bb = document.getElementById('opt-vol-bbl');
+            var gb = document.getElementById('opt-vol-gal'), bb = document.getElementById('opt-vol-bbl'), lb = document.getElementById('opt-vol-lit');
             if (gb && bb) {
                 gb.classList.toggle('active', u === 'GAL');
                 bb.classList.toggle('active', u === 'BBL');
+                if (lb) lb.classList.toggle('active', u === 'LIT');
             }
+            if (typeof syncBuildVolUnit === 'function') syncBuildVolUnit();
+            if (typeof applyTempUI === 'function') applyTempUI();
             if (typeof doChemCalc === 'function') doChemCalc();
         }
 
+        // The one volume unit for the whole app. Changing it converts the figures already typed in (batch volume,
+        // mash and sparge water), so 7.65 barrels becomes 237.15 gallons, not "7.65 gallons".
         function setVolUnit(u) {
-            if (u !== 'GAL' && u !== 'BBL') return;
+            if (!volUnitOk(u)) return;
+            var old = settings.volUnit, recipeOld = buildVolUnit();
+            if (old !== u || recipeOld !== u) {
+                build.batchVol = convVol(build.batchVol, recipeOld, u);
+                var bv = document.getElementById('bd-vol'); if (bv) bv.value = build.batchVol || '';
+                ['w_mash_vol', 'w_sparge_vol'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = convVol(e.value, old, u); });
+            }
             settings.volUnit = u;
+            build.volUnit = u;
             applyVolUnit();
             if (typeof recalcBuild === 'function') { recalcBuild(); renderBuildBanner(); }
             saveSettings();
             saveSession();
-            setSaveIndicator('Volume unit: ' + u);
+            setSaveIndicator('Volume unit: ' + volLabel(u));
         }
 
         // -- THEME ---------------------------------------------------------------
@@ -2655,7 +2689,8 @@
                 // Preferences only. The storage mode and folder stay whatever
                 // this device is set to, so a shared file cannot repoint it.
                 if (s.theme === 'light' || s.theme === 'dark') settings.theme = s.theme;
-                if (s.volUnit === 'GAL' || s.volUnit === 'BBL') settings.volUnit = s.volUnit;
+                if (volUnitOk(s.volUnit)) settings.volUnit = s.volUnit;
+                if (s.tempUnit === 'C' || s.tempUnit === 'F') settings.tempUnit = s.tempUnit;
                 if (s.custom) mergeCustomIngredients(s.custom);
                 if (s.bitt) settings.bitt = cleanBitt(s.bitt);
                 try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) {}
@@ -3037,7 +3072,7 @@
                 mashUnit:   settings.volUnit,
                 strikeTemp: document.getElementById('w_strike_temp').value,
                 mashTemp:   document.getElementById('w_mash_temp').value,
-                tempUnit:   document.getElementById('w_temp_unit').innerText,
+                tempUnit:   tempUnit(),
                 spargeVol:  document.getElementById('w_sparge_vol').value,
                 spargeUnit: settings.volUnit
             };
@@ -3049,10 +3084,12 @@
             document.getElementById('w_strike_temp').value  = w.strikeTemp || '';
             document.getElementById('w_mash_temp').value    = w.mashTemp || '';
             document.getElementById('w_sparge_vol').value   = w.spargeVol  || '';
-            var t = document.getElementById('w_temp_unit');
-            if (w.tempUnit && w.tempUnit.indexOf('C') !== -1) t.innerHTML = '&deg;C';
-            else t.innerHTML = '&deg;F';
-            syncMashTempUnit();
+            // a recipe saved in another unit is shown in the one chosen in Options
+            var from = (w.tempUnit && String(w.tempUnit).indexOf('C') !== -1) ? 'C' : 'F';
+            ['w_strike_temp', 'w_mash_temp'].forEach(function (id) { var e = document.getElementById(id); e.value = convTemp(e.value, from, tempUnit()); });
+            var vf = w.mashUnit || w.spargeUnit;
+            if (volUnitOk(vf) && vf !== settings.volUnit) ['w_mash_vol', 'w_sparge_vol'].forEach(function (id) { var e = document.getElementById(id); e.value = convVol(e.value, vf, settings.volUnit); });
+            applyTempUI();
         }
 
         function syncMashTempUnit() {
@@ -3287,8 +3324,12 @@ var BA_STYLES = [
             b = b || {};
             BUILD_FIELDS.forEach(function(f) { build[f[0]] = b[f[0]] || ''; });
             build.pitchUnit = (b.pitchUnit === 'B100') ? 'B100' : 'g';
-            build.volUnit   = (b.volUnit === 'BBL' || b.volUnit === 'GAL') ? b.volUnit : '';
-            build.pitchTempUnit = (b.pitchTempUnit === 'C' || b.pitchTempUnit === 'F') ? b.pitchTempUnit : '';
+            build.volUnit   = volUnitOk(b.volUnit) ? b.volUnit : '';
+            // a recipe saved in another unit is shown in the unit chosen in Options
+            if (build.volUnit && build.volUnit !== settings.volUnit) build.batchVol = convVol(build.batchVol, build.volUnit, settings.volUnit);
+            build.volUnit   = settings.volUnit;
+            build.pitchTemp = convTemp(build.pitchTemp, (b.pitchTempUnit === 'C' || b.pitchTempUnit === 'F') ? b.pitchTempUnit : tempUnit(), tempUnit());
+            build.pitchTempUnit = tempUnit();
             build.changeOn  = (b.changeOn === true);
             // a style that is no longer in the list (a later edition) is dropped, not guessed at
             build.style     = BA_STYLE_MAP[b.style] ? b.style : '';
@@ -3654,18 +3695,43 @@ var BA_STYLES = [
 
         // Unset means "whatever the strike temperature is already in", so a
         // brewer working in Celsius is not made to flip it on every recipe
-        function pitchTempUnit() {
-            if (build.pitchTempUnit === 'C' || build.pitchTempUnit === 'F') return build.pitchTempUnit;
-            var st = document.getElementById('w_temp_unit');
-            return (st && st.innerText.indexOf('C') !== -1) ? 'C' : 'F';
+        function tempUnit() { return settings.tempUnit === 'C' ? 'C' : 'F'; }
+        function pitchTempUnit() { return tempUnit(); }
+
+        // The one temperature unit for the whole app. Changing it converts the temperatures already entered.
+        function setTempUnit(u) {
+            u = (u === 'C') ? 'C' : 'F';
+            var old = tempUnit();
+            if (old !== u) {
+                ['w_strike_temp', 'w_mash_temp', 'bd-pitch-temp'].forEach(function (id) { var e = document.getElementById(id); if (e) e.value = convTemp(e.value, old, u); });
+                build.pitchTemp = convTemp(build.pitchTemp, old, u);
+                hops.forEach(function (h) { if (h.temp !== undefined && h.temp !== '') { h.temp = convTemp(h.temp, h.tempUnit === 'C' ? 'C' : 'F', u); } if (h.type === 'WP') h.tempUnit = u; });
+            }
+            settings.tempUnit = u; build.pitchTempUnit = u;
+            applyTempUI(); syncPitchTempUnit();
+            if (typeof renderHops === 'function') renderHops();
+            if (typeof renderBuildBanner === 'function') renderBuildBanner();
+            saveSettings(); saveSession();
+            setSaveIndicator('Temperature unit: \u00b0' + u);
+        }
+        function applyTempUI() {
+            var u = tempUnit(), lab = u === 'C' ? '&deg;C' : '&deg;F';
+            ['w_temp_unit', 'w_mash_temp_unit'].forEach(function (id) { var e = document.getElementById(id); if (e) e.innerHTML = lab; });
+            var f = document.getElementById('opt-temp-f'), c = document.getElementById('opt-temp-c');
+            if (f) f.classList.toggle('active', u === 'F');
+            if (c) c.classList.toggle('active', u === 'C');
+        }
+        // Hops from a saved recipe or session come in whatever unit they were saved with
+        function normalizeHopTemps() {
+            hops.forEach(function (h) {
+                if (h.type !== 'WP' || h.temp === undefined || h.temp === '') return;
+                h.temp = convTemp(h.temp, h.tempUnit === 'C' ? 'C' : 'F', tempUnit()); h.tempUnit = tempUnit();
+            });
         }
 
         function setPitchTempUnit(u) {
-            build.pitchTempUnit = (u === 'C') ? 'C' : 'F';
-            syncPitchTempUnit();
-            renderBuildBanner();
+            setTempUnit(u);   // one unit for every temperature
             markRecipeModified();
-            saveSession();
         }
 
         function syncPitchTempUnit() {
@@ -3798,7 +3864,7 @@ var BA_STYLES = [
             if (needVol) {
                 var vi = document.createElement('input'); vi.type = 'number'; vi.id = 'ya-vol'; vi.step = 'any'; vi.placeholder = 'e.g. 7.5';
                 var vu = document.createElement('select'); vu.id = 'ya-vol-unit';
-                ['GAL', 'BBL'].forEach(function (u) { var o = document.createElement('option'); o.value = u; o.innerText = u; vu.appendChild(o); });
+                ['GAL', 'BBL', 'LIT'].forEach(function (u) { var o = document.createElement('option'); o.value = u; o.innerText = volLabel(u); vu.appendChild(o); });
                 vu.value = buildVolUnit();
                 var row = document.createElement('div'); row.className = 'ya-row';
                 row.appendChild(field('Batch volume', vi, 'ya-vol')); row.appendChild(field('Unit', vu, 'ya-vol-unit'));
@@ -3838,7 +3904,7 @@ var BA_STYLES = [
             var pi = document.getElementById('ya-pitch'), note = document.getElementById('ya-calc-note'), ts = document.getElementById('ya-type');
             if (!pi || !ts) return;
             var vi = document.getElementById('ya-vol'), gal;
-            if (vi) { var v = parseFloat(vi.value); gal = v > 0 ? (document.getElementById('ya-vol-unit').value === 'BBL' ? v * 31 : v) : null; }
+            if (vi) { var v = parseFloat(vi.value); gal = v > 0 ? v * (VOL_GAL[document.getElementById('ya-vol-unit').value] || 1) : null; }
             else gal = batchGal();
             var g = yeastGrams(gal, ts.value);
             if (!pi.dataset.edited) pi.value = g === null ? '' : g;
@@ -4006,24 +4072,21 @@ var BA_STYLES = [
         // Options setting drives the calculators, and conflating the two turned a
         // 7.5 BBL batch into 7.5 gallons and multiplied IBU by 31.
         function buildVolUnit() {
-            if (build.volUnit === 'BBL' || build.volUnit === 'GAL') return build.volUnit;
+            if (volUnitOk(build.volUnit)) return build.volUnit;
             return settings.volUnit;   // older saves, before this had its own unit
         }
 
         function setBuildVolUnit(u) {
-            build.volUnit = (u === 'BBL') ? 'BBL' : 'GAL';
-            syncBuildVolUnit();
-            recalcBuild();
-            renderBuildBanner();
+            setVolUnit(volUnitOk(u) ? u : 'GAL');   // one unit for everything
             markRecipeModified();
-            saveSession();
         }
 
         function syncBuildVolUnit() {
             var u = buildVolUnit();
-            var g = document.getElementById('bd-vol-gal'), b = document.getElementById('bd-vol-bbl');
+            var g = document.getElementById('bd-vol-gal'), b = document.getElementById('bd-vol-bbl'), l = document.getElementById('bd-vol-lit');
             if (g) g.classList.toggle('active', u === 'GAL');
             if (b) b.classList.toggle('active', u === 'BBL');
+            if (l) l.classList.toggle('active', u === 'LIT');
         }
 
         // -- Estimated FG --------------------------------------------------------
@@ -4058,7 +4121,7 @@ var BA_STYLES = [
         var MASH_BUFFER = 40;       // mEq of acid per kg of grain per pH unit: a rough figure for a pale-malt grist
 
         function numOr0(v) { var x = parseFloat(v); return isFinite(x) && x > 0 ? x : 0; }
-        function litersOf(v) { var x = parseFloat(v); if (!(x > 0)) return 0; return settings.volUnit === 'BBL' ? x * 117.348 : x * 3.78541; }
+        function litersOf(v) { var x = parseFloat(v); if (!(x > 0)) return 0; return x * VOL_GAL[settings.volUnit] * 3.78541; }
 
         function massG(amt, unit) {
             var a = parseFloat(amt);
@@ -4597,7 +4660,7 @@ var BA_STYLES = [
         function batchGal() {
             var v = parseFloat(build.batchVol);
             if (!isFinite(v) || v <= 0) return null;
-            return buildVolUnit() === 'BBL' ? v * 31 : v;
+            return v * VOL_GAL[buildVolUnit()];
         }
 
         // Tinseth. Boil and first-wort additions only: flameout and whirlpool
@@ -4983,12 +5046,7 @@ var BA_STYLES = [
             _notesTimer = setTimeout(function() { _notesTimer = null; saveSession(); }, 400);
         }
 
-        function cycleTempUnit() {
-            var el = document.getElementById('w_temp_unit');
-            el.innerHTML = (el.innerText.indexOf('C') !== -1) ? '&deg;F' : '&deg;C';
-            syncMashTempUnit();
-            onWaterEdit();
-        }
+        function cycleTempUnit() { setTempUnit(tempUnit() === 'C' ? 'F' : 'C'); markRecipeModified(); }
 
         // -- Mash addition entry -------------------------------------------------
 
@@ -5402,7 +5460,7 @@ var BA_STYLES = [
             var bIn = (r.build && typeof r.build === 'object') ? r.build : {}, b = {};
             BUILD_FIELDS.forEach(function(f) { if (bIn[f[0]] !== undefined) b[f[0]] = cleanVal(bIn[f[0]], 2000); });
             b.pitchUnit = bIn.pitchUnit === 'B100' ? 'B100' : 'g';
-            b.volUnit = (bIn.volUnit === 'BBL' || bIn.volUnit === 'GAL') ? bIn.volUnit : '';
+            b.volUnit = volUnitOk(bIn.volUnit) ? bIn.volUnit : '';
             b.pitchTempUnit = (bIn.pitchTempUnit === 'C' || bIn.pitchTempUnit === 'F') ? bIn.pitchTempUnit : '';
             b.changeOn = bIn.changeOn === true;
             b.style = cleanStr(bIn.style, 120);
@@ -5655,6 +5713,7 @@ var BA_STYLES = [
                          amt: h.amt, unit: h.unit, trigger: false, done: false,
                          permanent: !!h.permanent, days: h.days, note: h.note, form: h.form };
             });
+            normalizeHopTemps();
             // Recipes saved before the auto-SANITIZE step still get the reminder
             if (needsSanitize() &&
                 !hops.some(function(h) { return h.type === 'SANITIZE'; })) {
@@ -6461,7 +6520,7 @@ var BA_STYLES = [
         function askWpTemp(h) {
             _wpTempId = h.id;
             var last = settings.wpTemp || {};
-            _wpTempUnit = (h.tempUnit === 'C' || h.tempUnit === 'F') ? h.tempUnit : (last.u || pitchTempUnit());
+            _wpTempUnit = tempUnit();
             document.getElementById('wt-heading').innerText = weightLabel(h.lbs, h.oz) + ' ' + h.name + ' · ' + (h.steep || 0) + ' min';
             document.getElementById('wt-temp').value = h.temp || (last.v && last.u === _wpTempUnit ? last.v : '');
             document.getElementById('wt-warn').style.display = 'none';
@@ -6517,8 +6576,8 @@ var BA_STYLES = [
             var v = parseFloat(document.getElementById('wt-temp').value);
             if (!h) { closeWpTemp(); return; }
             if (!(isFinite(v) && v > 0)) { closeWpTemp(); return; }   // blank: leave it uncounted
-            h.temp = String(v); h.tempUnit = _wpTempUnit;
-            settings.wpTemp = { v: String(v), u: _wpTempUnit }; saveSettings();
+            h.temp = convTemp(String(v), _wpTempUnit, tempUnit()); h.tempUnit = tempUnit();
+            settings.wpTemp = { v: h.temp, u: tempUnit() }; saveSettings();
             closeWpTemp();
             renderHops();
             if (typeof renderBuildBanner === 'function') renderBuildBanner();
@@ -6587,7 +6646,7 @@ var BA_STYLES = [
                 var minWrap = field('Minutes', num('he-min', h.type === 'BOIL' ? h.time : h.steep));
                 minWrap.id = 'he-min-wrap';
                 body.appendChild(minWrap);
-                var tUnit = (h.tempUnit === 'C' || h.tempUnit === 'F') ? h.tempUnit : (((settings.wpTemp || {}).u) || pitchTempUnit());
+                var tUnit = tempUnit(); if (h.temp !== undefined && h.temp !== '' && h.tempUnit && h.tempUnit !== tUnit) h.temp = convTemp(h.temp, h.tempUnit, tUnit);
                 var tempWrap = pair(field('Whirlpool temperature', num('he-temp', h.temp, tUnit === 'C' ? '77' : '170')),
                                     field('Unit', sel('he-temp-unit', [['F', '°F'], ['C', '°C']], tUnit)));
                 tempWrap.id = 'he-temp-wrap';
@@ -6665,8 +6724,8 @@ var BA_STYLES = [
                 h.steep = mins;
                 if (newType === 'WP') {
                     var tv = parseFloat(g('he-temp'));
-                    h.temp = (isFinite(tv) && tv > 0) ? String(tv) : ''; h.tempUnit = g('he-temp-unit') === 'C' ? 'C' : 'F';
-                    if (h.temp) { settings.wpTemp = { v: h.temp, u: h.tempUnit }; saveSettings(); }
+                    h.temp = (isFinite(tv) && tv > 0) ? convTemp(String(tv), g('he-temp-unit') === 'C' ? 'C' : 'F', tempUnit()) : ''; h.tempUnit = tempUnit();
+                    if (h.temp) { settings.wpTemp = { v: h.temp, u: tempUnit() }; saveSettings(); }
                 } else { delete h.temp; delete h.tempUnit; }
                 // Changed timing: re-arm it, unless the boil is already past that point, in which case it is
                 // simply marked as due so editing mid-boil does not sound the alarm
@@ -6953,7 +7012,7 @@ var BA_STYLES = [
         function doYeast() {
             var v = parseFloat(document.getElementById('y_vol').value);
             var g = toP_func(parseFloat(document.getElementById('y_grav').value));
-            var volML  = v * (currentYeastUnit === 'BBL' ? 117348 : 3785.41);
+            var volML  = v * (VOL_GAL[currentYeastUnit] || 1) * 3785.41;
             var volHL  = volML / 100000;
             var rate   = document.getElementById('y_rate_val').value;
             var source = document.getElementById('y_source').value;
@@ -7132,7 +7191,7 @@ var BA_STYLES = [
 
         function doSugar() {
             var vIn = parseFloat(document.getElementById('b_sugar_vol').value);
-            var v = (sugarVolUnit === 'BBL') ? vIn : vIn / 31;
+            var v = vIn * (VOL_GAL[sugarVolUnit] || 1) / 31;   // barrels
             var pi = toP_func(parseFloat(document.getElementById('b_sugar_curr').value)), pt = toP_func(parseFloat(document.getElementById('b_sugar_target').value));
             var f = (document.getElementById('sugar_format').value === 'DME') ? 0.95 : (document.getElementById('sugar_format').value === 'CORN') ? 0.91 : 1.0;
             var s = (((v * 117.348) * toSG_func(pi)) * (pt - pi) / (100 - pt)) * 2.204 / f;
@@ -7599,7 +7658,7 @@ var BA_STYLES = [
             if (!d) return;
             var volIn = parseFloat(document.getElementById('chem_vol').value) || 0;
             var ozIn  = chemVolUnit === 'GAL' ? (parseFloat(document.getElementById('chem_oz').value) || 0) : 0;
-            var totalGAL = (chemVolUnit === 'GAL' ? volIn : volIn * 31) + (ozIn / 128);
+            var totalGAL = volIn * (VOL_GAL[chemVolUnit] || 1) + (ozIn / 128);
             if (totalGAL <= 0) { document.getElementById('chem_result').style.display='none'; return; }
             var volGAL = totalGAL;
             var si = getChemSoilIdx();
@@ -8022,6 +8081,7 @@ var BA_STYLES = [
                     <span class="circle-toggle" style="margin-left:0; justify-content:center;">
                         <button class="circle-opt" id="bd-vol-gal" onclick="setBuildVolUnit('GAL')" style="padding:7px 14px; font-size:0.8em;">GAL</button>
                         <button class="circle-opt" id="bd-vol-bbl" onclick="setBuildVolUnit('BBL')" style="padding:7px 14px; font-size:0.8em;">BBL</button>
+                        <button class="circle-opt" id="bd-vol-lit" onclick="setBuildVolUnit('LIT')" style="padding:7px 14px; font-size:0.8em;">L</button>
                     </span>
                     <span></span>
                 </div>
@@ -8555,13 +8615,25 @@ var BA_STYLES = [
                 <div class="opt-row">
                     <div class="opt-info">
                         <div class="opt-name">Volume</div>
-                        <div class="opt-desc">Drives every volume entry and calculation across Yeast Pitch, Saturation/Dilution, Chemicals and the mash water figures. The Carbonation tab keeps its own GAL / LIT / BBL selector.</div>
+                        <div class="opt-desc">Drives every volume entry and calculation: the batch volume, mash and sparge water, Yeast Pitch, Saturation/Dilution and Chemicals. Changing it converts the volumes already entered. The Carbonation tab keeps its own GAL / LIT / BBL selector.</div>
                     </div>
                     <div class="opt-choice">
                         <button class="opt-btn active" id="opt-vol-gal" onclick="setVolUnit('GAL')">Gallons</button>
                         <button class="opt-btn" id="opt-vol-bbl" onclick="setVolUnit('BBL')">Barrels</button>
+                        <button class="opt-btn" id="opt-vol-lit" onclick="setVolUnit('LIT')">Liters</button>
                     </div>
                 </div>
+                <div class="opt-row">
+                    <div class="opt-info">
+                        <div class="opt-name">Temperature</div>
+                        <div class="opt-desc">Strike, mash, whirlpool and pitch temperatures. Changing it converts the temperatures already entered.</div>
+                    </div>
+                    <div class="opt-choice">
+                        <button class="opt-btn active" id="opt-temp-f" onclick="setTempUnit('F')">&deg;F</button>
+                        <button class="opt-btn" id="opt-temp-c" onclick="setTempUnit('C')">&deg;C</button>
+                    </div>
+                </div>
+                <div class="opt-desc" style="margin-top:8px;">Grain and hop weights are still pounds and ounces; kilograms and grams are planned.</div>
             </div>
 
             <div class="highlight-box">
@@ -9848,7 +9920,7 @@ function buildRecipe() {
   b.malts = malts; b.strain = strain;
   if (st.batch && st.batch.v > 0) {
     var v = st.batch.v, u = st.batch.u;
-    if (u === 'L') { v = round(v / 3.78541, 2); u = 'GAL'; }
+    if (u === 'L') u = 'LIT';   // liters are a unit of their own now
     b.batchVol = String(v); b.volUnit = u;
   }
   if (st.og > 1) b.ogExp = String(st.og);
