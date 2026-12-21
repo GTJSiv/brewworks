@@ -2347,7 +2347,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '6.0';
+        var APP_VERSION = '7.0';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -2521,7 +2521,32 @@
         // -- SETTINGS -------------------------------------------------------------
 
         var SETTINGS_KEY = 'brewery_settings';
-        var VOL_GAL = { GAL: 1, BBL: 31, LIT: 1 / 3.78541 };   // gallons in one of each
+        // Weights are always kept in pounds and ounces (what is saved, exported and used by the IBU and grain maths). The weight unit
+// in Options only changes what is shown and typed, so switching never alters a stored number.
+var OZ_G = 28.3495, LB_KG = 0.45359237;
+function wtMetric() { return settings.wtUnit === 'KG'; }
+function trimNum(x, dp) { var m = Math.pow(10, dp); return String(Math.round(x * m) / m); }
+// the two entry boxes (pounds+ounces or kilograms+grams) -> the pounds/ounces that are stored
+function storeFromBoxes(a, b) {
+    if (!wtMetric()) return { lbs: a || 0, oz: b || 0 };
+    var t = ((parseFloat(a) || 0) * 1000 + (parseFloat(b) || 0)) / OZ_G;
+    return { lbs: '0', oz: t > 0 ? trimNum(t, 5) : '0' };
+}
+// stored pounds/ounces -> what the two boxes show
+function boxesFromStored(h) {
+    if (!wtMetric()) return { a: h.lbs, b: h.oz };
+    var g = ((parseFloat(h.lbs) || 0) * 16 + (parseFloat(h.oz) || 0)) * OZ_G;
+    if (!(g > 0)) return { a: '', b: '' };
+    var kg = Math.floor(g / 1000 + 1e-9);
+    return { a: kg > 0 ? String(kg) : '', b: trimNum(g - kg * 1000, 2) };
+}
+function wtBoxNames() { return wtMetric() ? ['Kg', 'G'] : ['Lbs', 'Oz']; }
+// grain, in pounds as stored -> "4.5 kg" / "10 lb"
+function grainLabel(lbs, dp) {
+    var v = parseFloat(lbs) || 0;
+    return wtMetric() ? trimNum(v * LB_KG, dp === undefined ? 2 : dp) + ' kg' : trimNum(v, dp === undefined ? 2 : dp) + ' lb';
+}
+var VOL_GAL = { GAL: 1, BBL: 31, LIT: 1 / 3.78541 };   // gallons in one of each
         function volUnitOk(u) { return u === 'GAL' || u === 'BBL' || u === 'LIT'; }
         function volLabel(u) { return u === 'LIT' ? 'L' : u; }
         // A volume typed in one unit, re-expressed in another (blank or unusable stays as it was)
@@ -2541,7 +2566,7 @@
         }
         var BITT_DEFAULT = { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10, large: 20 };
         var HOP_FORMS = ['PELLET', 'PLUG', 'LEAF'];
-        var settings = { theme: 'dark', volUnit: 'GAL', tempUnit: 'F', storageMode: 'local', folderName: '',
+        var settings = { theme: 'dark', volUnit: 'GAL', tempUnit: 'F', wtUnit: 'LB', storageMode: 'local', folderName: '',
                          iodinePpm: 12.5, yeastReminder: true, vibrate: true,
                          bitt: { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10, large: 20 },
                          custom: { malts: [], hops: [], yeasts: [] } };
@@ -2556,6 +2581,7 @@
                     if (s.theme === 'light' || s.theme === 'dark') settings.theme = s.theme;
                     if (volUnitOk(s.volUnit)) settings.volUnit = s.volUnit;
                     settings.tempUnit = s.tempUnit === 'C' ? 'C' : 'F';
+                    settings.wtUnit = s.wtUnit === 'KG' ? 'KG' : 'LB';
                     // GitHub storage was removed: anyone who had it is back on the browser, and the token is dropped
                     if (s.storageMode === 'folder') settings.storageMode = 'folder';
                     var hadGitHub = s.storageMode === 'github' || !!s.ghToken || !!s.ghRepo;
@@ -2608,6 +2634,7 @@
             }
             if (typeof syncBuildVolUnit === 'function') syncBuildVolUnit();
             if (typeof applyTempUI === 'function') applyTempUI();
+            if (typeof applyWtUI === 'function') applyWtUI();
             if (typeof doChemCalc === 'function') doChemCalc();
         }
 
@@ -2706,6 +2733,7 @@
                 if (s.theme === 'light' || s.theme === 'dark') settings.theme = s.theme;
                 if (volUnitOk(s.volUnit)) settings.volUnit = s.volUnit;
                 if (s.tempUnit === 'C' || s.tempUnit === 'F') settings.tempUnit = s.tempUnit;
+                if (s.wtUnit === 'KG' || s.wtUnit === 'LB') settings.wtUnit = s.wtUnit;
                 if (s.custom) mergeCustomIngredients(s.custom);
                 if (s.bitt) settings.bitt = cleanBitt(s.bitt);
                 try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) {}
@@ -2957,6 +2985,10 @@
         function isMashItem(h) { return h.type === 'MASH'; }
         // "1lb 11.4oz", "2oz", "35lb": a zero is never shown (no "0lb 2oz", no "35lb 0oz")
         function weightLabel(lbs, oz) {
+            if (wtMetric()) {
+                var g = ((parseFloat(lbs) || 0) * 16 + (parseFloat(oz) || 0)) * OZ_G;
+                return g >= 1000 ? trimNum(g / 1000, 3) + 'kg' : trimNum(g, 1) + 'g';
+            }
             var fmt = function (v) { return String(Math.round(v * 100) / 100); };
             var l = parseFloat(lbs) || 0, o = parseFloat(oz) || 0, out = [];
             if (l > 0) out.push(fmt(l) + 'lb');
@@ -3729,18 +3761,35 @@ var BA_STYLES = [
             saveSettings(); saveSession();
             setSaveIndicator('Temperature unit: \u00b0' + u);
         }
+        function setWtUnit(u) {
+            settings.wtUnit = (u === 'KG') ? 'KG' : 'LB';
+            applyWtUI(); applyTempUI();
+            if (typeof renderMaltRows === 'function') renderMaltRows();
+            if (typeof renderHops === 'function') renderHops();
+            if (typeof recalcBuild === 'function') { recalcBuild(); renderBuildBanner(); }
+            saveSettings(); saveSession();
+            setSaveIndicator('Weight unit: ' + (wtMetric() ? 'kg / g' : 'lb / oz'));
+        }
+        function applyWtUI() {
+            var n = wtBoxNames(), ph = { h_lbs: n[0], h_oz: n[1], m_lbs: n[0], m_oz: n[1], c_lbs: n[0], c_oz: n[1] };
+            Object.keys(ph).forEach(function (id) { var e = document.getElementById(id); if (e) e.placeholder = ph[id]; });
+            var mc = document.querySelector('.malt-cols span:nth-child(2)'); if (mc) mc.innerText = wtMetric() ? 'Kg' : 'Lbs';
+            var a = document.getElementById('opt-wt-lb'), b = document.getElementById('opt-wt-kg');
+            if (a) a.classList.toggle('active', !wtMetric());
+            if (b) b.classList.toggle('active', wtMetric());
+        }
         // Imperial = gallons (or barrels) and F; Metric = liters and C. Neither lit when the two are mixed.
         function setUnitSystem(sys) {
-            if (sys === 'METRIC') { setVolUnit('LIT'); setTempUnit('C'); }
-            else { setVolUnit(settings.volUnit === 'BBL' ? 'BBL' : 'GAL'); setTempUnit('F'); }
+            if (sys === 'METRIC') { setVolUnit('LIT'); setTempUnit('C'); setWtUnit('KG'); }
+            else { setVolUnit(settings.volUnit === 'BBL' ? 'BBL' : 'GAL'); setTempUnit('F'); setWtUnit('LB'); }
             markRecipeModified();
         }
         function applyTempUI() {
             var u = tempUnit(), lab = u === 'C' ? '&deg;C' : '&deg;F';
             ['w_temp_unit', 'w_mash_temp_unit'].forEach(function (id) { var e = document.getElementById(id); if (e) e.innerHTML = lab; });
             var si = document.getElementById('opt-sys-imp'), sm = document.getElementById('opt-sys-met');
-            if (si) si.classList.toggle('active', u === 'F' && settings.volUnit !== 'LIT');
-            if (sm) sm.classList.toggle('active', u === 'C' && settings.volUnit === 'LIT');
+            if (si) si.classList.toggle('active', u === 'F' && settings.volUnit !== 'LIT' && !wtMetric());
+            if (sm) sm.classList.toggle('active', u === 'C' && settings.volUnit === 'LIT' && wtMetric());
             var f = document.getElementById('opt-temp-f'), c = document.getElementById('opt-temp-c');
             if (f) f.classList.toggle('active', u === 'F');
             if (c) c.classList.toggle('active', u === 'C');
@@ -4601,7 +4650,7 @@ var BA_STYLES = [
                 var row = document.createElement('div'); row.className = 'malt-row';
                 var nm = document.createElement('input'); nm.type = 'text'; nm.setAttribute('list', 'malt-list');
                 nm.placeholder = 'Pale 2-Row'; nm.value = m.name; nm.autocomplete = 'off'; nm.maxLength = 60;
-                var lb = document.createElement('input'); lb.type = 'number'; lb.step = 'any'; lb.min = '0'; lb.placeholder = 'lb'; lb.value = m.lbs;
+                var lb = document.createElement('input'); lb.type = 'number'; lb.step = 'any'; lb.min = '0'; lb.placeholder = wtMetric() ? 'kg' : 'lb'; lb.value = (wtMetric() && parseFloat(m.lbs) > 0) ? trimNum(parseFloat(m.lbs) * LB_KG, 3) : m.lbs;
                 var pp = document.createElement('input'); pp.type = 'number'; pp.step = 'any'; pp.min = '0'; pp.placeholder = 'PPG'; pp.value = m.ppg;
                 var lv = document.createElement('input'); lv.type = 'number'; lv.step = 'any'; lv.min = '0'; lv.placeholder = '\u00b0L'; lv.value = m.l || ''; lv.title = 'Colour, degrees Lovibond';
                 var rm = document.createElement('button'); rm.type = 'button'; rm.className = 'malt-rm'; rm.innerText = '\u00d7'; rm.title = 'Remove';
@@ -4611,7 +4660,7 @@ var BA_STYLES = [
                     var info = maltInfo(nm.value);
                     if (info) { m.name = info.n; nm.value = info.n; m.ppg = String(info.p); pp.value = m.ppg; m.l = String(info.l === undefined ? '' : info.l); lv.value = m.l; onMaltEdit(); }
                 };
-                lb.oninput = function() { m.lbs = lb.value; onMaltEdit(); };
+                lb.oninput = function() { var v = parseFloat(lb.value); m.lbs = (wtMetric() && v > 0) ? trimNum(v / LB_KG, 5) : lb.value; onMaltEdit(); };
                 pp.oninput = function() { m.ppg = pp.value; onMaltEdit(); };
                 lv.oninput = function() { m.l = lv.value; onMaltEdit(); };
                 rm.onclick = function() { build.malts.splice(i, 1); renderMaltRows(); onMaltEdit(); };
@@ -4656,7 +4705,7 @@ var BA_STYLES = [
                 exp = document.getElementById('bd-og-exp');
             var need = document.getElementById('malt-need');
             if (need) need.classList.toggle('show', batchGal() === null);
-            if (sum) sum.innerText = n ? (Math.round(lbs * 10) / 10) + ' lb \u00b7 ' + n + (n === 1 ? ' item' : ' items') : '';
+            if (sum) sum.innerText = n ? grainLabel(lbs, 1) + ' \u00b7 ' + n + (n === 1 ? ' item' : ' items') : '';
             if (out) out.innerText = og === null ? '\u2014' : og.toFixed(3);
             var so = document.getElementById('malt-srm');
             if (so) so.innerHTML = srm === null ? '\u2014' : srmSwatch(srm) + srmLabel(srm);
@@ -4966,8 +5015,8 @@ var BA_STYLES = [
             var h = '<div class="sc-factor">x ' + (Math.round(plan.f * 1000) / 1000) + ' &nbsp;<span>' + fmtNum(r.oldV) + ' ' + volLabel(buildVolUnit()) + ' &rarr; ' + fmtNum(r.newV) + ' ' + volLabel(r.nu) + '</span></div>';
             if (plan.malts.length) {
                 var tf = 0, tt = 0; plan.malts.forEach(function (m) { tf += m.from; tt += m.to; });
-                h += '<div class="sc-h">Grain bill <span>' + fmtNum(tf) + ' lb &rarr; ' + fmtNum(tt) + ' lb</span></div>';
-                plan.malts.forEach(function (m) { h += '<div class="sc-row"><b>' + escHtml(m.name) + '</b><span>' + fmtNum(m.from) + ' &rarr; ' + fmtNum(m.to) + ' lb</span></div>'; });
+                h += '<div class="sc-h">Grain bill <span>' + grainLabel(tf) + ' &rarr; ' + grainLabel(tt) + '</span></div>';
+                plan.malts.forEach(function (m) { h += '<div class="sc-row"><b>' + escHtml(m.name) + '</b><span>' + grainLabel(m.from) + ' &rarr; ' + grainLabel(m.to) + '</span></div>'; });
             }
             if (plan.hops.length) {
                 h += '<div class="sc-h">Hops and additions</div>';
@@ -4983,7 +5032,7 @@ var BA_STYLES = [
                 plan.hops.forEach(function (x) { if (x.what === 'oz' && hops[x.i]) { var c = {}; Object.keys(hops[x.i]).forEach(function (k) { c[k] = hops[x.i][k]; }); var sp = splitOz(x.to); c.lbs = sp.lbs; c.oz = sp.oz; var v = hopIBU(c, plan.newGal, sg, plan.newBoil); if (v) tot += v; } });
                 h += '<div class="sc-h">IBU <span>' + (Math.round(plan.ibuOld * 10) / 10) + ' &rarr; ' + (Math.round(tot * 10) / 10) + ' (kept)</span></div>';
             }
-            h += '<div class="sc-note">OG, FG, style, hop timings and temperatures stay as they are. Weights are rounded to 0.01 oz / lb.</div>';
+            h += '<div class="sc-note">OG, FG, style, hop timings and temperatures stay as they are. Weights are rounded to a hundredth.</div>';
             if (plan.effNew !== plan.effOld) h += '<div class="sc-note">Efficiency ' + plan.effOld + ' % &rarr; ' + plan.effNew + ' %: grain is adjusted so the OG stays the same.</div>';
             box.innerHTML = h; btn.disabled = false; return plan;
         }
@@ -5106,11 +5155,18 @@ var BA_STYLES = [
             var gal0 = batchGal(), bbl = gal0 === null ? null : gal0 / 31;
             var hl = hopsTotalLbs(), gl = grainLbs() + (build.malts || []).reduce(function(a, m) { var i = maltInfo(m.name); return a + ((i && i.ex && parseFloat(m.lbs) > 0) ? parseFloat(m.lbs) : 0); }, 0);
             setOut('bd-fg-est',   fgIsCalculated() ? fgEffective() : null);
-            setOut('bd-hops-tot', hl > 0 ? (Math.round(hl * 100) / 100) + ' lb' : null);
-            setOut('bd-hops-bbl', (hl > 0 && bbl) ? (hl / bbl).toFixed(2) + ' lb/BBL' : null);
-            setOut('bd-grain-bbl', (gl > 0 && bbl) ? Math.round(gl / bbl * 10) / 10 + ' lb/BBL' : null);
+            var hL = gal0 === null ? null : gal0 * 3.78541 / 100;   // hectoliters
+            if (wtMetric()) {
+                setOut('bd-hops-tot', hl > 0 ? Math.round(hl * 453.592) + ' g' : null);
+                setOut('bd-hops-bbl', (hl > 0 && hL) ? Math.round(hl * 453.592 / hL) + ' g/hL' : null);
+                setOut('bd-grain-bbl', (gl > 0 && hL) ? Math.round(gl * LB_KG / hL * 10) / 10 + ' kg/hL' : null);
+            } else {
+                setOut('bd-hops-tot', hl > 0 ? (Math.round(hl * 100) / 100) + ' lb' : null);
+                setOut('bd-hops-bbl', (hl > 0 && bbl) ? (hl / bbl).toFixed(2) + ' lb/BBL' : null);
+                setOut('bd-grain-bbl', (gl > 0 && bbl) ? Math.round(gl / bbl * 10) / 10 + ' lb/BBL' : null);
+            }
             var mw = litersOf(readWater().mashVol), glb = grainLbs();
-            setOut('bd-thick',    (mw > 0 && glb > 0) ? (Math.round((mw / 3.78541 * 4) / glb * 100) / 100) + ' qt/lb' : null);
+            setOut('bd-thick',    (mw > 0 && glb > 0) ? (wtMetric() ? (Math.round(mw / (glb * LB_KG) * 100) / 100) + ' L/kg' : (Math.round((mw / 3.78541 * 4) / glb * 100) / 100) + ' qt/lb') : null);
             var me = measuredEfficiency();
             setOut('bd-eff-meas', me === null ? null : Math.round(me) + ' %');
             var fgp = document.getElementById('bd-fg-exp');
@@ -5281,7 +5337,7 @@ var BA_STYLES = [
             var item = { id: Date.now(), type: 'COLD', kind: kind, name: name, lbs: '', oz: '', aa: '', amt: '', unit: '',
                          days: val('c_days') || '', note: val('c_note').trim().slice(0, 60), time: 0, steep: 0, trigger: false, done: false };
             if (kind === 'DRY') {
-                item.lbs = val('c_lbs') || 0; item.oz = val('c_oz') || 0; item.aa = val('c_aa') || '';
+                var cst = storeFromBoxes(val('c_lbs'), val('c_oz')); item.lbs = cst.lbs; item.oz = cst.oz; item.aa = val('c_aa') || '';
                 if (parseFloat(item.aa) > 30) { setSaveIndicator('AA % should be under 30. Check the number'); return; }
                 if (!(parseFloat(item.lbs) > 0 || parseFloat(item.oz) > 0)) { setSaveIndicator('Enter the dry hop weight'); return; }
             } else {
@@ -5322,8 +5378,9 @@ var BA_STYLES = [
             if (v === 'HOP') {
                 item.kind = 'HOP';
                 item.name = (document.getElementById('m_name').value || 'MASH HOP').toUpperCase();
-                item.lbs  = document.getElementById('m_lbs').value || 0;
-                item.oz   = document.getElementById('m_oz').value || 0;
+                var mst = storeFromBoxes(document.getElementById('m_lbs').value, document.getElementById('m_oz').value);
+                item.lbs  = mst.lbs;
+                item.oz   = mst.oz;
                 item.aa   = document.getElementById('m_aa').value || '';
                 item.form = document.getElementById('m_form').value || 'PELLET';
                 if (parseFloat(item.aa) > 30) { setSaveIndicator('AA % should be under 30. Check the number'); return; }
@@ -6468,8 +6525,9 @@ var BA_STYLES = [
         function addHop(type) {
             ensureFreshTimers();
             var n = document.getElementById('h_name').value.toUpperCase() || "HOPS";
-            var l = document.getElementById('h_lbs').value || 0;
-            var o = document.getElementById('h_oz').value || 0;
+            var wst = storeFromBoxes(document.getElementById('h_lbs').value, document.getElementById('h_oz').value);
+            var l = wst.lbs;
+            var o = wst.oz;
             var t = parseInt(document.getElementById('h_time').value) || 0;
             var aa = document.getElementById('h_aa').value || '';
             if (parseFloat(aa) > 30) { setSaveIndicator('AA % should be under 30. Check the number'); return; }
@@ -6804,13 +6862,14 @@ var BA_STYLES = [
                 s2.value = v; return s2;
             };
             var pair = function (a, b) { var r = el('div', { className: 'ya-row' }); r.appendChild(a); r.appendChild(b); return r; };
+            var wtPair = function (hh) { var bx = boxesFromStored(hh), nm = wtBoxNames(); return pair(field(nm[0], num('he-lbs', bx.a)), field(nm[1], num('he-oz', bx.b))); };
             var heading = document.getElementById('he-heading');
 
             if (h.type === 'MASH') {
                 heading.innerText = h.name;
                 if (h.kind === 'HOP') {
                     body.appendChild(field('Hop', el('input', { type: 'text', id: 'he-name', maxLength: 40, value: h.name })));
-                    body.appendChild(pair(field('Lbs', num('he-lbs', h.lbs)), field('Oz', num('he-oz', h.oz))));
+                    body.appendChild(wtPair(h));
                     body.appendChild(pair(field('AA %', num('he-aa', h.aa, '0')), field('Form', sel('he-form', [['PELLET', 'Pellet'], ['PLUG', 'Plug'], ['LEAF', 'Leaf']], hopForm(h)))));
                 } else if (h.kind === 'MIN') {
                     var cur = '';
@@ -6825,7 +6884,7 @@ var BA_STYLES = [
                 heading.innerText = h.kind === 'DRY' ? 'Dry hop' : 'Cold-side addition';
                 body.appendChild(field(h.kind === 'DRY' ? 'Hop' : 'Addition', el('input', { type: 'text', id: 'he-name', maxLength: 40, value: h.name })));
                 if (h.kind === 'DRY') {
-                    body.appendChild(pair(field('Lbs', num('he-lbs', h.lbs)), field('Oz', num('he-oz', h.oz))));
+                    body.appendChild(wtPair(h));
                     body.appendChild(field('AA %', num('he-aa', h.aa, '0')));
                 } else {
                     body.appendChild(pair(field('Amount', num('he-amt', h.amt)), field('Unit', sel('he-unit', ['g', 'kg', 'mL', 'L', 'oz', 'lb'].map(function (u) { return [u, u]; }), h.unit || 'g'))));
@@ -6839,7 +6898,7 @@ var BA_STYLES = [
                 heading.innerText = h.name;
                 body.appendChild(field('Type', sel('he-type', Object.keys(HOP_TYPE_LABEL).map(function (k) { return [k, HOP_TYPE_LABEL[k]]; }), h.type)));
                 body.appendChild(pair(field('Name', el('input', { type: 'text', id: 'he-name', maxLength: 40, value: h.name })), field('AA %', num('he-aa', h.aa, '0'))));
-                body.appendChild(pair(field('Lbs', num('he-lbs', h.lbs)), field('Oz', num('he-oz', h.oz))));
+                body.appendChild(wtPair(h));
                 body.appendChild(field('Form', sel('he-form', [['PELLET', 'Pellet'], ['PLUG', 'Plug'], ['LEAF', 'Leaf']], hopForm(h))));
                 var minWrap = field('Minutes', num('he-min', h.type === 'BOIL' ? h.time : h.steep));
                 minWrap.id = 'he-min-wrap';
@@ -6887,7 +6946,7 @@ var BA_STYLES = [
                     h.amt = g('he-amt') || 0; h.unit = g('he-unit');
                 } else if (h.kind === 'HOP') {
                     h.name = (g('he-name').trim() || 'MASH HOP').toUpperCase();
-                    h.lbs = g('he-lbs') || 0; h.oz = g('he-oz') || 0;
+                    var sw = storeFromBoxes(g('he-lbs'), g('he-oz')); h.lbs = sw.lbs; h.oz = sw.oz;
                     if (parseFloat(g('he-aa')) > 30) { bad('AA % should be under 30.'); return; }
                     h.aa = g('he-aa') || ''; h.form = g('he-form') || 'PELLET';
                 } else {
@@ -6897,7 +6956,7 @@ var BA_STYLES = [
             } else if (h.type === 'COLD') {
                 h.name = (g('he-name').trim() || (h.kind === 'DRY' ? 'DRY HOP' : 'ADDITION')).toUpperCase();
                 if (h.kind === 'DRY') {
-                    h.lbs = g('he-lbs') || 0; h.oz = g('he-oz') || 0; h.aa = g('he-aa') || '';
+                    var sw2 = storeFromBoxes(g('he-lbs'), g('he-oz')); h.lbs = sw2.lbs; h.oz = sw2.oz; h.aa = g('he-aa') || '';
                     if (parseFloat(h.aa) > 30) { bad('AA % should be under 30.'); return; }
                     if (!(parseFloat(h.lbs) > 0 || parseFloat(h.oz) > 0)) { bad('Enter the weight.'); return; }
                 } else { h.amt = g('he-amt') || 0; h.unit = g('he-unit'); }
@@ -6915,7 +6974,7 @@ var BA_STYLES = [
                 var before = h.type + '|' + h.time + '|' + h.steep;
                 if (parseFloat(g('he-aa')) > 30) { bad('AA % should be under 30.'); return; }
                 h.name = (g('he-name').trim() || 'HOPS').toUpperCase();
-                h.lbs = g('he-lbs') || 0; h.oz = g('he-oz') || 0; h.aa = g('he-aa') || '';
+                var sw3 = storeFromBoxes(g('he-lbs'), g('he-oz')); h.lbs = sw3.lbs; h.oz = sw3.oz; h.aa = g('he-aa') || '';
                 h.form = g('he-form') || 'PELLET';
                 h.type = newType;
                 h.time = newType === 'BOIL' ? mins : 0;
@@ -7393,7 +7452,7 @@ var BA_STYLES = [
             var pi = toP_func(parseFloat(document.getElementById('b_sugar_curr').value)), pt = toP_func(parseFloat(document.getElementById('b_sugar_target').value));
             var f = (document.getElementById('sugar_format').value === 'DME') ? 0.95 : (document.getElementById('sugar_format').value === 'CORN') ? 0.91 : 1.0;
             var s = (((v * 117.348) * toSG_func(pi)) * (pt - pi) / (100 - pt)) * 2.204 / f;
-            var res = document.getElementById('boil_sugar_res'); res.style.display = 'block'; res.innerHTML = s.toFixed(2) + ' LBS REQUIRED';
+            var res = document.getElementById('boil_sugar_res'); res.style.display = 'block'; res.innerHTML = wtMetric() ? (s * LB_KG).toFixed(2) + ' KG REQUIRED' : s.toFixed(2) + ' LBS REQUIRED';
         }
 
         function doWater() {
@@ -8843,7 +8902,7 @@ var BA_STYLES = [
                 <div class="opt-row">
                     <div class="opt-info">
                         <div class="opt-name">Measurement system</div>
-                        <div class="opt-desc">Imperial is the default (gallons or barrels, &deg;F). Metric switches the volume to liters and the temperature to &deg;C in one tap, and converts what is entered. You can still set each one below.</div>
+                        <div class="opt-desc">Imperial is the default (gallons or barrels, &deg;F, pounds and ounces). Metric switches the volume to liters, the temperature to &deg;C and the weights to kilograms and grams in one tap, and converts what is entered. You can still set each one below.</div>
                     </div>
                     <div class="opt-choice">
                         <button class="opt-btn active" id="opt-sys-imp" onclick="setUnitSystem('IMPERIAL')">Imperial</button>
@@ -8871,7 +8930,16 @@ var BA_STYLES = [
                         <button class="opt-btn" id="opt-temp-c" onclick="setTempUnit('C')">&deg;C</button>
                     </div>
                 </div>
-                <div class="opt-desc" style="margin-top:8px;">Grain and hop weights are still pounds and ounces; kilograms and grams are planned.</div>
+                <div class="opt-row">
+                    <div class="opt-info">
+                        <div class="opt-name">Weight</div>
+                        <div class="opt-desc">Grain in pounds or kilograms, hops in pounds and ounces or kilograms and grams. Saved recipes are not altered: only what you see and type changes.</div>
+                    </div>
+                    <div class="opt-choice">
+                        <button class="opt-btn active" id="opt-wt-lb" onclick="setWtUnit('LB')">lb / oz</button>
+                        <button class="opt-btn" id="opt-wt-kg" onclick="setWtUnit('KG')">kg / g</button>
+                    </div>
+                </div>
             </div>
 
             <div class="highlight-box">
@@ -9963,15 +10031,17 @@ function chip(text, cls) { return el('span', 'shot-chip ' + cls, text); }
 function weightPair(getOz, setOz, flag) {
   var wrap = el('div', 'shot-pair' + (flag ? ' flag' : ''));
   function box(label) { var w = el('label', 'shot-mini'); w.appendChild(el('span', null, label)); var i = el('input'); i.type = 'number'; i.step = 'any'; i.min = '0'; w.appendChild(i); wrap.appendChild(w); return i; }
-  var lb = box('lb'), oz = box('oz');
+  var metric = typeof wtMetric === 'function' && wtMetric();
+  var lb = box(metric ? 'kg' : 'lb'), oz = box(metric ? 'g' : 'oz');
   function paint() {
     var t = getOz();
     if (!(t > 0)) { lb.value = ''; oz.value = ''; return; }
+    if (metric) { var g = t * 28.3495, kg = Math.floor(g / 1000 + 1e-9); lb.value = kg > 0 ? kg : ''; oz.value = round(g - kg * 1000, 2); return; }
     var l = Math.floor(t / 16 + 1e-9);
     lb.value = l; oz.value = round(t - 16 * l, 2);
   }
   function commit() {
-    var t = (num(lb.value) || 0) * 16 + (num(oz.value) || 0);
+    var t = metric ? ((num(lb.value) || 0) * 1000 + (num(oz.value) || 0)) / 28.3495 : (num(lb.value) || 0) * 16 + (num(oz.value) || 0);
     setOz(t > 0 ? t : null); wrap.classList.remove('flag'); refreshHint();
   }
   lb.oninput = oz.oninput = commit;
