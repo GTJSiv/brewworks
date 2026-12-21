@@ -2347,7 +2347,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '7.0';
+        var APP_VERSION = '7.1';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -2553,8 +2553,8 @@ var VOL_GAL = { GAL: 1, BBL: 31, LIT: 1 / 3.78541 };   // gallons in one of each
         function convVol(v, from, to) {
             var x = parseFloat(v);
             if (!(x > 0) || !volUnitOk(from) || !volUnitOk(to) || from === to) return v;
-            var dp = (to === 'BBL') ? 1000 : 100;
-            return String(Math.round(x * VOL_GAL[from] / VOL_GAL[to] * dp) / dp);
+            var v = x * VOL_GAL[from] / VOL_GAL[to], dp = (to === 'BBL') ? (v < 1 ? 100000 : 1000) : 100;   // a small batch in barrels needs the extra places
+            return String(Math.round(v * dp) / dp);
         }
         // Temperatures likewise (whole number or one decimal)
         function convTemp(v, from, to) {
@@ -4960,6 +4960,8 @@ var BA_STYLES = [
             if (volUnit === settings.volUnit) build.batchVol = String(volTyped);
             build.volUnit = settings.volUnit;
             var bv = document.getElementById('bd-vol'); if (bv) bv.value = build.batchVol;
+            var nb = document.getElementById('brew-notes');
+            if (nb && nb.value && countNoteVolumes()) nb.value = scaleNoteVolumes(nb.value, plan.f);
             if (plan.effNew !== plan.effOld) { build.eff = String(plan.effNew); var ee = document.getElementById('bd-eff'); if (ee) ee.value = build.eff; }
             if (plan.newBoil !== plan.oldBoil) { var bl = document.getElementById('bd-boil-len'); if (bl) { bl.value = plan.newBoil; onBoilLenEdit(); } }
             if (typeof renderMaltRows === 'function') renderMaltRows();
@@ -4967,6 +4969,22 @@ var BA_STYLES = [
             plan.ibuNew = calcIBU();
             markRecipeModified(); saveSession();
         }
+
+
+        // Volumes written in the recipe notes ("about 7 gallons (26.5 liters) of wort") follow the recipe when it is scaled,
+        // and are written in the unit chosen in Options (gallons, barrels or liters), keeping a liters figure beside one that had it
+        var NOTE_VOL_RE = /(\d+(?:\.\d+)?)\s*(gallons?|gal|barrels?|bbl|bbls|liters?|litres?)\b(\s*\(\s*(\d+(?:\.\d+)?)\s*(?:liters?|litres?|L)\s*\))?/gi;
+        function fmtVolText(x) { return String(x >= 100 ? Math.round(x) : x >= 10 ? Math.round(x * 10) / 10 : Math.round(x * 100) / 100); }
+        function scaleNoteVolumes(text, f) {
+            return String(text || '').replace(NOTE_VOL_RE, function (m, v, u, pair) {
+                var gal = parseFloat(v) * (/^(bbl|barrel)/i.test(u) ? 31 : /^(l|lit)/i.test(u) ? 1 / 3.78541 : 1) * f;
+                var un = settings.volUnit;
+                if (un === 'BBL') return fmtVolText(gal / 31) + (gal / 31 === 1 ? ' barrel' : ' barrels') + (pair ? ' (' + fmtVolText(gal * 3.78541) + ' liters)' : '');
+                if (un === 'LIT') return fmtVolText(gal * 3.78541) + ' liters';
+                return fmtVolText(gal) + ' gallons' + (pair ? ' (' + fmtVolText(gal * 3.78541) + ' liters)' : '');
+            });
+        }
+        function countNoteVolumes() { var t = readNotes(), m = t.match(NOTE_VOL_RE); return m ? m.length : 0; }
 
         function fmtHopWeight(oz) { var sp = splitOz(oz); return weightLabel(sp.lbs, sp.oz); }
         function fmtNum(x) { return String(Math.round(x * 100) / 100); }
@@ -5032,6 +5050,7 @@ var BA_STYLES = [
                 plan.hops.forEach(function (x) { if (x.what === 'oz' && hops[x.i]) { var c = {}; Object.keys(hops[x.i]).forEach(function (k) { c[k] = hops[x.i][k]; }); var sp = splitOz(x.to); c.lbs = sp.lbs; c.oz = sp.oz; var v = hopIBU(c, plan.newGal, sg, plan.newBoil); if (v) tot += v; } });
                 h += '<div class="sc-h">IBU <span>' + (Math.round(plan.ibuOld * 10) / 10) + ' &rarr; ' + (Math.round(tot * 10) / 10) + ' (kept)</span></div>';
             }
+            if (countNoteVolumes()) h += '<div class="sc-note">The ' + countNoteVolumes() + ' volume' + (countNoteVolumes() === 1 ? '' : 's') + ' written in your recipe notes (such as the wort volume in the directions) are scaled the same way.</div>';
             h += '<div class="sc-note">OG, FG, style, hop timings and temperatures stay as they are. Weights are rounded to a hundredth.</div>';
             if (plan.effNew !== plan.effOld) h += '<div class="sc-note">Efficiency ' + plan.effOld + ' % &rarr; ' + plan.effNew + ' %: grain is adjusted so the OG stays the same.</div>';
             box.innerHTML = h; btn.disabled = false; return plan;
@@ -6625,7 +6644,7 @@ var BA_STYLES = [
                     // Mash items are a checklist, not a countdown &mdash; no timer reset
                     div.style.cursor = 'default';
                     nameDisplay = (h.kind === 'HOP') ? weightLabel(h.lbs, h.oz) + ' ' + h.name : h.name;
-                    suffix  = (h.kind === 'HOP') ? 'MASH HOP' + (isFinite(parseFloat(h.aa)) ? ' &middot; ' + parseFloat(h.aa) + '% AA' : '') + (hopForm(h) !== 'PELLET' ? ' &middot; ' + hopForm(h).toLowerCase() : '') : '@MASH-IN';
+                    suffix  = (h.kind !== 'HOP' && h.note === 'kettle') ? '@KETTLE' : (h.kind === 'HOP') ? 'MASH HOP' + (isFinite(parseFloat(h.aa)) ? ' &middot; ' + parseFloat(h.aa) + '% AA' : '') + (hopForm(h) !== 'PELLET' ? ' &middot; ' + hopForm(h).toLowerCase() : '') : '@MASH-IN';
                     valText = (h.kind === 'HOP') ? 'MASH' : (h.amt + ' ' + h.unit);
                 } else {
                     div.style.cursor = 'pointer';
@@ -9484,7 +9503,9 @@ var SECTION = [
   [/^(hops?|hop schedule|hop additions?|hop bill|hopping)\b/i, 'hop'],
   [/^(yeasts?|yeast ?(?:&|and) ?fermentation|fermentation)\b/i, 'yeast'],
   [/^(misc(?:ellaneous)?|other|additives?|water agents?|water chemistry|water additions?|adjuncts?|finings?|spices?)\b/i, 'other'],
-  [/^(ingredients?|recipe details?|overview|summary|mash(?: profile| steps?| schedule)?|water|notes?|directions?|instructions?|stats|statistics|specifications?|vitals|recipe stats|brewing instructions|style|equipment)\b/i, 'none']
+  [/^(directions?|instructions?|brewing instructions|method|procedure|brewing method)\b/i, 'dir'],
+  [/^(brewer ?s? ?notes?|recipe notes?|notes?|tasting notes?|brewing notes?)\b/i, 'notes'],
+  [/^(ingredients?|recipe details?|overview|summary|mash(?: profile| steps?| schedule)?|water|stats|statistics|specifications?|vitals|recipe stats|style|equipment)\b/i, 'none']
 ];
 function sectionOf(line) {
   var t = line.replace(/[^A-Za-z&\/ ]+/g, ' ').replace(/\s+/g, ' ').trim();
@@ -9503,14 +9524,75 @@ var COLD_RE = /\b(gelatin|biofine|isinglass|clarex|polyclar|silica gel|finings?|
 var MINERAL_RE = /\b(gypsum|calcium (?:sulfate|sulphate|chloride|hydroxide|carbonate)|epsom|magnesium (?:sulfate|sulphate|chloride)|baking soda|sodium (?:bicarbonate|chloride)|slaked lime|pickling lime|hydrated lime|chalk|table salt|kosher salt|lactic acid|phosphoric acid|cacl2?|caso4|mgso4|nahco3)\b/i;
 var HOP_USE = [
   ['DRY', /\bdry[\s-]?hop|\bdh\b|\bdry hopping\b/i], ['FW', /\bfwh\b|first[\s-]?wort/i], ['MASH', /\bmash\b/i],
-  ['FLAME', /flame[\s-]?out|knock[\s-]?out/i], ['WP', /whirl[\s-]?pool|hop[\s-]?stand|\bsteep\b|\baroma\b|post[\s-]?boil/i], ['BOIL', /\bboil\b|bittering|\bflavou?r\b/i]
+  ['FLAME', /flame[\s-]?out|knock[\s-]?out/i], ['WP', /whirl[\s-]?pool|hop[\s-]?stand|hop[\s-]?back|\bsteep\b|\baroma\b|post[\s-]?boil/i], ['BOIL', /\bboil\b|bittering|\bflavou?r\b/i]
 ];
+
+
+// "10.4 lb (4.7 kg) pale two-row", "[54 IBUs]", "(15°P)": the second set of units and the printed IBU share of a hop are
+// not part of the ingredient, so they are dropped before the row is read
+var ALT_RES = [/\s*\(\s*[\d.,]+\s*(?:kg|g|grams?|lbs?|oz|ml|l|liters?|litres?|gal(?:lons?)?)\s*\)/gi, /\s*\(\s*[\d.,]+\s*\u00b0\s?[CFP]\s*\)/gi, /\s*\[\s*[\d.]+\s*IBUs?\s*\]/gi];
+function stripAlt(t) { ALT_RES.forEach(function (r) { t = t.replace(r, ''); }); return t; }
+// "2.8 oz each Mosaic Cryo & Simcoe Cryo at third dry hop" is two rows
+function expandEach(t) {
+  var m = t.match(/^(.*?\d(?:\.\d+)?\s*(?:oz|g|lbs?|kg|ml)\b)\s+each\s+(.+?)\s+(?:&|and)\s+(.+?)((?:\s+(?:at|@|in)\b.*)?)$/i);
+  return m ? [m[1] + ' ' + m[2] + m[4], m[1] + ' ' + m[3] + m[4]] : [t];
+}
+var STAGE_WORDS = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, '1st': 1, '2nd': 2, '3rd': 3, '4th': 4, '5th': 5 };
+function dryStageOf(line) { var m = line.match(/\b(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th)\s+dry[\s-]?hop/i); return m ? STAGE_WORDS[m[1].toLowerCase()] : null; }
+function ordinal(n) { return ['', '1st', '2nd', '3rd', '4th', '5th'][n] || (n + 'th'); }
+function splitSentences(t) {
+  return String(t || '').replace(/\s+/g, ' ').trim().replace(/([.!?])\s+(?=[A-Z(])/g, '$1\n').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+}
+
+// What the directions and the brewer's notes say that the ingredient list does not: mash, boil and volumes, the timing of the
+// dry hops, water targets, a nutrient. Nothing here is guessed: a figure that is not stated stays unset.
+function analyzeRecipeText(res, dirLines, noteLines) {
+  var dirText = dirLines.join(' ').replace(/\s+/g, ' ').trim(), noteText = noteLines.join(' ').replace(/\s+/g, ' ').trim(), all = dirText + ' ' + noteText, mm;
+  var plan = { steps: splitSentences(dirText), noteLines: noteLines.filter(function (x) { return x.trim(); }), dry: {}, water: null, zinc: null };
+  if ((mm = dirText.match(/\bmash\w*\s+at\s+(\d{2,3}(?:\.\d)?)\s*\u00b0?\s*([FC])\b(?:[^.]*?\bfor\s+(\d{2,3})\s*min)?/i))) plan.mash = { temp: num(mm[1]), unit: mm[2].toUpperCase(), mins: mm[3] ? num(mm[3]) : null };
+  if ((mm = dirText.match(/\bboil(?:ed|ing)?\s+(?:for\s+)?(\d{2,3})\s*min/i)) && num(mm[1]) >= 20 && num(mm[1]) <= 240) plan.boil = num(mm[1]);
+  if ((mm = dirText.match(/(?:to get|to collect|collect|to reach|reach|total of)\s+(?:about|approximately|around)?\s*(\d+(?:\.\d+)?)\s*(gallons?|gal|liters?|litres?|l)\b/i))) plan.preboil = { v: num(mm[1]), u: /^g/i.test(mm[2]) ? 'GAL' : 'L' };
+  if ((mm = dirText.match(/\bchill\w*\s+to\s+(?:about\s+)?(\d{2,3}(?:\.\d)?)\s*\u00b0?\s*([FC])\b/i))) plan.pitchTemp = { v: num(mm[1]), u: mm[2].toUpperCase() };
+  // when each dry hop goes in: "On day 2 or 3 ... add the first dry hop", "After 2 more days ... the second dry hop"
+  var prev = null;
+  splitSentences(dirText).forEach(function (sn) {
+    var st = dryStageOf(sn); if (!st) return;
+    var lo = null, hi = null, note = '';
+    if ((mm = sn.match(/\bday\s+(\d+)(?:\s*(?:or|to|-|\u2013)\s*(\d+))?/i))) { lo = num(mm[1]); hi = mm[2] ? num(mm[2]) : lo; }
+    else if ((mm = sn.match(/\bafter\s+(\d+)\s+(?:more\s+)?days?/i)) && prev) { lo = prev.lo + num(mm[1]); hi = prev.hi + num(mm[1]); }
+    else if (/(?:once|when|after)\s+(?:primary\s+)?fermentation\s+(?:is\s+)?(?:complete|done|finished|over)/i.test(sn)) note = 'when fermentation is complete';
+    plan.dry[st] = { days: lo === null ? '' : (lo === hi ? String(lo) : lo + '-' + hi), note: note };
+    if (lo !== null) prev = { lo: lo, hi: hi };
+  });
+  if (/\bzinc\b/i.test(all)) plan.zinc = (all.match(/[^.]*\bzinc\b[^.]*\.?/i) || ['zinc'])[0].trim() || 'zinc';
+  var w = {};
+  if ((mm = all.match(/(\d+(?:\.\d+)?)\s*ppm\s+calcium/i))) w.ca = num(mm[1]);
+  if ((mm = all.match(/(\d+(?:\.\d+)?)\s*ppm\s+sulf(?:ate|ide)/i))) w.so4 = num(mm[1]);
+  if ((mm = all.match(/(\d+(?:\.\d+)?)\s*ppm\s+chloride/i))) w.cl = num(mm[1]);
+  if ((mm = all.match(/(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)\s*(?:ratio\s+of\s+)?sulf(?:ate|ides?)\s+to\s+chloride/i)) && num(mm[2]) > 0) w.ratio = num(mm[1]) / num(mm[2]);
+  else if ((mm = all.match(/sulf(?:ate|ides?)\s+to\s+chloride[^0-9]{0,25}(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)/i)) && num(mm[2]) > 0) w.ratio = num(mm[1]) / num(mm[2]);
+  if ((mm = all.match(/mash\s+pH\s+(?:is\s+|of\s+)?(\d\.\d{1,2})/i))) w.mashPH = num(mm[1]);
+  w.salts = /calcium sulf|gypsum|caso4/i.test(all) && /calcium chloride|cacl/i.test(all);
+  w.both = /\b(?:mash and (?:the )?kettle|mash and boil|kettle and (?:the )?mash)\b/i.test(all);
+  if (w.salts && (w.ca || w.ratio || w.so4)) plan.water = w;
+  res.plan = plan;
+  // apply what was learned to the rows that were read
+  if (plan.boil && !res.stats.boil) res.stats.boil = plan.boil;
+  res.hops.forEach(function (h) { if (h.use === 'DRY' && h.stage && plan.dry[h.stage]) { h.daysText = plan.dry[h.stage].days; h.dryNote = ordinal(h.stage) + ' dry hop' + (plan.dry[h.stage].note ? ' - ' + plan.dry[h.stage].note : ''); }
+                                       else if (h.use === 'DRY' && h.stage) h.dryNote = ordinal(h.stage) + ' dry hop'; });
+  res.colds.forEach(function (c) { if (c.stage && plan.dry[c.stage]) { c.daysText = plan.dry[c.stage].days; c.dryNote = ordinal(c.stage) + ' dry hop' + (plan.dry[c.stage].note ? ' - ' + plan.dry[c.stage].note : ''); } else if (c.stage) c.dryNote = ordinal(c.stage) + ' dry hop'; });
+  if (plan.zinc) res.colds.push({ raw: plan.zinc, name: 'Yeast nutrient with zinc', amt: null, unit: '', dryNote: 'at pitching, as the label directs', derived: true });
+}
 
 function parseRecipeText(text) {
   var res = { name: '', stats: {}, malts: [], hops: [], yeasts: [], minerals: [], colds: [], others: [], styleText: '' };
   var lineFlags = [];
-  var lines = String(text || '').split(/\r?\n/).map(function (l) { var f = {}; var out = ocrFix(l, f); lineFlags.push(f); return { t: out, f: f }; }).filter(function (o) { return o.t.length > 1; });
-  var section = 'none', nameLine = '', i;
+  var lines = [];
+  String(text || '').split(/\r?\n/).forEach(function (l) {
+    var f = {}, out = ocrFix(l, f); lineFlags.push(f);
+    expandEach(stripAlt(out)).forEach(function (t) { if (t.length > 1) lines.push({ t: t, f: f, raw: l.trim() }); });
+  });
+  var section = 'none', nameLine = '', i, dirLines = [], noteLines = [];
 
   for (i = 0; i < lines.length; i++) {
     var line = lines[i].t, lflag = lines[i].f, low = line.toLowerCase();
@@ -9519,6 +9601,8 @@ function parseRecipeText(text) {
     if (sty) { res.styleText = sty[1].trim(); continue; }
     var sec = sectionOf(line);
     if (sec) { section = sec; continue; }
+    if (section === 'dir') { dirLines.push(lines[i].raw); continue; }       // prose: kept for the notes, never read as ingredients
+    if (section === 'notes') { noteLines.push(lines[i].raw); continue; }
     if (isTableHeader(line)) {
       if (/\b(use|time|alpha|aa)\b/i.test(line)) section = 'hop';
       else if (/\b(ppg|color|yield|potential)\b/i.test(line)) section = 'malt';
@@ -9562,6 +9646,13 @@ function parseRecipeText(text) {
       } else continue;
     }
 
+    if (qty0.kind === 'ml' && !MINERAL_RE.test(line) && !/acid/i.test(line) && (section === 'hop' || /dry[\s-]?hop|hop[\s-]?back|whirl/i.test(line)) && qty0.value > 0) {
+      // a hop extract measured in mL (Abstrax, CO2 extract): not a weight of hops, so it rides the cold-side list with its dry-hop timing
+      var en = tidyName(cut(line, qty0).replace(/\s+(?:at|@|in)\s+.*$/i, '').replace(/^[\s\u2016\-]+/, ''));
+      if (/\bdry[\s-]?hop/i.test(line)) res.colds.push({ raw: line, name: en || line, amt: qty0.value, unit: 'mL', stage: dryStageOf(line) });
+      else res.others.push({ raw: line });
+      continue;
+    }
     if (qty0.kind === 'gal' || qty0.kind === 'l' || qty0.kind === 'ml' && !MINERAL_RE.test(line) && !/acid/i.test(line)) continue;
     // ---- classify a line that has an amount ----
     var rest = qty0.missing ? (qty0.len ? line.slice(qty0.len) : line) : cut(line, qty0);
@@ -9626,7 +9717,7 @@ function parseRecipeText(text) {
       if (!/[A-Za-z]{3}/.test(mname)) mname = bestStretch('malt', dropIconTokens(tidyName(unflip(rest).replace(/[\d.]+/g, ' '))));
       var lbs = qty0.kind === 'lb' ? qty0.value : qty0.kind === 'oz' ? qty0.value / 16 : qty0.kind === 'kg' ? qty0.value * 2.20462 : qty0.kind === 'g' ? qty0.value / 453.592 : null;
       if (!mname || (lbs === null && !qty0.missing)) { res.others.push({ raw: line }); continue; }
-      res.malts.push({ raw: line, name: mname, lbs: lbs === null ? null : round(lbs, 3), srcAmt: qty0.value, srcUnit: qty0.kind, l: colour, ppg: ppg, pctRaw: pctRaw, unsure: !!lflag.uncertain, note: qty0.note || null });
+      res.malts.push({ raw: line, name: mname, lbs: lbs === null ? null : round(lbs, 4), srcAmt: qty0.value, srcUnit: qty0.kind, l: colour, ppg: ppg, pctRaw: pctRaw, unsure: !!lflag.uncertain, note: qty0.note || null });
       continue;
     }
 
@@ -9639,10 +9730,10 @@ function parseRecipeText(text) {
       for (var u = 0; u < HOP_USE.length; u++) if (HOP_USE[u][1].test(line)) { use = HOP_USE[u][0]; break; }
       var wtemp = null, wunit = null, tmm = line.match(/(\d{2,3}(?:\.\d)?)\s*\u00b0?\s*([FC])\b/);
       if (tmm && use === 'WP') { wtemp = num(tmm[1]); wunit = tmm[2].toUpperCase(); }
-      work2 = work2.replace(/\b(pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry\s?hop|mash|steep|bittering|flavou?r|use|time|min|mins|late|each|add|hop|hops|days?)\b/ig, ' ');
+      work2 = work2.replace(/\b(whole[\s-]?(?:cone|leaf)s?|cones?|t[\s-]?(?:90|45)|type[\s-]?(?:90|45)|first|second|third|fourth|fifth|hop[\s-]?back|pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry\s?hop|mash|steep|bittering|flavou?r|use|time|min|mins|late|each|add|hop|hops|days?)\b/ig, ' ');
       work2 = work2.replace(/[@(),]/g, ' ').replace(/\b\d+(?:\.\d+)?\b/g, ' ');
       var hname = tidyName(work2);
-      var hcut = tidyName(unflip(nameCut.name).replace(/\b(pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry|mash|steep|bittering|flavou?r|late|add|hops?)\b/ig, ' ').replace(/[\d.]+/g, ' '));
+      var hcut = tidyName(unflip(nameCut.name).replace(/\b(whole[\s-]?(?:cone|leaf)s?|cones?|t[\s-]?(?:90|45)|type[\s-]?(?:90|45)|first|second|third|fourth|fifth|hop[\s-]?back|pellets?|leaf|whole|plug|boil|first wort|fwh|aroma|whirl\s?pool|hop\s?stand|flame\s?out|knock\s?out|dry|mash|steep|bittering|flavou?r|late|add|hops?)\b/ig, ' ').replace(/[\d.]+/g, ' '));
       if (hcut && (!hname || hcut.length <= hname.length)) hname = hcut;
       hname = bestStretch('hop', dropIconTokens(hname));
       if (!/[A-Za-z]{3}/.test(hname)) hname = bestStretch('hop', dropIconTokens(tidyName(unflip(rest).replace(/[\d.]+/g, ' '))));   // the name up to the first bracket or column, without the use words
@@ -9651,12 +9742,13 @@ function parseRecipeText(text) {
       var form = /\b(?:leaf|whole(?:\s*(?:leaf|cone))?|cones?)\b/i.test(line) ? 'LEAF' : /\bplugs?\b/i.test(line) ? 'PLUG' : 'PELLET';
       if (!use) use = (time === 0 ? 'FLAME' : 'BOIL');
       if (use === 'BOIL' && time === 0) use = 'FLAME';
-      res.hops.push({ raw: line, name: hname, oz: oz === null ? null : round(oz, 2), unsure: !!lflag.uncertain, note: qty0.note || null, temp: wtemp, tempUnit: wunit, aa: aa, form: form, time: use === 'DRY' ? (days !== null ? days : time) : time, use: use, dryDays: days });
+      res.hops.push({ raw: line, name: hname, oz: oz === null ? null : round(oz, 2), unsure: !!lflag.uncertain, note: qty0.note || null, temp: wtemp, tempUnit: wunit, aa: aa, form: form, stage: use === 'DRY' ? dryStageOf(line) : null, hopback: /hop[\s-]?back/i.test(line), time: use === 'DRY' ? (days !== null ? days : time) : time, use: use, dryDays: days });
       continue;
     }
 
     res.others.push({ raw: line });
   }
+  analyzeRecipeText(res, dirLines, noteLines);
   reconcileBill(res);
   res.name = nameLine;
   return res;
@@ -9729,6 +9821,7 @@ function yeastName(s) {
   var t = s.replace(/\b(\d+(?:\.\d+)?)\s*(?:pkgs?|packages?|packets?|sachets?|each|g|gr|ml|x)\b/ig, ' ')
            .replace(/\d+(?:\.\d+)?\s*%/g, ' ').replace(/\b(attenuation|atten|flocculation|temp|temperature|form|lab|amount|qty)\b.*$/i, ' ');
   t = tidyName(t.replace(/\(\s*\)/g, ' '));
+  t = t.replace(/^(?:your|a|an|the)\s+(?:preferred|favou?rite|choice of|favored)\s+/i, '').replace(/^(?:preferred|favou?rite)\s+/i, '').replace(/\s+(?:strains?|yeast)\s*$/i, '').trim();
   return /[A-Za-z]{3}/.test(t) ? t : '';
 }
 // best score of any 1-3 word window of the text against the pool (used only to decide what kind of line this is)
@@ -10187,6 +10280,33 @@ function createPanel(it) {
 }
 
 // ---------- build ----------
+
+// Calcium sulfate and calcium chloride for a target of calcium and a sulfate:chloride ratio, in the user's own water
+// (the last water profile they entered; none means distilled or RO water). Worked out over all of the batch's water and
+// split between the mash and the kettle by water volume. Returns the recipe items and plain-words lines for the notes.
+function saltPlan(W, base, totalL, mashShare) {
+  var n = function (v) { var x = parseFloat(v); return x > 0 ? x : 0; };
+  var ca0 = n(base && base.wCa), so0 = n(base && base.wSo4), cl0 = n(base && base.wCl);
+  var r = W.ratio || ((W.so4 > 0 && W.cl > 0) ? W.so4 / W.cl : 0);
+  var T = W.ca > 0 ? W.ca : 100;
+  if (!(r > 0)) return null;
+  var A1 = 294.4, A2 = 361.1, S1 = 705.6, C2 = 638.9;   // ppm per g/L: calcium from gypsum / calcium chloride, sulfate from gypsum, chloride from calcium chloride
+  var y = (T - ca0 - A1 * (r * cl0 - so0) / S1) / (A1 * C2 * r / S1 + A2), x = (r * cl0 - so0 + C2 * r * y) / S1, limited = false;
+  if (y < 0) { y = 0; x = Math.max(0, (T - ca0) / A1); limited = true; }
+  if (x < 0) { x = 0; y = Math.max(0, (T - ca0) / A2); limited = true; }
+  var gyp = x * totalL, cacl = y * totalL, items = [], lines = [];
+  var rd = function (v) { return Math.round(v * 100) / 100; };
+  var res = { ca: ca0 + A1 * x + A2 * y, so4: so0 + S1 * x, cl: cl0 + C2 * y };
+  var def = function (key) { for (var i = 0; i < MASH_MINERALS.length; i++) if (MASH_MINERALS[i].key === key) return MASH_MINERALS[i]; return null; };
+  var add = function (key, g, where) { if (!(g >= 0.05)) return; var d = def(key); items.push({ name: d.name, lbs: '', oz: '', aa: '', time: 0, steep: 0, type: 'MASH', kind: 'MIN', amt: String(rd(g)), unit: 'g', note: where === 'kettle' ? 'kettle' : '' }); };
+  add('caso4', gyp * mashShare, 'mash'); add('cacl2', cacl * mashShare, 'mash');
+  if (mashShare < 1) { add('caso4', gyp * (1 - mashShare), 'kettle'); add('cacl2', cacl * (1 - mashShare), 'kettle'); }
+  lines.push('Target: ' + (W.ca > 0 ? W.ca + ' ppm calcium and ' : '') + 'sulfate to chloride ' + (Math.round(r * 10) / 10) + ':1' + (base && (ca0 || so0 || cl0) ? ', worked out against your saved water profile (Ca ' + ca0 + ', SO4 ' + so0 + ', Cl ' + cl0 + ' ppm).' : '. No water profile is saved yet, so this assumes distilled or RO water; enter yours in Edit Recipe and rebuild if it differs.'));
+  lines.push('Total for ' + Math.round(totalL / 3.78541 * 10) / 10 + ' gal of water: ' + rd(gyp) + ' g calcium sulfate (gypsum) and ' + rd(cacl) + ' g calcium chloride.' + (mashShare < 1 ? ' Mash: ' + rd(gyp * mashShare) + ' g gypsum, ' + rd(cacl * mashShare) + ' g calcium chloride. Kettle: ' + rd(gyp * (1 - mashShare)) + ' g gypsum, ' + rd(cacl * (1 - mashShare)) + ' g calcium chloride (both are in the mash list on the Timer tab).' : ''));
+  lines.push('Result: about ' + Math.round(res.ca) + ' ppm calcium, ' + Math.round(res.so4) + ' ppm sulfate, ' + Math.round(res.cl) + ' ppm chloride (' + (res.cl > 0 ? Math.round(res.so4 / res.cl * 10) / 10 : '-') + ':1).' + (limited ? ' Your water already has more calcium, sulfate or chloride than the target, so the ratio could not be reached exactly.' : ''));
+  return { items: items, lines: lines };
+}
+
 function buildRecipe() {
   if (!S || unresolvedCount()) return;
   if (typeof anyTimerRunning === 'function' && anyTimerRunning()) { setSaveIndicator('Stop the running timer before importing a recipe'); return; }
@@ -10199,16 +10319,16 @@ function buildRecipe() {
     var p = it.p, c = it.chosen;
     if (it.kind === 'malt' && c) {
       var d = c.data || c, lbs = p.lbs;
-      if (lbs > 0) malts.push({ name: d.n || c.n, lbs: String(round(lbs, 2)), ppg: String(d.p), l: String(d.l === undefined ? '' : d.l) });
+      if (lbs > 0) malts.push({ name: d.n || c.n, lbs: String(round(lbs, 4)), ppg: String(d.p), l: String(d.l === undefined ? '' : d.l) });
     } else if (it.kind === 'hop' && c) {
       var d2 = c.data || c, nm = (d2.n || c.n).toUpperCase(), aa = (p.aa !== null && p.aa !== undefined) ? p.aa : (d2.aa || '');
       var tot = p.oz || 0, lb = Math.floor(tot / 16), oz = round(tot - lb * 16, 2);
-      if (p.use === 'DRY') { hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: 0, type: 'COLD', kind: 'DRY', days: p.time ? String(p.time) : '', form: p.form || 'PELLET' }); return; }
+      if (p.use === 'DRY') { hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: 0, type: 'COLD', kind: 'DRY', days: p.daysText || (p.time ? String(p.time) : ''), note: p.dryNote || '', form: p.form || 'PELLET' }); return; }
       var type = p.use === 'FW' ? 'FW' : p.use === 'FLAME' ? 'FLAME' : p.use === 'WP' ? 'WP' : p.use === 'MASH' ? 'MASH' : 'BOIL';
       var t = p.time || 0;
       if (type === 'BOIL') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: t, steep: t, type: 'BOIL', form: p.form || 'PELLET' });
       else if (type === 'MASH') hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: 0, type: 'MASH', kind: 'HOP', form: p.form || 'PELLET' });
-      else hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: type === 'FW' ? 0 : (t || (type === 'WP' ? 20 : 10)), type: type, form: p.form || 'PELLET',
+      else hopsOut.push({ name: nm, lbs: String(lb), oz: String(oz), aa: String(aa), time: 0, steep: type === 'FW' ? 0 : (p.hopback ? 5 : (t || (type === 'WP' ? 20 : 10))), type: type, form: p.form || 'PELLET',
                           temp: (type === 'WP' && p.temp > 0) ? String(p.temp) : '', tempUnit: (type === 'WP' && p.temp > 0) ? (p.tempUnit === 'C' ? 'C' : 'F') : '' });
     } else if (it.kind === 'yeast' && c) {
       var yn = c.n || c;
@@ -10219,13 +10339,28 @@ function buildRecipe() {
       var unit = p.unit === 'ml' ? 'mL' : (p.unit && p.unit !== 'each' ? p.unit : (def ? def.unit : 'g'));
       hopsOut.push({ name: def ? def.name : String(c.n || '').toUpperCase(), lbs: '', oz: '', aa: '', time: 0, steep: 0, type: 'MASH', kind: def ? 'MIN' : 'CUSTOM', amt: String(p.amt || 0), unit: unit });
     } else if (it.kind === 'cold' && it.decision === 'cold') {
-      hopsOut.push({ name: String(p.name || 'ADDITION').toUpperCase(), lbs: '', oz: '', aa: '', time: 0, steep: 0, type: 'COLD', kind: 'ADD', amt: String(p.amt || 0), unit: p.unit || '' });
+      hopsOut.push({ name: String(p.name || 'ADDITION').toUpperCase(), lbs: '', oz: '', aa: '', time: 0, steep: 0, type: 'COLD', kind: 'ADD', amt: p.amt > 0 ? String(p.amt) : '', unit: p.amt > 0 ? (p.unit || '') : '', days: p.daysText || '', note: p.dryNote || '' });
     } else if (it.kind === 'other' && it.decision === 'notes') {
       notes.push(p.raw);
     }
   });
 
   b.malts = malts; b.strain = strain;
+  var P = (S.parsed && S.parsed.plan) || {}, water = {}, mashSecs = 3600, extraNotes = [];
+  // the plan read from the directions
+  if (P.mash) { water.mashTemp = String(P.mash.temp); water.tempUnit = P.mash.unit; if (P.mash.mins > 0) mashSecs = P.mash.mins * 60; }
+  if (P.pitchTemp) { b.pitchTemp = String(P.pitchTemp.v); b.pitchTempUnit = P.pitchTemp.u; }
+  if (P.water && P.water.mashPH) b.phTarget = String(P.water.mashPH);
+  var bw = (typeof settings !== 'undefined' && settings.baseWater) || null;
+  if (bw) ['wPh', 'wCa', 'wMg', 'wNa', 'wCl', 'wSo4', 'wAlk'].forEach(function (k) { if (bw[k] !== undefined && bw[k] !== '') b[k] = String(bw[k]); });
+  // water: how much of the batch's water is mash water and how much is kettle top-up
+  var grainLb = 0; S.items.forEach(function (it) { if (it.kind === 'malt' && it.decision !== 'disregard' && it.chosen && !((it.chosen.data || it.chosen).ex) && it.p.lbs > 0) grainLb += it.p.lbs; });
+  var batchL = (st.batch && st.batch.v > 0) ? st.batch.v * (st.batch.u === 'GAL' ? 3.78541 : st.batch.u === 'BBL' ? 117.348 : 1) : 0;
+  var preL = P.preboil ? P.preboil.v * (P.preboil.u === 'GAL' ? 3.78541 : 1) : (batchL ? batchL * 1.25 : 0);
+  var mashL = grainLb > 0 ? grainLb * 0.45359 * 2.6 : 0;   // about 1.25 qt of water per pound, as the app assumes
+  if (mashL > 0 && preL > mashL) { water.mashVol = String(round(mashL / 3.78541, 2)); water.mashUnit = 'GAL'; water.spargeVol = String(round((preL - mashL) / 3.78541, 2)); water.spargeUnit = 'GAL'; }
+  var salts = (P.water && preL > 0) ? saltPlan(P.water, bw, preL, (P.water.both && mashL > 0) ? Math.min(0.9, mashL / preL) : 1) : null;
+  if (salts) salts.items.forEach(function (x) { hopsOut.push(x); });
   if (st.batch && st.batch.v > 0) {
     var v = st.batch.v, u = st.batch.u;
     if (u === 'L') u = 'LIT';   // liters are a unit of their own now
@@ -10240,8 +10375,16 @@ function buildRecipe() {
     if (bestS >= 0.9) b.style = bestN; else notes.unshift('Style on the screenshot: ' + S.styleText);
   }
   var head = 'Built from a screenshot on ' + new Date().toLocaleDateString() + '.';
-  var rec = cleanRecipe({ name: (S.name || 'Recipe from screenshot').trim().slice(0, 80), mashSecs: 3600, boilSecs: (st.boil > 0 ? st.boil : 60) * 60,
-                          water: {}, notes: [head].concat(notes).join('\n'), build: b, hops: hopsOut });
+  var listed = [];
+  if (st.og > 1) listed.push('OG ' + st.og); if (st.fg > 1) listed.push('FG ' + st.fg); if (st.abv > 0) listed.push('ABV ' + st.abv + '%'); if (st.eff > 0) listed.push('brewhouse efficiency ' + st.eff + '%');
+  if (P.steps && (P.steps.length || (P.noteLines && P.noteLines.length))) {
+    if (listed.length || st.ibu > 0) extraNotes.push('Listed with the recipe: ' + listed.join(', ') + (st.ibu > 0 ? (listed.length ? '. ' : '') + 'Its IBU figure (' + st.ibu + ') is not used: the recipe is built from the additions listed.' : '.'));
+    if (P.steps.length) { extraNotes.push(''); extraNotes.push('STEP BY STEP'); P.steps.forEach(function (t, i) { extraNotes.push((i + 1) + '. ' + t); }); }
+    if (salts) { extraNotes.push(''); extraNotes.push('WATER (worked out for you)'); salts.lines.forEach(function (t) { extraNotes.push('- ' + t); }); }
+    if (P.noteLines && P.noteLines.length) { extraNotes.push(''); extraNotes.push("BREWER'S NOTES"); P.noteLines.forEach(function (t) { extraNotes.push(t); }); }
+  }
+  var rec = cleanRecipe({ name: (S.name || 'Recipe from screenshot').trim().slice(0, 80), mashSecs: mashSecs, boilSecs: (st.boil > 0 ? st.boil : 60) * 60,
+                          water: water, notes: [head].concat(notes).concat(extraNotes).join('\n'), build: b, hops: hopsOut });
   if (!rec) { setSaveIndicator('Could not build that recipe: it needs a name'); return; }
   var count = malts.length + hopsOut.length;
   closeShotImport();
