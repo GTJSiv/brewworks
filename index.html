@@ -1454,6 +1454,20 @@
         .ya-form input[type=number] { font-family: 'Share Tech Mono', monospace; }
         .ya-form input:focus, .ya-form select:focus { border-color: #27ae60; }
         .ya-form input::placeholder { color: var(--text-mute) !important; opacity: 1; }
+        /* Scale recipe popup */
+        .sc-intro { font-size: 0.82em; color: var(--text-dim); text-align: left; margin: 6px 0 12px; line-height: 1.4; }
+        .sc-unit-fixed { padding: 9px 10px; color: var(--text-dim); font-weight: 700; }
+        .sc-opt { color: var(--text-dim); font-weight: 400; font-size: 0.85em; text-transform: none; letter-spacing: 0; }
+        .sc-preview { text-align: left; margin: 12px 0 4px; max-height: 40vh; overflow-y: auto; border: 1px solid var(--border2); border-radius: 8px; padding: 8px 10px; background: var(--bg); }
+        .sc-factor { font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 1.25em; color: var(--green); }
+        .sc-factor span { font-size: 0.7em; color: var(--text-dim); font-weight: 700; }
+        .sc-h { margin-top: 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; font-size: 0.85em; color: var(--text); display: flex; justify-content: space-between; gap: 8px; }
+        .sc-h span { color: var(--text-dim); font-weight: 700; text-transform: none; letter-spacing: 0.02em; }
+        .sc-row { display: flex; justify-content: space-between; gap: 10px; font-size: 0.82em; padding: 2px 0; border-bottom: 1px dotted var(--border); }
+        .sc-row b { font-weight: 600; color: var(--text); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .sc-row span { color: var(--text-dim); font-family: 'Share Tech Mono', monospace; white-space: nowrap; }
+        .sc-row i { color: var(--green); font-style: normal; font-size: 0.85em; }
+        .sc-note { font-size: 0.74em; color: var(--text-dim); margin-top: 6px; }
         .ya-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .ya-pitch-line { display: flex; align-items: center; gap: 8px; }
         .ya-pitch-line input { flex: 1; font-size: 1.5em; }
@@ -1944,7 +1958,7 @@
 
         .recipe-item-cancel { border-color: var(--border2); color: var(--text-dim); }
 
-        .recipe-item-exp {
+        .recipe-item-exp, .recipe-item-scale {
             background: transparent;
             border: 1px solid rgba(41,128,185,0.45);
             color: var(--blue);
@@ -2333,7 +2347,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '5.5';
+        var APP_VERSION = '6.0';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -2514,7 +2528,8 @@
         function convVol(v, from, to) {
             var x = parseFloat(v);
             if (!(x > 0) || !volUnitOk(from) || !volUnitOk(to) || from === to) return v;
-            return String(Math.round(x * VOL_GAL[from] / VOL_GAL[to] * 100) / 100);
+            var dp = (to === 'BBL') ? 1000 : 100;
+            return String(Math.round(x * VOL_GAL[from] / VOL_GAL[to] * dp) / dp);
         }
         // Temperatures likewise (whole number or one decimal)
         function convTemp(v, from, to) {
@@ -4814,6 +4829,178 @@ var BA_STYLES = [
             document.getElementById('build-overlay').style.display = 'flex';
         }
 
+
+        // ---------------------------------------------------------------------------------------------------
+        // SCALE A RECIPE to a different batch size: the same beer from a different volume of ingredients.
+        //  - grain: same percentages (every grain times the volume ratio, with the efficiency change if one is given;
+        //    sugars and extracts are not affected by efficiency)
+        //  - hops that count toward the IBU: the weight that keeps that hop's own IBU exactly where it was at the new
+        //    volume, new boil length, large-batch utilization, form and first-wort/whirlpool adjustments
+        //  - everything else that is measured per batch (flameout and dry hops, minerals, other additions, mash and
+        //    sparge water, yeast pitch) scales with the volume
+        //  - OG, FG, style, hop timings and temperatures stay as they are
+        // ---------------------------------------------------------------------------------------------------
+        var _scaleFrom = null;
+
+        function splitOz(total) {
+            total = Math.round(total * 100) / 100;
+            var lb = Math.floor(total / 16 + 1e-9), oz = Math.round((total - lb * 16) * 100) / 100;
+            if (oz >= 16) { lb += 1; oz = 0; }
+            return { lbs: String(lb), oz: String(oz) };
+        }
+        function hopTotalOz(h) { return (parseFloat(h.lbs) || 0) * 16 + (parseFloat(h.oz) || 0); }
+
+        // The plan: what every figure becomes. opts = { oldGal, newGal, newBoil, effNew }. Pure: changes nothing.
+        function planScale(opts) {
+            var oldGal = opts.oldGal, newGal = opts.newGal;
+            if (!(oldGal > 0) || !(newGal > 0)) return null;
+            var f = newGal / oldGal;
+            var sg = gravSG(ogEffective()) || 1.050;   // the gravity is not changed, so any value gives the same ratio
+            var oldBoil = boilLengthMin(), newBoil = opts.newBoil > 0 ? opts.newBoil : oldBoil;
+            var effOld = effPct(), effNew = opts.effNew > 0 ? Math.min(opts.effNew, 100) : effOld;
+            var plan = { f: f, oldGal: oldGal, newGal: newGal, oldBoil: oldBoil, newBoil: newBoil, effOld: effOld, effNew: effNew,
+                         malts: [], hops: [], extras: [], ibuOld: null, ibuNew: null };
+            (build.malts || []).forEach(function (m, i) {
+                var lbs = parseFloat(m.lbs);
+                if (!(lbs > 0)) return;
+                var info = maltInfo(m.name), k = f * ((info && info.ex) ? 1 : effOld / effNew);
+                plan.malts.push({ i: i, name: m.name, from: lbs, to: Math.round(lbs * k * 100) / 100 });
+            });
+            hops.forEach(function (h, i) {
+                if (h.type === 'SANITIZE') return;
+                var row = { i: i, name: h.name, type: h.type, kind: h.kind };
+                if (h.type === 'COLD' ? h.kind === 'ADD' : (h.type === 'MASH' && h.kind !== 'HOP')) {   // measured amounts: minerals, finings, other additions
+                    var a = parseFloat(h.amt);
+                    if (!(a > 0)) return;
+                    row.what = 'amt'; row.unit = h.unit; row.from = a; row.to = Math.round(a * f * 100) / 100; plan.hops.push(row); return;
+                }
+                var oz = hopTotalOz(h);
+                if (!(oz > 0)) return;
+                row.what = 'oz'; row.from = oz; row.how = 'volume';
+                var ibu = hopIBU(h, oldGal, sg, oldBoil);
+                if (ibu !== null && ibu > 0) {
+                    var per = hopIBU({ type: h.type, kind: h.kind, aa: h.aa, form: h.form, time: h.time, steep: h.steep, temp: h.temp, tempUnit: h.tempUnit, lbs: 0, oz: 1 }, newGal, sg, newBoil);
+                    if (per !== null && per > 0) { row.to = Math.round(ibu / per * 100) / 100; row.how = 'ibu'; row.ibu = ibu; }
+                }
+                if (row.to === undefined) row.to = Math.round(oz * f * 100) / 100;
+                plan.hops.push(row);
+            });
+            var pitch = parseFloat(build.pitch);
+            if (pitch > 0) plan.extras.push({ key: 'pitch', label: 'Yeast pitch', from: pitch, to: Math.round(pitch * f * 10) / 10, unit: build.pitchUnit === 'B100' ? '\u00d7100B' : 'g' });
+            ['w_mash_vol', 'w_sparge_vol'].forEach(function (id) {
+                var e = document.getElementById(id), v = e ? parseFloat(e.value) : NaN;
+                if (v > 0) plan.extras.push({ key: id, label: id === 'w_mash_vol' ? 'Mash water' : 'Sparge water', from: v, to: Math.round(v * f * 100) / 100, unit: volLabel(settings.volUnit) });
+            });
+            plan.ibuOld = calcIBU();
+            return plan;
+        }
+
+        // Applies a plan to the board
+        function applyScale(plan, volTyped, volUnit) {
+            plan.malts.forEach(function (m) { build.malts[m.i].lbs = String(m.to); });
+            plan.hops.forEach(function (r) {
+                var h = hops[r.i]; if (!h) return;
+                if (r.what === 'amt') h.amt = String(r.to);
+                else { var sp = splitOz(r.to); h.lbs = sp.lbs; h.oz = sp.oz; }
+            });
+            plan.extras.forEach(function (x) {
+                if (x.key === 'pitch') { build.pitch = String(x.to); var pe = document.getElementById('bd-pitch'); if (pe) pe.value = build.pitch; }
+                else { var e = document.getElementById(x.key); if (e) e.value = String(x.to); }
+            });
+            build.batchVol = convVol(String(volTyped), volUnit, settings.volUnit);
+            if (volUnit === settings.volUnit) build.batchVol = String(volTyped);
+            build.volUnit = settings.volUnit;
+            var bv = document.getElementById('bd-vol'); if (bv) bv.value = build.batchVol;
+            if (plan.effNew !== plan.effOld) { build.eff = String(plan.effNew); var ee = document.getElementById('bd-eff'); if (ee) ee.value = build.eff; }
+            if (plan.newBoil !== plan.oldBoil) { var bl = document.getElementById('bd-boil-len'); if (bl) { bl.value = plan.newBoil; onBoilLenEdit(); } }
+            if (typeof renderMaltRows === 'function') renderMaltRows();
+            recalcBuild(); renderHops(); renderMarkers(); drawBoilBar(); renderBuildBanner();
+            plan.ibuNew = calcIBU();
+            markRecipeModified(); saveSession();
+        }
+
+        function fmtHopWeight(oz) { var sp = splitOz(oz); return weightLabel(sp.lbs, sp.oz); }
+        function fmtNum(x) { return String(Math.round(x * 100) / 100); }
+
+        function openScale(fromList) {
+            if (anyTimerRunning()) { setSaveIndicator('A timer is running - stop it before scaling a recipe'); return; }
+            _scaleFrom = fromList ? 'list' : 'build';
+            var cur = batchGal(), u = settings.volUnit;
+            var volIn = document.getElementById('sc-old'), unitSel = document.getElementById('sc-unit');
+            document.getElementById('sc-heading').innerText = currentRecipeName || 'Untitled recipe';
+            volIn.value = (build.batchVol && parseFloat(build.batchVol) > 0) ? build.batchVol : '';
+            document.getElementById('sc-old-unit').innerText = volLabel(buildVolUnit());
+            unitSel.value = u;
+            document.getElementById('sc-new').value = '';
+            document.getElementById('sc-boil').value = Math.round(plannedSecs('boil') / 60) || 60;
+            document.getElementById('sc-boil').disabled = !!(timers.boil.lead || timers.boil.iv);
+            document.getElementById('sc-eff-old').innerText = (parseFloat(build.eff) > 0 ? effPct() + ' %' : '75 % (default)');
+            document.getElementById('sc-eff').value = '';
+            scalePreview();
+            document.getElementById('scale-overlay').style.display = 'flex';
+            setTimeout(function () { var n = document.getElementById('sc-new'); if (n) n.focus(); }, 30);
+        }
+        function closeScale() { document.getElementById('scale-overlay').style.display = 'none'; }
+
+        function readScaleInputs() {
+            var oldV = parseFloat(document.getElementById('sc-old').value), newV = parseFloat(document.getElementById('sc-new').value);
+            var nu = document.getElementById('sc-unit').value;
+            return { oldV: oldV, newV: newV, nu: nu,
+                     oldGal: oldV > 0 ? oldV * VOL_GAL[buildVolUnit()] : null,
+                     newGal: newV > 0 ? newV * (VOL_GAL[nu] || 1) : null,
+                     newBoil: parseFloat(document.getElementById('sc-boil').value),
+                     effNew: parseFloat(document.getElementById('sc-eff').value) };
+        }
+
+        function scalePreview() {
+            var box = document.getElementById('sc-preview'), btn = document.getElementById('sc-apply'), warn = document.getElementById('sc-warn');
+            var r = readScaleInputs(); warn.style.display = 'none'; btn.disabled = true;
+            if (!(r.oldGal > 0)) { box.innerHTML = '<div class="sc-note">Enter the current batch volume.</div>'; return null; }
+            if (!(r.newGal > 0)) { box.innerHTML = '<div class="sc-note">Enter the new batch volume to see what every ingredient becomes.</div>'; return null; }
+            // the figures the plan reads must describe the recipe at its current volume
+            var saved = build.batchVol, savedU = build.volUnit;
+            build.batchVol = String(r.oldV); build.volUnit = buildVolUnit();
+            var plan = planScale({ oldGal: r.oldGal, newGal: r.newGal, newBoil: r.newBoil, effNew: r.effNew });
+            build.batchVol = saved; build.volUnit = savedU;
+            if (!plan) return null;
+            var h = '<div class="sc-factor">x ' + (Math.round(plan.f * 1000) / 1000) + ' &nbsp;<span>' + fmtNum(r.oldV) + ' ' + volLabel(buildVolUnit()) + ' &rarr; ' + fmtNum(r.newV) + ' ' + volLabel(r.nu) + '</span></div>';
+            if (plan.malts.length) {
+                var tf = 0, tt = 0; plan.malts.forEach(function (m) { tf += m.from; tt += m.to; });
+                h += '<div class="sc-h">Grain bill <span>' + fmtNum(tf) + ' lb &rarr; ' + fmtNum(tt) + ' lb</span></div>';
+                plan.malts.forEach(function (m) { h += '<div class="sc-row"><b>' + escHtml(m.name) + '</b><span>' + fmtNum(m.from) + ' &rarr; ' + fmtNum(m.to) + ' lb</span></div>'; });
+            }
+            if (plan.hops.length) {
+                h += '<div class="sc-h">Hops and additions</div>';
+                plan.hops.forEach(function (x) {
+                    var a = x.what === 'amt' ? fmtNum(x.from) + ' ' + escHtml(x.unit || '') : fmtHopWeight(x.from), b = x.what === 'amt' ? fmtNum(x.to) + ' ' + escHtml(x.unit || '') : fmtHopWeight(x.to);
+                    h += '<div class="sc-row"><b>' + escHtml(x.name) + '</b><span>' + a + ' &rarr; ' + b + (x.how === 'ibu' ? ' <i>(same IBU)</i>' : '') + '</span></div>';
+                });
+            }
+            plan.extras.forEach(function (x) { h += '<div class="sc-row"><b>' + x.label + '</b><span>' + fmtNum(x.from) + ' &rarr; ' + fmtNum(x.to) + ' ' + x.unit + '</span></div>'; });
+            if (plan.ibuOld !== null) {
+                // what the recipe's IBU comes to after scaling: worked out on a copy, nothing is changed
+                var cp = hops.map(function (hh) { return hh; }), tot = 0, sg = gravSG(ogEffective()) || 1.050;
+                plan.hops.forEach(function (x) { if (x.what === 'oz' && hops[x.i]) { var c = {}; Object.keys(hops[x.i]).forEach(function (k) { c[k] = hops[x.i][k]; }); var sp = splitOz(x.to); c.lbs = sp.lbs; c.oz = sp.oz; var v = hopIBU(c, plan.newGal, sg, plan.newBoil); if (v) tot += v; } });
+                h += '<div class="sc-h">IBU <span>' + (Math.round(plan.ibuOld * 10) / 10) + ' &rarr; ' + (Math.round(tot * 10) / 10) + ' (kept)</span></div>';
+            }
+            h += '<div class="sc-note">OG, FG, style, hop timings and temperatures stay as they are. Weights are rounded to 0.01 oz / lb.</div>';
+            if (plan.effNew !== plan.effOld) h += '<div class="sc-note">Efficiency ' + plan.effOld + ' % &rarr; ' + plan.effNew + ' %: grain is adjusted so the OG stays the same.</div>';
+            box.innerHTML = h; btn.disabled = false; return plan;
+        }
+
+        function applyScaleFromDialog() {
+            var r = readScaleInputs();
+            if (!(r.oldGal > 0) || !(r.newGal > 0)) return;
+            // the current volume the user typed becomes the recipe's volume first, so the plan reads a consistent recipe
+            build.batchVol = String(r.oldV);
+            var plan = planScale({ oldGal: r.oldGal, newGal: r.newGal, newBoil: r.newBoil, effNew: r.effNew });
+            if (!plan) return;
+            applyScale(plan, r.newV, r.nu);
+            closeScale();
+            setSaveIndicator('Scaled to ' + fmtNum(r.newV) + ' ' + volLabel(r.nu) + (plan.ibuNew !== null ? ' - IBU ' + (Math.round(plan.ibuNew * 10) / 10) : ''));
+        }
+        function escHtml(t) { return String(t === undefined || t === null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
         // -- Boil length: one value, shared with the boil timer on the Timer tab ---------------------
         function syncBoilLen() {
             var el = document.getElementById('bd-boil-len'), note = document.getElementById('bd-boil-note');
@@ -5406,7 +5593,7 @@ var BA_STYLES = [
                     '</div>' +
                     (pending
                         ? '<button class="recipe-item-del">DELETE</button><button class="recipe-item-cancel">KEEP</button>'
-                        : '<button class="recipe-item-exp" title="Export this recipe to a file you can send">EXPORT</button><button class="recipe-item-del" title="Delete recipe">X</button>');
+                        : '<button class="recipe-item-scale" title="Load this recipe and scale it to a different batch size">SCALE</button><button class="recipe-item-exp" title="Export this recipe to a file you can send">EXPORT</button><button class="recipe-item-del" title="Delete recipe">X</button>');
                 // innerText so a stored name is never treated as markup
                 row.querySelector('.recipe-item-name').innerText = r.name || 'Untitled';
                 row.querySelector('.recipe-item-info').onclick = function() { applyRecipe(r.id); };
@@ -5415,6 +5602,8 @@ var BA_STYLES = [
                     if (pending) { deleteRecipe(r.id); }
                     else { _recipePendingDelete = r.id; renderRecipeList(); }
                 };
+                var scl = row.querySelector('.recipe-item-scale');
+                if (scl) scl.onclick = function(e) { e.stopPropagation(); applyRecipe(r.id); openScale(true); };
                 var exp = row.querySelector('.recipe-item-exp');
                 if (exp) exp.onclick = function(e) { e.stopPropagation(); exportRecipe(r.id); };
                 var keep = row.querySelector('.recipe-item-cancel');
@@ -8029,6 +8218,35 @@ var BA_STYLES = [
         </div>
     </div>
 
+    <!-- Scale a recipe to a new batch size -->
+    <div id="scale-overlay" class="recipe-overlay" style="z-index:1010;" onkeydown="if (event.key === 'Escape') closeScale()">
+        <div class="modal-box recipe-modal" style="max-width:480px;">
+            <div class="recipe-kicker">Scale Recipe</div>
+            <div class="recipe-heading" id="sc-heading">Recipe</div>
+            <div class="sc-intro">The same beer from a different volume of ingredients: grain percentages stay the same and every hop is re-weighed so its IBU stays the same at the new volume, boil length and large-batch utilization.</div>
+            <div class="ya-form">
+                <div class="ya-row">
+                    <div><label for="sc-old">Current batch</label><input type="number" id="sc-old" step="any" oninput="scalePreview()"></div>
+                    <div><label>Unit</label><div class="sc-unit-fixed" id="sc-old-unit">GAL</div></div>
+                </div>
+                <div class="ya-row">
+                    <div><label for="sc-new">New batch</label><input type="number" id="sc-new" step="any" placeholder="e.g. 5.65" oninput="scalePreview()"></div>
+                    <div><label for="sc-unit">Unit</label><select id="sc-unit" onchange="scalePreview()"><option value="GAL">GAL</option><option value="BBL">BBL</option><option value="LIT">L</option></select></div>
+                </div>
+                <div class="ya-row">
+                    <div><label for="sc-boil">Boil length (min)</label><input type="number" id="sc-boil" step="1" min="1" oninput="scalePreview()"></div>
+                    <div><label for="sc-eff">New efficiency % <span class="sc-opt">(blank = same, now <span id="sc-eff-old"></span>)</span></label><input type="number" id="sc-eff" step="any" min="1" max="100" placeholder="same" oninput="scalePreview()"></div>
+                </div>
+            </div>
+            <div class="sc-preview" id="sc-preview"></div>
+            <div class="he-warn" id="sc-warn"></div>
+            <div class="recipe-modal-btns">
+                <button class="timer-btn" onclick="closeScale()" style="background:var(--surface2); color:var(--text-dim); border:1px solid var(--border2); min-width:90px; box-shadow:none;">CANCEL</button>
+                <button class="timer-btn" id="sc-apply" onclick="applyScaleFromDialog()" style="background:#27ae60; min-width:130px;" disabled>SCALE RECIPE</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Screenshot recipe import -->
     <div id="shot-overlay" class="recipe-overlay" role="dialog" aria-modal="true" aria-labelledby="shot-title">
         <div class="modal-box recipe-modal shot-modal" id="shot-box"><div id="shot-body"></div></div>
@@ -8094,6 +8312,7 @@ var BA_STYLES = [
                     </span>
                     <span></span>
                 </div>
+                <button type="button" class="recipe-btn" id="btn-scale" onclick="openScale()" style="margin-top:8px;" title="Make the same beer at a different batch size: the grain percentages and the IBU stay the same">Scale recipe to a new batch size&hellip;</button>
             </div>
             <div class="style-block" id="boil-len-block">
                 <label for="bd-boil-len">Boil length <span class="batch-why">changes the IBU; the Timer tab's boil timer follows it</span></label>
