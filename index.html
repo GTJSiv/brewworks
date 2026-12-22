@@ -2379,7 +2379,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '8.1';
+        var APP_VERSION = '8.2';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -3914,11 +3914,89 @@ var BA_STYLES = [
         // temperature while the mash runs. Everything typed in is added with innerText.
         // Dry-yeast rates in g per hectolitre: the same ones the Yeast Pitch tab uses (Fermentis guidance)
         var YEAST_G_HL = { ale: 65, lager: 95, hg: 110 };
-        var YEAST_STRAINS = ['SafAle US-05', 'SafAle S-04', 'SafAle S-33', 'SafAle BE-256', 'SafAle K-97', 'SafAle T-58', 'SafAle WB-06',
-                             'SafLager W-34/70', 'SafLager S-23', 'Lallemand Verdant IPA', 'Lallemand New England', 'Lallemand Nottingham',
-                             'Wyeast 1056 American Ale', 'Wyeast 1272 American Ale II', 'Wyeast 1318 London Ale III', 'Wyeast 1968 London ESB',
-                             'Wyeast 2124 Bohemian Lager', 'Wyeast 2206 Bavarian Lager', 'White Labs WLP001', 'White Labs WLP002', 'White Labs WLP029',
-                             'White Labs WLP830', 'Imperial A07 Flagship', 'Imperial A38 Juice', 'Imperial L13 Global', 'Fermentis AY-04'];
+        var YEAST_STRAINS = ['SafAle US-05', 'SafAle S-04', 'SafAle S-33', 'SafAle BE-256', 'SafAle K-97', 'SafAle T-58', 'SafAle WB-06', 'SafLager W-34/70', 'SafLager S-23', 'Lallemand Verdant IPA', 'Lallemand New England', 'Lallemand Nottingham', 'Wyeast 1056 American Ale', 'Wyeast 1272 American Ale II', 'Wyeast 1318 London Ale III', 'Wyeast 1968 London ESB', 'Wyeast 2124 Bohemian Lager', 'Wyeast 2206 Bavarian Lager', 'White Labs WLP001', 'White Labs WLP002', 'White Labs WLP029', 'White Labs WLP830', 'Imperial A07 Flagship', 'Imperial A38 Juice', 'Imperial L13 Global', 'Fermentis AY-04',
+            "AEB Fermoale", "AEB Fermoale AY3", "AEB Fermoale AY4", "AEB Fermolager Berlin",
+            "AEB Fermolager W", "AEB Weiss Arome+", "Fermentis SafSpirit HG-1", "Fermentis SafSpirit USW-6",
+            "Fermentis Safale SafBrew HA-18", "Fermentis Safcider", "Imperial A01 House", "Imperial A04 Barbarian",
+            "Imperial A05 Voyager", "Imperial A09 Pub", "Imperial A10 Darkness", "Imperial A13 Sovereign",
+            "Imperial A15 Independence", "Imperial A18 Joystick", "Imperial A20 Citrus", "Imperial A24 Dry Hop",
+            "Imperial A31 Tartan", "Imperial A34 Julius", "Imperial A37 POG", "Imperial A40 Bubbles",
+            "Imperial A43 Loki", "Imperial A44 Kveiking", "Imperial A62 Bell", "Imperial B44 Whiteout",
+            "Imperial B45 Gnome", "Imperial B48 Triple Double", "Imperial B51 Workhorse", "Imperial B53 Fish Finder",
+            "Imperial B56 Rustic", "Imperial B63 Monastic", "Imperial B64 Napoleon", "Imperial F08 Sour Batch Kidz",
+            "Imperial G01 Stefon", "Imperial G02 Kaiser", "Imperial G03 Dieter", "Imperial L02 Fest",
+            "Imperial L05 Cablecar", "Imperial L09 Que Bueno", "Imperial L11 Gateway", "Imperial L17 Harvest",
+            "Imperial L26 Pilgrimage", "Imperial L28 Urkel", "Imperial W15 Suburban Brett", "Lallemand Abbaye Belgian Ale",
+            "Lallemand Belle Saison", "Lallemand Cask and Bottle Conditioning CBC-1", "Lallemand Diamond Lager", "Lallemand Köln Kölsch Style Ale",
+            "Lallemand Lalvin 71B", "Lallemand Lalvin EC-1118", "Lallemand Lalvin ICV D47", "Lallemand Lalvin V1116",
+            "Lallemand London English-Style Ale", "Lallemand Munich Classic Wheat Beer", "Lallemand Sourvisiae", "Lallemand Voss Kveik Ale",
+            "Lallemand West Coast BRY-97", "Lallemand WildBrew Helveticus Pitch", "Lallemand WildBrew Philly Sour", "Lallemand WildBrew Wildbrew Sour Pitch",
+            "Lallemand Windsor Ale", "Omega OYL-001 Alt", "Omega OYL-002 American Wheat", "Omega OYL-003 London Ale",
+            "Omega OYL-004 West Coast Ale I", "Omega OYL-005 Irish Ale", "Omega OYL-006 British Ale I", "Omega OYL-007 British Ale II",
+            "Omega OYL-008 British Ale III", "Omega OYL-009 West Coast Ale II", "Omega OYL-010 British Ale IV", "Omega OYL-011 British Ale V",
+            "Omega OYL-012 Pacific NW Ale", "Omega OYL-013 British Ale VI", "Omega OYL-014 British Ale VII", "Omega OYL-015 Scottish Ale",
+            "Omega OYL-016 British Ale VIII", "Omega OYL-017 Kolsch I", "Omega OYL-018 Abbey Ale C", "Omega OYL-019 Belgian Ale D",
+            "Omega OYL-020 Belgian Ale R", "Omega OYL-021 Hefeweizen Ale I", "Omega OYL-022 Hefeweizen Ale II", "Omega OYL-023 Grand Cru",
+            "Omega OYL-024 Belgian Ale A", "Omega OYL-025 Bavarian Wheat", "Omega OYL-026 French Saison", "Omega OYL-027 Belgian Saison I",
+            "Omega OYL-028 Belgian Ale W", "Omega OYL-029 Belgian Wheat", "Omega OYL-030 Wit", "Omega OYL-032 East Coast Ale",
+            "Omega OYL-033 Jovaru Lithuanian Farmhouse", "Omega OYL-038 British Cask", "Omega OYL-039 Biere de Garde", "Omega OYL-040 Belgian Dark Ale A",
+            "Omega OYL-041 CL-50 Ale", "Omega OYL-042 Belgian Saison II", "Omega OYL-043 West Coast Ale III", "Omega OYL-044 Kolsch II",
+            "Omega OYL-045 New Jersey Ale", "Omega OYL-046 Belgian Ale O", "Omega OYL-048 British Ale XI", "Omega OYL-049 Belgian Ale DK",
+            "Omega OYL-050 West Coast Ale IV", "Omega OYL-052 DIPA Ale", "Omega OYL-057 HotHead Ale", "Omega OYL-061 Voss Kveik",
+            "Omega OYL-071 Lutra Kveik", "Omega OYL-091 Hornindal Kveik", "Omega OYL-100 Lager I", "Omega OYL-101 Pilsner I",
+            "Omega OYL-102 American Pilsner", "Omega OYL-103 American Lager", "Omega OYL-104 Danish Lager", "Omega OYL-105 West Coast Lager",
+            "Omega OYL-106 German Lager I", "Omega OYL-107 Oktoberfest", "Omega OYL-108 Pilsner II", "Omega OYL-109 German Lager II",
+            "Omega OYL-111 German Bock", "Omega OYL-113 Mexican Lager", "Omega OYL-114 Bayern Lager", "Omega OYL-200 Tropical IPA",
+            "Omega OYL-201 Brettanomyces Claussenii", "Omega OYL-202 Brettanomyces Bruxellensis", "Omega OYL-203 Brettanomyces Lambicus", "Omega OYL-210 Brett Blend #1 Where Da Funk?",
+            "Omega OYL-211 Brett Blend #2 Bit O' Funk", "Omega OYL-212 Brett Blend #3 Bring On Da Funk", "Omega OYL-217 C2C American Farmhouse", "Omega OYL-218 All the Bretts",
+            "Omega OYL-401 Sundew Ale", "Omega OYL-500 Saisonstein’s Monster", "Omega OYL-501 Gulo Ale", "Omega OYL-605 Lactobacillus Blend",
+            "Omega OYL090 Espe Kveik", "SafAle BE-134", "SafAle US-56", "SafLager S-189",
+            "White Labs Ringwood Ale: Strain 1187", "White Labs WLP003 German Ale II",
+            "White Labs WLP004 Irish Ale", "White Labs WLP005 British Ale", "White Labs WLP006 Bedford British", "White Labs WLP007 Dry English Ale",
+            "White Labs WLP008 East Coast Ale", "White Labs WLP009 Australian Ale", "White Labs WLP011 European Ale", "White Labs WLP013 London Ale",
+            "White Labs WLP017 Whitbread Ale", "White Labs WLP022 Essex Ale", "White Labs WLP023 Burton Ale", "White Labs WLP025 Southwold Ale",
+            "White Labs WLP026 Premium Bitter Ale", "White Labs WLP028 Edinburgh Scottish Ale", "White Labs WLP033 Klassic Ale",
+            "White Labs WLP036 Dusseldorf Alt", "White Labs WLP037 Yorkshire Square Ale", "White Labs WLP038 Manchester Ale", "White Labs WLP039 East Midlands Ale",
+            "White Labs WLP041 Pacific Ale", "White Labs WLP045 Scotch Whiskey", "White Labs WLP050 Tennessee Whiskey", "White Labs WLP051 California Ale V",
+            "White Labs WLP060 American Ale Blend", "White Labs WLP065 American Whiskey", "White Labs WLP066 London Fog Ale", "White Labs WLP067 Coastal Haze Ale Blend",
+            "White Labs WLP070 Bourbon", "White Labs WLP072 French Ale", "White Labs WLP073 Artisanal Country Ale", "White Labs WLP075 Hansen Ale Blend",
+            "White Labs WLP076 Old Sonoma Ale", "White Labs WLP078 Neutral Grain", "White Labs WLP080 Cream Ale Blend", "White Labs WLP085 English Ale Blend",
+            "White Labs WLP090 San Diego Super", "White Labs WLP095 Burlington Ale", "White Labs WLP099 Super High Gravity Ale", "White Labs WLP1983 Charlie",
+            "White Labs WLP200 Best Of Both Worlds", "White Labs WLP300 Hefeweizen Ale", "White Labs WLP320 American Hefeweizen Ale", "White Labs WLP351 Bavarian Weizen",
+            "White Labs WLP380 Hefeweizen IV Ale", "White Labs WLP400 Belgian Wit Ale", "White Labs WLP4044 Hazy Daze", "White Labs WLP410 Belgian Wit II Ale",
+            "White Labs WLP500 Monastary Ale", "White Labs WLP510 Belgian Bastogne Ale", "White Labs WLP515 Antwerp Ale", "White Labs WLP518 Opshaug Kveik Ale",
+            "White Labs WLP519 Stranda Kveik Ale", "White Labs WLP520 Sigmund Kveik Ale", "White Labs WLP521 Hornindal Kveik Ale", "White Labs WLP530 Abbey Ale",
+            "White Labs WLP540 Abbey IV Ale", "White Labs WLP545 Belgian Strong Ale", "White Labs WLP546 Marañón Canyon Wild Cacao", "White Labs WLP550 Belgian Ale",
+            "White Labs WLP564 Leeuwenhoek Saison Blend", "White Labs WLP565 Belgian Saison I", "White Labs WLP566 Belgian Saison II", "White Labs WLP568 Belgian Style Saison Blend",
+            "White Labs WLP570 Belgian Golden Ale", "White Labs WLP575 Belgian Style Ale Blend", "White Labs WLP585 Belgian Saison III", "White Labs WLP590 French Saison Ale",
+            "White Labs WLP603 Torulaspora delbrueckii", "White Labs WLP611 New Nordic Ale", "White Labs WLP630 Berliner Weisse Blend", "White Labs WLP640 Brettanomyces Anomalus",
+            "White Labs WLP644 Saccharomyces \"Bruxellensis\" Trois", "White Labs WLP645 Brettanomyces Claussenii", "White Labs WLP648 Brettanomyces Bruxellensis Trois Vrai", "White Labs WLP650 Brettanomyces Bruxellensis",
+            "White Labs WLP653 Brettanomyces Lambicus", "White Labs WLP655 Belgian Sour Mix 1", "White Labs WLP665 Flemish Ale Blend", "White Labs WLP670 American Farmhouse Blend",
+            "White Labs WLP672 Lactobacillus Brevis", "White Labs WLP677 Lactobacillus Delbrueckii Bacteria", "White Labs WLP705 Sake #7", "White Labs WLP709 Sake #9",
+            "White Labs WLP715 Champagne", "White Labs WLP720 Sweet Mead/Wine", "White Labs WLP775 English Cider", "White Labs WLP800 Pilsner Lager",
+            "White Labs WLP802 Czech Budejovice Lager", "White Labs WLP810 San Francisco Lager", "White Labs WLP815 Belgian Lager", "White Labs WLP820 Oktoberfest/Märzen Lager", "White Labs WLP833 German Bock Lager", "White Labs WLP835 German Lager X", "White Labs WLP838 Southern German Lager",
+            "White Labs WLP840 American Lager", "White Labs WLP850 Copenhagen Lager", "White Labs WLP860 Munich Helles", "White Labs WLP862 Cry Havoc",
+            "White Labs WLP885 Zurich Lager", "White Labs WLP920 Old Bavarian Lager", "White Labs WLP925 HP Lager", "White Labs WLP940 Mexican Lager",
+            "Wyeast 1007 German Ale", "Wyeast 1010 American Wheat", "Wyeast 1026 British Cask Ale", "Wyeast 1028 London Ale",
+            "Wyeast 1084 Irish Ale", "Wyeast 1098 British Ale", "Wyeast 1099 Whitbread Ale", "Wyeast 1187 Ringwood Ale",
+            "Wyeast 1214 Belgian Ale", "Wyeast 1217 Private Collection West Coast IPA", "Wyeast 1275 Thames Valley Ale", "Wyeast 1332 Northwest Ale",
+            "Wyeast 1335 British Ale", "Wyeast 1338 European Ale", "Wyeast 1388 Belgian Strong Ale", "Wyeast 1450 Denny's Favorite 50",
+            "Wyeast 1469 West Yorkshire", "Wyeast 1581 Belgian Stout", "Wyeast 1728 Scottish Ale", "Wyeast 1762 Belgian Abby Ale II",
+            "Wyeast 1764 Rogue Pacman", "Wyeast 1768 English Special Bitter", "Wyeast 1882 Thames Valley II", "Wyeast 1945 NB NeoBritannia",
+            "Wyeast 2000 Budvar Lager", "Wyeast 2001 Urquell Lager", "Wyeast 2001-PC Pilsner Urquell H-Strain", "Wyeast 2002-PC Gambrinus Style Lager",
+            "Wyeast 2007 Pilsen Lager", "Wyeast 2035 American Lager", "Wyeast 2042 Danish Lager", "Wyeast 2105 Rocky Mountain Lager",
+            "Wyeast 2112 California Lager", "Wyeast 2247 European Lager", "Wyeast 2252 Rasenmäher Lager", "Wyeast 2272 North American Lager",
+            "Wyeast 2278 Czech Pils", "Wyeast 2308 Munich Lager", "Wyeast 2352 Munich Lager II", "Wyeast 2487 Hella Bock",
+            "Wyeast 2565 Kölsch", "Wyeast 2575 Kölsch II", "Wyeast 2633 Octoberfest Lager Blend", "Wyeast 2782 Staro Prague Lager",
+            "Wyeast 3031-PC Saison-Brett Blend", "Wyeast 3056 Bavarian Wheat", "Wyeast 3068 Weihenstephan Weizen", "Wyeast 3191 Berliner Weisse Blend",
+            "Wyeast 3278 Belgian Lambic Blend", "Wyeast 3333 German Wheat", "Wyeast 3463 Forbidden Fruit", "Wyeast 3522 Belgian Ardennes",
+            "Wyeast 3538 Leuven Pale Ale", "Wyeast 3638 Bavarian Wheat", "Wyeast 3655 Belgian Schelde", "Wyeast 3711 French Saison",
+            "Wyeast 3724 Belgian Saison", "Wyeast 3725 Bier de Garde", "Wyeast 3726 Farmhouse Ale", "Wyeast 3739 Flanders Golden Ale",
+            "Wyeast 3763 Roeselare Ale Blend", "Wyeast 3787 Trappist High Gravity", "Wyeast 3789 Trappist Blend", "Wyeast 3822 Belgian Dark Ale",
+            "Wyeast 3864 Canadian/Belgian Ale", "Wyeast 3942 Belgian Wheat", "Wyeast 3944 Belgian Witbier", "Wyeast 4184 Sweet Mead",
+            "Wyeast 4632 Dry Mead", "Wyeast 4766 Cider", "Wyeast 5112 Brettanomyces bruxellensis", "Wyeast 5151-PC Brettanomyces Claussenii",
+            "Wyeast 5223-PC Lactobacillus brevis", "Wyeast 5335 Lactobacillus", "Wyeast 5526 Brettanomyces lambicus", "Wyeast 5733 Pediococcus",
+            "Wyeast WY4134 Sake"];
 
         // Lager styles and high-gravity worts need more yeast; pick the starting point from the recipe
         function yeastTypeGuess() {
@@ -4487,7 +4565,44 @@ var BA_STYLES = [
             { n: 'Rice Hulls', p: 0, l: 0 },
             { n: 'Dry Malt Extract', p: 44, ex: true, l: 8 }, { n: 'Liquid Malt Extract', p: 36, ex: true, l: 8 },
             { n: 'Corn Sugar (Dextrose)', p: 46, ex: true, l: 0 }, { n: 'Table Sugar', p: 46, ex: true, l: 0 },
-            { n: 'Honey', p: 35, ex: true, l: 1 }, { n: 'Lactose', p: 41, ex: true, l: 0 }
+            { n: 'Honey', p: 35, ex: true, l: 1 }, { n: 'Lactose', p: 41, ex: true, l: 0 },
+            { n: "Abbey Malt", p: 37, l: 17 }, { n: "Amber Malt", p: 32, l: 27 }, { n: "Aromatic Malt", p: 35, l: 20 },
+            { n: "Basic Barley Malt", p: 37, l: 1 }, { n: "Brown Malt", p: 32, l: 65 }, { n: "Buckwheat Malt", p: 32, l: 2 },
+            { n: "CaraAmber", p: 34, l: 23 }, { n: "CaraAroma", p: 33, l: 132 }, { n: "CaraBelge", p: 34, l: 13 },
+            { n: "CaraBohemian", p: 33, l: 75 }, { n: "CaraFa I", p: 28, l: 340 }, { n: "CaraFa II", p: 28, l: 425 },
+            { n: "CaraFa III", p: 25, l: 525 }, { n: "CaraFa Special I", p: 28, l: 338 }, { n: "CaraFa Special II", p: 28, l: 425 },
+            { n: "CaraFa Special III", p: 25, l: 509 }, { n: "CaraGold", p: 34, l: 46 }, { n: "CaraHell", p: 34, l: 18 },
+            { n: "Caramel/Crystal Malt 10L", p: 34, l: 10 }, { n: "Caramel/Crystal Malt 140L", p: 33, l: 140 }, { n: "Caramel/Crystal Malt 150L", p: 33, l: 150 },
+            { n: "Caramel/Crystal Malt 15L", p: 34, l: 15 }, { n: "Caramel/Crystal Malt 30L", p: 34, l: 30 }, { n: "Caramel/Crystal Malt 45L", p: 34, l: 45 },
+            { n: "Caramel/Crystal Malt 50L", p: 34, l: 50 }, { n: "Caramel/Crystal Malt 55L", p: 34, l: 55 }, { n: "Caramel/Crystal Malt 70L", p: 33, l: 70 },
+            { n: "Caramel/Crystal Malt 75L", p: 33, l: 75 }, { n: "Caramel/Crystal Malt 90L", p: 33, l: 90 }, { n: "CaraMunich I", p: 34, l: 39 },
+            { n: "CaraMunich II", p: 34, l: 46 }, { n: "CaraMunich III", p: 34, l: 57 }, { n: "CaraRed", p: 34, l: 19 },
+            { n: "CaraRye", p: 33, l: 75 }, { n: "CaraVienne", p: 34, l: 20 }, { n: "CaraWheat", p: 34, l: 46 },
+            { n: "Chit Malt", p: 35, l: 1 }, { n: "Coffee Malt", p: 30, l: 150 }, { n: "Cookie Malt", p: 34, l: 23 },
+            { n: "Dark Chocolate Malt", p: 28, l: 420 }, { n: "Dark Wheat Malt", p: 37, l: 7 }, { n: "Debittered Black Malt", p: 25, l: 550 },
+            { n: "Diastatic Malt", p: 35, l: 2 }, { n: "Diastatic Wheat Malt", p: 35, l: 2 }, { n: "Extra Pale Ale Malt", p: 37, l: 2 },
+            { n: "Flaked Quinoa", p: 30, l: 1 }, { n: "Flaked Rye", p: 34, l: 2 }, { n: "Flaked Spelt", p: 34, l: 2 },
+            { n: "Golden Naked Oats", p: 33, l: 9 }, { n: "Light Coffee Malt", p: 30, l: 95 }, { n: "Maize", p: 37, l: 2 },
+            { n: "Mild Ale Malt", p: 37, l: 5 }, { n: "Millet Malt", p: 32, l: 4 }, { n: "Munich Dark Malt", p: 37, l: 10 },
+            { n: "Munich Light Malt", p: 37, l: 10 }, { n: "Oat Malt", p: 33, l: 2 }, { n: "Pale Ale Malt", p: 37, l: 3 },
+            { n: "Pale Chocolate", p: 28, l: 207 }, { n: "Pale Wheat Malt", p: 37, l: 2 }, { n: "Peated Malt", p: 37, l: 3 },
+            { n: "Pilsner Light Malt", p: 37, l: 2 }, { n: "Roasted Millet Malt", p: 32, l: 105 }, { n: "Roasted Rye Malt", p: 28, l: 240 },
+            { n: "Roasted Wheat Malt", p: 25, l: 524 }, { n: "Spelt Malt", p: 37, l: 2 }, { n: "Stout Malt", p: 36, l: 2 },
+            { n: "Toffee Malt", p: 34, l: 5 }, { n: "Torrified Barley Malt", p: 33, l: 2 }, { n: "Torrified Oats", p: 33, l: 3 },
+            { n: "Torrified Wheat Malt", p: 36, l: 2 }, { n: "Triticale Malt", p: 36, l: 3 }, { n: "Unmalted Barley", p: 32, l: 2 },
+            { n: "Unmalted Oat", p: 33, l: 3 }, { n: "Unmalted Rye", p: 34, l: 3 }, { n: "Unmalted Spelt", p: 36, l: 2 },
+            { n: "Unmalted Wheat", p: 36, l: 2 }, { n: "Whisky Malt", p: 37, l: 2 }, { n: "Camomille", p: 0, l: 0, ex: true },
+            { n: "Cardamom", p: 0, l: 0, ex: true }, { n: "Chili", p: 0, l: 0, ex: true }, { n: "Cinnamon", p: 0, l: 0, ex: true },
+            { n: "Clove", p: 0, l: 0, ex: true }, { n: "Cocoa", p: 0, l: 0, ex: true }, { n: "Coconut", p: 0, l: 0, ex: true },
+            { n: "Coffee", p: 0, l: 0, ex: true }, { n: "Coriander", p: 0, l: 0, ex: true }, { n: "Fennel", p: 0, l: 0, ex: true },
+            { n: "Ginger", p: 0, l: 0, ex: true }, { n: "Jasmine", p: 0, l: 0, ex: true }, { n: "Juniper", p: 0, l: 0, ex: true },
+            { n: "Lemongrass", p: 0, l: 0, ex: true }, { n: "Oak Chip", p: 0, l: 0, ex: true }, { n: "Orange Peel", p: 0, l: 0, ex: true },
+            { n: "Star Anis", p: 0, l: 0, ex: true }, { n: "Vanilla", p: 0, l: 0, ex: true }, { n: "Whisky", p: 0, l: 0, ex: true },
+            { n: "Agave Nectar", p: 35, l: 2, ex: true }, { n: "Brown Sugar", p: 46, l: 15, ex: true }, { n: "Candi Sugar", p: 46, l: 60, ex: true },
+            { n: "Candi Syrup", p: 32, l: 80, ex: true }, { n: "Cane Sugar", p: 46, l: 8, ex: true }, { n: "Caramel", p: 35, l: 45, ex: true },
+            { n: "Corn Syrup", p: 37, l: 1, ex: true }, { n: "Maltodextrin", p: 40, l: 3, ex: true }, { n: "Maple Syrup", p: 31, l: 35, ex: true },
+            { n: "Molasses", p: 36, l: 80, ex: true }, { n: "Rice Syrup", p: 32, l: 1, ex: true }, { n: "Sorghum Syrup", p: 36, l: 2, ex: true },
+            { n: "Turbinado", p: 44, l: 10, ex: true }
         ];
         var MALT_BY_NAME = {};
         MALT_LIST.forEach(function(m) { MALT_BY_NAME[m.n.toLowerCase()] = m; });
@@ -4950,6 +5065,509 @@ var BA_STYLES = [
             'Ahtanum': ['A', 'Citrus, floral', 'Cascade,Amarillo'],
             'Cashmere': ['D', 'Melon, lime, peach', 'Cascade,Citra']
         };
+        // ---- Fermentable and yeast reference data -----------------------------------------------------------
+        // Adapted from Beer Analytics (https://www.beer-analytics.com/) by Christian Scheb, licensed CC BY-SA 4.0
+        // (https://creativecommons.org/licenses/by-sa/4.0/); the FERM_SITE and YEAST_SITE blocks are shared under the
+        // same license. Changes: selected fields, names matched to this app's, temperatures in F, fruit left out,
+        // fermentables and spices used in fewer than 25 recipes left out, yeasts of seven makers only.
+        // The site lists no potential (PPG): for grains it added, the app's PPG is an estimate for that kind of grain.
+        // FERM_SITE: [page, kind, colour low, colour high, typical % of the grain bill, PPG is an estimate]
+        var FERM_SITE = {
+            "Liquid Malt Extract": ["/fermentables/extract/malt-extract/", "Malt extract", 2.0, 30.0, 70.0, 0],
+            "Abbey Malt": ["/fermentables/grain/abbey-malt/", "Toasted grain", 17.0, 23.0, 7.1, 1],
+            "Acidulated Malt": ["/fermentables/grain/acidulated-malt/", "Adjunct Malt grain", 2.0, 3.0, 2.9, 0],
+            "Amber Malt": ["/fermentables/grain/amber-malt/", "Toasted grain", 5.0, 51.0, 7.0, 1],
+            "Aromatic Malt": ["/fermentables/grain/aromatic-malt/", "Toasted grain", 15.0, 38.0, 4.4, 1],
+            "Basic Barley Malt": ["/fermentables/grain/basic-barley-malt/", "Base Malt grain", 1.0, 20.0, 70.6, 1],
+            "Biscuit": ["/fermentables/grain/biscuit-malt/", "Toasted grain", 18.0, 29.0, 5.0, 0],
+            "Black Patent": ["/fermentables/grain/black-malt/", "Roasted grain", 188.0, 660.0, 2.8, 0],
+            "Brown Malt": ["/fermentables/grain/brown-malt/", "Roasted grain", 25.0, 190.0, 6.1, 1],
+            "Buckwheat Malt": ["/fermentables/grain/buckwheat-malt/", "Other Malt grain", 2.0, 42.0, 12.5, 1],
+            "CaraAmber": ["/fermentables/grain/caraamber/", "Caramel/Crystal Malt grain", 19.0, 36.0, 6.7, 1],
+            "CaraAroma": ["/fermentables/grain/caraaroma/", "Caramel/Crystal Malt grain", 19.0, 178.0, 4.1, 1],
+            "CaraBelge": ["/fermentables/grain/carabelge/", "Caramel/Crystal Malt grain", 12.0, 18.0, 6.8, 1],
+            "CaraBohemian": ["/fermentables/grain/carabohemian/", "Caramel/Crystal Malt grain", 68.0, 102.0, 5.3, 1],
+            "CaraFa I": ["/fermentables/grain/carafa-i/", "Roasted grain", 237.0, 488.0, 2.9, 1],
+            "CaraFa II": ["/fermentables/grain/carafa-ii/", "Roasted grain", 307.0, 432.0, 2.9, 1],
+            "CaraFa III": ["/fermentables/grain/carafa-iii/", "Roasted grain", 388.0, 535.0, 3.1, 1],
+            "CaraFa Special I": ["/fermentables/grain/carafa-special-i/", "Roasted grain", 237.0, 457.0, 2.7, 1],
+            "CaraFa Special II": ["/fermentables/grain/carafa-special-ii/", "Roasted grain", 307.0, 584.0, 2.8, 1],
+            "CaraFa Special III": ["/fermentables/grain/carafa-special-iii/", "Roasted grain", 348.0, 711.0, 3.0, 1],
+            "CaraGold": ["/fermentables/grain/caragold/", "Caramel/Crystal Malt grain", 5.0, 61.0, 5.9, 1],
+            "CaraHell": ["/fermentables/grain/carahell/", "Caramel/Crystal Malt grain", 6.0, 94.0, 6.2, 1],
+            "Caramel/Crystal Malt 10L": ["/fermentables/grain/caramel-crystal-malt-10l/", "Caramel/Crystal Malt grain", 8.0, 51.0, 6.2, 1],
+            "Crystal 120L": ["/fermentables/grain/caramel-crystal-malt-120l/", "Caramel/Crystal Malt grain", 75.0, 220.0, 4.1, 0],
+            "Caramel/Crystal Malt 140L": ["/fermentables/grain/caramel-crystal-malt-140l/", "Caramel/Crystal Malt grain", 76.0, 150.0, 4.8, 1],
+            "Caramel/Crystal Malt 150L": ["/fermentables/grain/caramel-crystal-malt-150l/", "Caramel/Crystal Malt grain", 57.0, 179.0, 4.8, 1],
+            "Caramel/Crystal Malt 15L": ["/fermentables/grain/caramel-crystal-malt-15l/", "Caramel/Crystal Malt grain", 12.0, 18.0, 6.1, 1],
+            "Crystal 20L": ["/fermentables/grain/caramel-crystal-malt-20l/", "Caramel/Crystal Malt grain", 15.0, 22.0, 6.2, 0],
+            "Caramel/Crystal Malt 30L": ["/fermentables/grain/caramel-crystal-malt-30l/", "Caramel/Crystal Malt grain", 4.0, 60.0, 5.9, 1],
+            "Crystal 40L": ["/fermentables/grain/caramel-crystal-malt-40l/", "Caramel/Crystal Malt grain", 24.0, 46.0, 5.7, 0],
+            "Caramel/Crystal Malt 45L": ["/fermentables/grain/caramel-crystal-malt-45l/", "Caramel/Crystal Malt grain", 42.0, 45.0, 5.1, 1],
+            "Caramel/Crystal Malt 50L": ["/fermentables/grain/caramel-crystal-malt-50l/", "Caramel/Crystal Malt grain", 19.0, 68.0, 6.0, 1],
+            "Caramel/Crystal Malt 55L": ["/fermentables/grain/caramel-crystal-malt-55l/", "Caramel/Crystal Malt grain", 41.0, 55.0, 5.9, 1],
+            "Crystal 60L": ["/fermentables/grain/caramel-crystal-malt-60l/", "Caramel/Crystal Malt grain", 40.0, 67.0, 6.0, 0],
+            "Caramel/Crystal Malt 70L": ["/fermentables/grain/caramel-crystal-malt-70l/", "Caramel/Crystal Malt grain", 70.0, 75.0, 5.6, 1],
+            "Caramel/Crystal Malt 75L": ["/fermentables/grain/caramel-crystal-malt-75l/", "Caramel/Crystal Malt grain", 56.0, 75.0, 5.6, 1],
+            "Crystal 80L": ["/fermentables/grain/caramel-crystal-malt-80l/", "Caramel/Crystal Malt grain", 60.0, 80.0, 5.3, 0],
+            "Caramel/Crystal Malt 90L": ["/fermentables/grain/caramel-crystal-malt-90l/", "Caramel/Crystal Malt grain", 89.0, 90.0, 5.0, 1],
+            "CaraMunich I": ["/fermentables/grain/caramunich-i/", "Caramel/Crystal Malt grain", 31.0, 60.0, 5.4, 1],
+            "CaraMunich II": ["/fermentables/grain/caramunich-ii/", "Caramel/Crystal Malt grain", 45.0, 63.0, 5.6, 1],
+            "CaraMunich III": ["/fermentables/grain/caramunich-iii/", "Caramel/Crystal Malt grain", 53.0, 71.0, 5.4, 1],
+            "Carapils / Dextrin": ["/fermentables/grain/carapils-carafoam/", "Caramel/Crystal Malt grain", 1.0, 14.0, 5.1, 0],
+            "CaraRed": ["/fermentables/grain/carared/", "Caramel/Crystal Malt grain", 16.0, 25.0, 7.1, 1],
+            "CaraRye": ["/fermentables/grain/cararye/", "Caramel/Crystal Malt grain", 26.0, 110.0, 5.1, 1],
+            "CaraVienne": ["/fermentables/grain/caravienne/", "Caramel/Crystal Malt grain", 15.0, 22.0, 5.3, 1],
+            "CaraWheat": ["/fermentables/grain/carawheat/", "Caramel/Crystal Malt grain", 5.0, 63.0, 5.6, 1],
+            "Chit Malt": ["/fermentables/grain/chit-malt/", "Adjunct Malt grain", 1.0, 2.0, 5.9, 1],
+            "Chocolate Malt": ["/fermentables/grain/chocolate-malt/", "Roasted grain", 160.0, 500.0, 3.9, 0],
+            "Coffee Malt": ["/fermentables/grain/coffee-malt/", "Roasted grain", 150.0, 230.0, 3.9, 1],
+            "Cookie Malt": ["/fermentables/grain/cookie-malt/", "Toasted grain", 10.0, 30.0, 6.5, 1],
+            "Dark Chocolate Malt": ["/fermentables/grain/dark-chocolate-malt/", "Roasted grain", 311.0, 660.0, null, 1],
+            "Dark Wheat Malt": ["/fermentables/grain/dark-wheat-malt/", "Base Malt grain", 6.0, 9.0, 10.6, 1],
+            "Debittered Black Malt": ["/fermentables/grain/debittered-black-malt/", "Roasted grain", 511.0, 566.0, 2.6, 1],
+            "Diastatic Malt": ["/fermentables/grain/diastatic-malt/", "Adjunct Malt grain", 2.0, 3.0, 10.2, 1],
+            "Diastatic Wheat Malt": ["/fermentables/grain/diastatic-wheat-malt/", "Adjunct Malt grain", 1.0, 2.0, 10.5, 1],
+            "Extra Pale Ale Malt": ["/fermentables/grain/extra-pale-ale-malt/", "Base Malt grain", 2.0, 3.0, 74.3, 1],
+            "Flaked Barley": ["/fermentables/grain/flaked-barley/", "Unmalted Adjunct grain", 1.0, 2.0, 6.3, 0],
+            "Flaked Corn": ["/fermentables/grain/flaked-corn/", "Unmalted Adjunct grain", 1.0, 2.0, 12.1, 0],
+            "Flaked Oats": ["/fermentables/grain/flaked-oats/", "Unmalted Adjunct grain", 1.0, 2.0, 7.7, 0],
+            "Flaked Quinoa": ["/fermentables/grain/flaked-quinoa/", "Unmalted Adjunct grain", 1.0, 31.0, 6.3, 1],
+            "Flaked Rice": ["/fermentables/grain/flaked-rice/", "Unmalted Adjunct grain", 1.0, 1.0, 11.4, 0],
+            "Flaked Rye": ["/fermentables/grain/flaked-rye/", "Unmalted Adjunct grain", 2.0, 4.0, 7.2, 1],
+            "Flaked Spelt": ["/fermentables/grain/flaked-spelt/", "Unmalted Adjunct grain", 1.0, 5.0, 9.4, 1],
+            "Flaked Wheat": ["/fermentables/grain/flaked-wheat/", "Unmalted Adjunct grain", 2.0, 2.0, 7.9, 0],
+            "Golden Naked Oats": ["/fermentables/grain/golden-naked-oats/", "Caramel/Crystal Malt grain", 1.0, 10.0, 7.1, 1],
+            "Golden Promise": ["/fermentables/grain/golden-promise-malt/", "Base Malt grain", 2.0, 3.0, 64.9, 0],
+            "Honey Malt": ["/fermentables/grain/honey-malt/", "Toasted grain", 19.0, 25.0, 4.8, 0],
+            "Light Coffee Malt": ["/fermentables/grain/light-coffee-malt/", "Roasted grain", 90.0, 250.0, 4.2, 1],
+            "Maize": ["/fermentables/grain/maize/", "Unmalted Adjunct grain", 1.0, 4.0, 14.3, 1],
+            "Maris Otter": ["/fermentables/grain/maris-otter-malt/", "Base Malt grain", 2.0, 4.0, 71.8, 0],
+            "Melanoidin": ["/fermentables/grain/melanoidin-malt/", "Toasted grain", 12.0, 36.0, 4.7, 0],
+            "Mild Ale Malt": ["/fermentables/grain/mild-ale-malt/", "Base Malt grain", 3.0, 5.0, 37.5, 1],
+            "Millet Malt": ["/fermentables/grain/millet-malt/", "Other Malt grain", 1.0, 120.0, 41.2, 1],
+            "Munich Dark Malt": ["/fermentables/grain/munich-dark-malt/", "Base Malt grain", 7.0, 32.0, 11.1, 1],
+            "Munich Light Malt": ["/fermentables/grain/munich-light-malt/", "Base Malt grain", 5.0, 10.0, 10.5, 1],
+            "Munich Malt": ["/fermentables/grain/munich-malt/", "Base Malt grain", 5.0, 56.0, 11.2, 0],
+            "Oat Malt": ["/fermentables/grain/oat-malt/", "Other Malt grain", 1.0, 5.0, 8.9, 1],
+            "Pale Ale Malt": ["/fermentables/grain/pale-ale-malt/", "Base Malt grain", 1.0, 6.0, 73.4, 1],
+            "Pale Chocolate": ["/fermentables/grain/pale-chocolate/", "Roasted grain", 151.0, 361.0, 3.5, 1],
+            "Pale Wheat Malt": ["/fermentables/grain/pale-wheat-malt/", "Base Malt grain", 2.0, 4.0, 14.3, 1],
+            "Peated Malt": ["/fermentables/grain/peated-malt/", "Base Malt grain", 1.0, 3.0, 2.9, 1],
+            "Pilsner Light Malt": ["/fermentables/grain/pilsner-light-malt/", "Base Malt grain", 1.0, 2.0, 53.6, 1],
+            "Pilsner Malt": ["/fermentables/grain/pilsner-malt/", "Base Malt grain", 1.0, 2.0, 64.2, 0],
+            "Rice Hulls": ["/fermentables/grain/rice-hulls/", "Unmalted Adjunct grain", 1.0, 1.0, 4.3, 0],
+            "Roasted Barley": ["/fermentables/grain/roasted-barley-malt/", "Roasted grain", 222.0, 625.0, 3.5, 0],
+            "Roasted Millet Malt": ["/fermentables/grain/roasted-millet-malt/", "Roasted grain", 7.0, 300.0, 7.9, 1],
+            "Roasted Rye Malt": ["/fermentables/grain/roasted-rye-malt/", "Roasted grain", 181.0, 330.0, 3.7, 1],
+            "Roasted Wheat Malt": ["/fermentables/grain/roasted-wheat-malt/", "Roasted grain", 279.0, 550.0, 3.4, 1],
+            "Rye Malt": ["/fermentables/grain/rye-malt/", "Other Malt grain", 2.0, 10.0, 11.8, 0],
+            "Smoked Malt": ["/fermentables/grain/smoke-malt/", "Base Malt grain", 2.0, 9.0, 7.4, 0],
+            "Spelt Malt": ["/fermentables/grain/spelt-malt/", "Other Malt grain", 2.0, 5.0, 11.0, 1],
+            "Stout Malt": ["/fermentables/grain/stout-malt/", "Base Malt grain", 1.0, 4.0, 63.7, 1],
+            "Toffee Malt": ["/fermentables/grain/toffee-malt/", "Toasted grain", 4.0, 11.0, 5.0, 1],
+            "Torrified Barley Malt": ["/fermentables/grain/torrified-barley-malt/", "Unmalted Adjunct grain", 2.0, 2.0, 32.3, 1],
+            "Torrified Oats": ["/fermentables/grain/torrified-oats/", "Unmalted Adjunct grain", 1.0, 3.0, 8.3, 1],
+            "Torrified Wheat Malt": ["/fermentables/grain/torrified-wheat-malt/", "Unmalted Adjunct grain", 1.0, 2.0, 6.4, 1],
+            "Triticale Malt": ["/fermentables/grain/triticale-malt/", "Other Malt grain", 2.0, 6.0, 9.8, 1],
+            "Unmalted Barley": ["/fermentables/grain/unmalted-barley/", "Unmalted Adjunct grain", 1.0, 84.0, 8.5, 1],
+            "Unmalted Oat": ["/fermentables/grain/unmalted-oat/", "Unmalted Adjunct grain", 1.0, 3.0, 7.4, 1],
+            "Unmalted Rye": ["/fermentables/grain/unmalted-rye/", "Unmalted Adjunct grain", 2.0, 3.0, 9.7, 1],
+            "Unmalted Spelt": ["/fermentables/grain/unmalted-spelt/", "Unmalted Adjunct grain", 2.0, 13.0, 15.4, 1],
+            "Unmalted Wheat": ["/fermentables/grain/unmalted-wheat/", "Unmalted Adjunct grain", 1.0, 5.0, 11.8, 1],
+            "Vienna Malt": ["/fermentables/grain/vienna-malt/", "Base Malt grain", 3.0, 5.0, 15.0, 0],
+            "Wheat Malt": ["/fermentables/grain/wheat-malt/", "Base Malt grain", 1.0, 5.0, 12.9, 0],
+            "Whisky Malt": ["/fermentables/grain/whisky-malt/", "Base Malt grain", 1.0, 7.0, 21.8, 1],
+            "Camomille": ["/fermentables/spice_herb/camomille/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Cardamom": ["/fermentables/spice_herb/cardamom/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Chili": ["/fermentables/spice_herb/chili/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Cinnamon": ["/fermentables/spice_herb/cinnamon/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Clove": ["/fermentables/spice_herb/clove/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Cocoa": ["/fermentables/spice_herb/cocoa/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Coconut": ["/fermentables/spice_herb/coconut/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Coffee": ["/fermentables/spice_herb/coffee/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Coriander": ["/fermentables/spice_herb/coriander/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Fennel": ["/fermentables/spice_herb/fennel/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Ginger": ["/fermentables/spice_herb/ginger/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Jasmine": ["/fermentables/spice_herb/jasmine/", "Spice or herb (adds no fermentable sugar)", null, null, 20.0, 0],
+            "Juniper": ["/fermentables/spice_herb/juniper/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Lemongrass": ["/fermentables/spice_herb/lemongrass/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Oak Chip": ["/fermentables/spice_herb/oak-chip/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Orange Peel": ["/fermentables/spice_herb/orange-peel/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Star Anis": ["/fermentables/spice_herb/star-anis/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Vanilla": ["/fermentables/spice_herb/vanilla/", "Spice or herb (adds no fermentable sugar)", null, null, null, 0],
+            "Whisky": ["/fermentables/spice_herb/whisky/", "Spice or herb (adds no fermentable sugar)", null, null, 9.7, 0],
+            "Agave Nectar": ["/fermentables/sugar/agave-nectar/", "Sugar", 1.0, 40.0, 9.1, 1],
+            "Brown Sugar": ["/fermentables/sugar/brown-sugar/", "Sugar", 6.0, 50.0, 6.3, 1],
+            "Candi Sugar": ["/fermentables/sugar/candi-sugar/", "Sugar", 1.0, 275.0, 8.0, 1],
+            "Candi Syrup": ["/fermentables/sugar/candi-syrup/", "Sugar", 1.0, 180.0, 8.0, 1],
+            "Cane Sugar": ["/fermentables/sugar/cane-sugar/", "Sugar", 1.0, 8.0, 7.4, 1],
+            "Caramel": ["/fermentables/sugar/caramel/", "Sugar", 2.0, 225.0, 5.8, 1],
+            "Corn Sugar (Dextrose)": ["/fermentables/sugar/corn-sugar/", "Sugar", 1.0, 1.0, 6.9, 0],
+            "Corn Syrup": ["/fermentables/sugar/corn-syrup/", "Sugar", 1.0, 2.0, 9.1, 1],
+            "Honey": ["/fermentables/sugar/honey/", "Sugar", 1.0, 30.0, 9.1, 0],
+            "Lactose": ["/fermentables/sugar/lactose-milk-sugar/", "Sugar", 1.0, 1.0, null, 0],
+            "Maltodextrin": ["/fermentables/sugar/maltodextrin/", "Sugar", 1.0, 3.0, 4.3, 1],
+            "Maple Syrup": ["/fermentables/sugar/maple-syrup/", "Sugar", 26.0, 35.0, 7.1, 1],
+            "Molasses": ["/fermentables/sugar/molasses/", "Sugar", 31.0, 80.0, 4.1, 1],
+            "Rice Syrup": ["/fermentables/sugar/rice-syrup/", "Sugar", 1.0, 2.0, 15.9, 1],
+            "Sorghum Syrup": ["/fermentables/sugar/sorghum-syrup/", "Sugar", 1.0, 20.0, 61.5, 1],
+            "Table Sugar": ["/fermentables/sugar/sugar/", "Sugar", 1.0, 37.0, 7.1, 0],
+            "Turbinado": ["/fermentables/sugar/turbinado/", "Sugar", 8.0, 10.0, 6.1, 1]
+        };
+        // YEAST_SITE: [page, form, attenuation %, temperature F, flocculation, alcohol tolerance %, category]
+        var YEAST_SITE = {
+            "SafAle US-05": ["/yeasts/ale/fermentis-safale-american-ale-us-05/", "Dry", "81", "54-77", "Medium", "", "ale"],
+            "SafAle S-04": ["/yeasts/ale/fermentis-safale-english-ale-s-04/", "Dry", "75", "54-77", "High", "9.8", "ale"],
+            "White Labs WLP001": ["/yeasts/ale/white-labs-california-ale-wlp001/", "Liquid", "76.5", "68-73", "Medium", "", "ale"],
+            "Wyeast 1056 American Ale": ["/yeasts/ale/wyeast-american-ale-1056/", "Liquid", "75", "61-72", "Medium-low", "10", "ale"],
+            "SafLager W-34/70": ["/yeasts/lager/fermentis-saflager-german-lager-w-34-70/", "Dry", "83", "48-72", "High", "10.5", "lager"],
+            "Wyeast 1272 American Ale II": ["/yeasts/ale/wyeast-american-ale-ii-1272/", "Liquid", "74", "61-72", "High", "10", "ale"],
+            "Lallemand Nottingham": ["/yeasts/ale/lallemand-lalbrew-nottingham-ale/", "Dry", "80", "50-72", "High", "", "ale"],
+            "Wyeast 1318 London Ale III": ["/yeasts/ale/wyeast-london-ale-iii-1318/", "Liquid", "73", "64-73", "High", "10", "ale"],
+            "SafLager S-23": ["/yeasts/lager/fermentis-saflager-german-lager-s-23/", "Dry", "82", "48-72", "High", "10.5", "lager"],
+            "White Labs WLP002": ["/yeasts/ale/white-labs-english-ale-wlp002/", "Liquid", "66.5", "64-68", "Very-high", "", "ale"],
+            "SafAle T-58": ["/yeasts/ale/fermentis-safale-specialty-ale-t-58/", "Dry", "70", "54-77", "High", "11.5", "ale"],
+            "White Labs WLP007 Dry English Ale": ["/yeasts/ale/white-labs-dry-english-ale-wlp007/", "Liquid", "75", "64-70", "Medium-high", "", "ale"],
+            "SafAle WB-06": ["/yeasts/wheat/fermentis-safale-wheat-beer-wb-06/", "Dry", "86", "54-77", "Low", "10.5", "wheat"],
+            "SafAle S-33": ["/yeasts/ale/fermentis-safale-general-belgian-s-33/", "Dry", "70", "54-77", "High", "11.5", "ale"],
+            "White Labs WLP004 Irish Ale": ["/yeasts/ale/white-labs-irish-ale-wlp004/", "Liquid", "71.5", "64-68", "Medium-high", "", "ale"],
+            "Wyeast 3711 French Saison": ["/yeasts/ale/wyeast-french-saison-3711/", "Liquid", "80", "64-77", "Low", "12", "ale"],
+            "Wyeast 1968 London ESB": ["/yeasts/ale/wyeast-london-esb-ale-1968/", "Liquid", "69", "64-72", "Very-high", "10", "ale"],
+            "Wyeast 1084 Irish Ale": ["/yeasts/ale/wyeast-irish-ale-1084/", "Liquid", "73", "63-72", "Medium", "10", "ale"],
+            "Wyeast 3068 Weihenstephan Weizen": ["/yeasts/wheat/wyeast-weihenstephan-weizen-3068/", "Liquid", "75", "64-75", "Low", "10", "wheat"],
+            "Lallemand West Coast BRY-97": ["/yeasts/ale/lallemand-lalbrew-west-coast-bry-97/", "Dry", "75", "59-72", "High", "", "ale"],
+            "White Labs WLP013 London Ale": ["/yeasts/ale/white-labs-london-ale-wlp013/", "Liquid", "71", "66-72", "Medium", "", "ale"],
+            "Lallemand Belle Saison": ["/yeasts/ale/lallemand-lalbrew-belle-saison/", "Dry", "90", "59-95", "Low", "", "ale"],
+            "Wyeast 1728 Scottish Ale": ["/yeasts/ale/wyeast-scottish-ale-1728/", "Liquid", "71", "55-75", "High", "12", "ale"],
+            "Lallemand Voss Kveik Ale": ["/yeasts/ale/lallemand-lalbrew-voss-kveik-ale/", "Dry", "80", "77-104", "High", "", "ale"],
+            "Wyeast 1028 London Ale": ["/yeasts/ale/wyeast-london-ale-1028/", "Liquid", "75", "61-72", "Medium-low", "10", "ale"],
+            "White Labs WLP005 British Ale": ["/yeasts/ale/white-labs-british-ale-wlp005/", "Liquid", "70.5", "64-70", "High", "", "ale"],
+            "Wyeast 2112 California Lager": ["/yeasts/lager/wyeast-california-lager-2112/", "Liquid", "69", "57-68", "High", "9", "lager"],
+            "SafAle K-97": ["/yeasts/ale/fermentis-safale-german-ale-k-97/", "Dry", "81", "54-77", "High", "10.4", "ale"],
+            "White Labs WLP530 Abbey Ale": ["/yeasts/ale/white-labs-abbey-ale-wlp530/", "Liquid", "77.5", "66-72", "Medium-high", "", "ale"],
+            "White Labs WLP300 Hefeweizen Ale": ["/yeasts/wheat/white-labs-hefeweizen-ale-wlp300/", "Liquid", "74", "68-72", "Low", "", "wheat"],
+            "White Labs WLP400 Belgian Wit Ale": ["/yeasts/ale/white-labs-belgian-wit-ale-wlp400/", "Liquid", "76", "66-73", "Low", "", "ale"],
+            "Wyeast 1007 German Ale": ["/yeasts/ale/wyeast-german-ale-1007/", "Liquid", "75", "55-68", "Low", "11", "ale"],
+            "Lallemand Verdant IPA": ["/yeasts/ale/lallemand-lalbrew-verdant-ipa/", "Dry", "80", "64-73", "High", "", "ale"],
+            "White Labs WLP090 San Diego Super": ["/yeasts/ale/white-labs-san-diego-super-wlp090/", "Liquid", "79.5", "64-68", "Medium-high", "", "ale"],
+            "SafAle BE-256": ["/yeasts/ale/fermentis-safale-abbaye-be-256/", "Dry", "82", "54-77", "High", "11", "ale"],
+            "Lallemand Windsor Ale": ["/yeasts/ale/lallemand-lalbrew-windsor-ale/", "Dry", "70", "59-72", "Low", "", "ale"],
+            "Wyeast 3787 Trappist High Gravity": ["/yeasts/ale/wyeast-trappist-high-gravity-3787/", "Liquid", "76", "64-79", "Medium-high", "12", "ale"],
+            "Wyeast 3724 Belgian Saison": ["/yeasts/ale/wyeast-belgian-saison-3724/", "Liquid", "78", "70-95", "Low", "12", "ale"],
+            "White Labs WLP830": ["/yeasts/lager/white-labs-german-lager-wlp830/", "Liquid", "76.5", "50-55", "Medium", "", "lager"],
+            "Wyeast 3944 Belgian Witbier": ["/yeasts/ale/wyeast-belgian-witbier-3944/", "Liquid", "74", "63-75", "Medium-low", "12", "ale"],
+            "White Labs WLP029": ["/yeasts/ale/white-labs-german-ale-koelsch-wlp029/", "Liquid", "75", "64-70", "Medium", "", "ale"],
+            "White Labs WLP060 American Ale Blend": ["/yeasts/ale/white-labs-american-ale-blend-wlp060/", "Liquid", "76", "68-72", "Medium", "", "ale"],
+            "Wyeast 3522 Belgian Ardennes": ["/yeasts/ale/wyeast-belgian-ardennes-3522/", "Liquid", "74", "64-84", "High", "12", "ale"],
+            "White Labs WLP550 Belgian Ale": ["/yeasts/ale/white-labs-belgian-ale-wlp550/", "Liquid", "81.5", "68-79", "Medium", "", "ale"],
+            "Wyeast 1450 Denny's Favorite 50": ["/yeasts/ale/wyeast-dennys-favorite-50-1450/", "Liquid", "75", "61-70", "Low", "10", "ale"],
+            "Wyeast 1332 Northwest Ale": ["/yeasts/ale/wyeast-northwest-ale-1332/", "Liquid", "69", "64-75", "High", "10", "ale"],
+            "Lallemand New England": ["/yeasts/ale/lallemand-lalbrew-new-england/", "Dry", "75", "59-72", "Medium", "", "ale"],
+            "Wyeast 2124 Bohemian Lager": ["/yeasts/lager/wyeast-bohemian-lager-2124/", "Liquid", "75", "48-57", "Medium", "9", "lager"],
+            "Wyeast 1010 American Wheat": ["/yeasts/wheat/wyeast-american-wheat-1010/", "Liquid", "76", "57-73", "Low", "10", "wheat"],
+            "White Labs WLP028 Edinburgh Scottish Ale": ["/yeasts/ale/white-labs-edinburgh-scottish-ale-wlp028/", "Liquid", "72.5", "64-70", "Medium", "", "ale"],
+            "White Labs WLP565 Belgian Saison I": ["/yeasts/ale/white-labs-belgian-saison-i-wlp565/", "Liquid", "70", "68-75", "Medium", "", "ale"],
+            "White Labs WLP023 Burton Ale": ["/yeasts/ale/white-labs-burton-ale-wlp023/", "Liquid", "72", "68-73", "Medium", "", "ale"],
+            "Imperial A38 Juice": ["/yeasts/ale/imperial-yeast-juice-a38/", "Liquid", "74", "64-73", "Medium", "", "ale"],
+            "Wyeast 2206 Bavarian Lager": ["/yeasts/lager/wyeast-bavarian-lager-2206/", "Liquid", "75", "46-57", "Medium-high", "9", "lager"],
+            "White Labs WLP833 German Bock Lager": ["/yeasts/lager/white-labs-german-bock-lager-wlp833/", "Liquid", "73", "48-55", "Medium", "", "lager"],
+            "Wyeast 2565 Kölsch": ["/yeasts/ale/wyeast-koelsch-2565/", "Liquid", "75", "55-70", "Low", "10", "ale"],
+            "SafLager S-189": ["/yeasts/lager/fermentis-saflager-swiss-lager-s-189/", "Dry", "84", "48-72", "High", "10.5", "lager"],
+            "White Labs WLP051 California Ale V": ["/yeasts/ale/white-labs-california-ale-v-wlp051/", "Liquid", "72.5", "66-70", "Medium-high", "", "ale"],
+            "Wyeast 1098 British Ale": ["/yeasts/ale/wyeast-british-ale-1098/", "Liquid", "74", "64-72", "Medium-high", "10", "ale"],
+            "Omega OYL-061 Voss Kveik": ["/yeasts/ale/omega-yeast-labs-voss-kveik-oyl-061/", "Liquid", "79", "68-99", "Medium", "12", "ale"],
+            "Wyeast 2308 Munich Lager": ["/yeasts/lager/wyeast-munich-lager-2308/", "Liquid", "72", "48-55", "Medium", "9", "lager"],
+            "White Labs WLP008 East Coast Ale": ["/yeasts/ale/white-labs-east-coast-ale-wlp008/", "Liquid", "72.5", "68-73", "Medium-low", "", "ale"],
+            "SafAle BE-134": ["/yeasts/ale/fermentis-safale-belgian-saison-ale-be-134/", "Dry", "90", "64-82", "Low", "", "ale"],
+            "Wyeast 1388 Belgian Strong Ale": ["/yeasts/ale/wyeast-belgian-strong-ale-1388/", "Liquid", "76", "64-81", "Low", "12", "ale"],
+            "White Labs WLP810 San Francisco Lager": ["/yeasts/lager/white-labs-san-francisco-lager-wlp810/", "Liquid", "67.5", "57-64", "High", "", "lager"],
+            "Wyeast 1275 Thames Valley Ale": ["/yeasts/ale/wyeast-thames-valley-ale-1275/", "Liquid", "77", "63-72", "Medium-low", "10", "ale"],
+            "White Labs WLP800 Pilsner Lager": ["/yeasts/lager/white-labs-pilsner-lager-wlp800/", "Liquid", "74.5", "50-55", "Medium-high", "", "lager"],
+            "Imperial A07 Flagship": ["/yeasts/ale/imperial-yeast-flagship-a07/", "Liquid", "73", "61-72", "Medium-low", "", "ale"],
+            "Omega OYL-091 Hornindal Kveik": ["/yeasts/ale/omega-yeast-labs-hornindal-kveik-oyl-091/", "Liquid", "79", "70-95", "High", "12", "ale"],
+            "White Labs WLP566 Belgian Saison II": ["/yeasts/ale/white-labs-belgian-saison-ii-wlp566/", "Liquid", "81.5", "68-79", "Medium", "", "ale"],
+            "Wyeast 1187 Ringwood Ale": ["/yeasts/ale/wyeast-ringwood-ale-1187/", "Liquid", "70", "64-73", "High", "10", "ale"],
+            "Lallemand Diamond Lager": ["/yeasts/lager/lallemand-lalbrew-diamond-lager/", "Dry", "80", "50-59", "High", "", "lager"],
+            "White Labs WLP570 Belgian Golden Ale": ["/yeasts/ale/white-labs-belgian-golden-ale-wlp570/", "Liquid", "75.5", "68-75", "Low", "", "ale"],
+            "Omega OYL-071 Lutra Kveik": ["/yeasts/ale/omega-yeast-labs-lutra-kveik-oyl-071/", "Liquid", "78", "68-95", "Medium", "", "ale"],
+            "White Labs WLP545 Belgian Strong Ale": ["/yeasts/ale/white-labs-belgian-strong-ale-wlp545/", "Liquid", "81.5", "66-72", "Medium", "", "ale"],
+            "Wyeast 1099 Whitbread Ale": ["/yeasts/ale/wyeast-whitbread-ale-1099/", "Liquid", "70", "64-75", "High", "10", "ale"],
+            "White Labs WLP320 American Hefeweizen Ale": ["/yeasts/ale/white-labs-american-hefeweizen-ale-wlp320/", "Liquid", "72.5", "64-70", "Low", "", "ale"],
+            "White Labs WLP380 Hefeweizen IV Ale": ["/yeasts/wheat/white-labs-hefeweizen-iv-ale-wlp380/", "Liquid", "76.5", "66-70", "Low", "", "wheat"],
+            "White Labs WLP500 Monastary Ale": ["/yeasts/ale/white-labs-monastary-ale-wlp500/", "Liquid", "77.5", "64-72", "Medium", "", "ale"],
+            "Wyeast 3763 Roeselare Ale Blend": ["/yeasts/ale/wyeast-roeselare-ale-blend-3763/", "Liquid", "80", "64-84", "", "11", "ale"],
+            "White Labs WLP820 Oktoberfest/Märzen Lager": ["/yeasts/lager/white-labs-oktoberfest-maerzen-lager-wlp820/", "Liquid", "69", "52-57", "Medium", "", "lager"],
+            "White Labs WLP940 Mexican Lager": ["/yeasts/lager/white-labs-mexican-lager-wlp940/", "Liquid", "74", "50-55", "Medium", "", "lager"],
+            "White Labs WLP066 London Fog Ale": ["/yeasts/ale/white-labs-london-fog-ale-wlp066/", "Liquid", "78.5", "64-72", "Medium", "", "ale"],
+            "Lallemand Abbaye Belgian Ale": ["/yeasts/ale/lallemand-lalbrew-abbaye-belgian-ale/", "Dry", "88", "63-77", "Medium", "", "ale"],
+            "Lallemand WildBrew Philly Sour": ["/yeasts/ale/lallemand-wildbrew-philly-sour/", "Dry", "85", "68-77", "High", "", "ale"],
+            "Wyeast 2278 Czech Pils": ["/yeasts/lager/wyeast-czech-pils-2278/", "Liquid", "72", "50-57", "Medium-high", "9", "lager"],
+            "White Labs WLP840 American Lager": ["/yeasts/lager/white-labs-american-lager-wlp840/", "Liquid", "77.5", "50-55", "Medium", "", "lager"],
+            "White Labs WLP080 Cream Ale Blend": ["/yeasts/ale/white-labs-cream-ale-blend-wlp080/", "Liquid", "77.5", "64-70", "Medium", "", "ale"],
+            "Wyeast 5112 Brettanomyces bruxellensis": ["/yeasts/brett-bacteria/wyeast-brettanomyces-bruxellensis-5112/", "Liquid", "90", "61-75", "Medium", "12", "brett-bacteria"],
+            "Wyeast 1469 West Yorkshire": ["/yeasts/ale/wyeast-west-yorkshire-1469/", "Liquid", "69", "64-72", "High", "9", "ale"],
+            "Imperial A10 Darkness": ["/yeasts/ale/imperial-yeast-darkness-a10/", "Liquid", "71", "63-72", "Medium", "", "ale"],
+            "SafAle US-56": ["/yeasts/ale/fermentis-safale-american-ale-us-56/", "Dry", "72", "59-75", "Medium", "", "ale"],
+            "Wyeast 2007 Pilsen Lager": ["/yeasts/lager/wyeast-pilsen-lager-2007/", "Liquid", "73", "48-55", "Medium", "9", "lager"],
+            "Lallemand London English-Style Ale": ["/yeasts/ale/lallemand-lalbrew-london-english-style-ale/", "Dry", "65", "64-72", "Low", "", "ale"],
+            "White Labs WLP041 Pacific Ale": ["/yeasts/ale/white-labs-pacific-ale-wlp041/", "Liquid", "67.5", "64-68", "High", "", "ale"],
+            "Wyeast 1214 Belgian Ale": ["/yeasts/ale/wyeast-belgian-ale-1214/", "Liquid", "75", "68-79", "Medium-low", "12", "ale"],
+            "Imperial A24 Dry Hop": ["/yeasts/ale/imperial-yeast-dry-hop-a24/", "Liquid", "76", "64-73", "Medium", "", "ale"],
+            "White Labs WLP838 Southern German Lager": ["/yeasts/lager/white-labs-southern-german-lager-wlp838/", "Liquid", "72", "50-55", "Medium-high", "", "lager"],
+            "Lallemand Munich Classic Wheat Beer": ["/yeasts/ale/lallemand-lalbrew-munich-classic-wheat-beer/", "Dry", "78", "64-72", "Low", "", "ale"],
+            "White Labs WLP802 Czech Budejovice Lager": ["/yeasts/lager/white-labs-czech-budejovice-lager-wlp802/", "Liquid", "77.5", "50-55", "Medium", "", "lager"],
+            "Wyeast 1762 Belgian Abby Ale II": ["/yeasts/ale/wyeast-belgian-abby-ale-ii-1762/", "Liquid", "75", "64-75", "Medium", "12", "ale"],
+            "Wyeast 2633 Octoberfest Lager Blend": ["/yeasts/lager/wyeast-octoberfest-lager-blend-2633/", "Liquid", "75", "48-57", "Medium-low", "9", "lager"],
+            "Imperial L17 Harvest": ["/yeasts/lager/imperial-yeast-harvest-l17/", "Liquid", "70", "50-61", "Medium", "", "lager"],
+            "White Labs WLP036 Dusseldorf Alt": ["/yeasts/ale/white-labs-dusseldorf-alt-wlp036/", "Liquid", "68.5", "64-72", "Medium", "", "ale"],
+            "Imperial A01 House": ["/yeasts/ale/imperial-yeast-house-a01/", "Liquid", "73", "63-70", "High", "", "ale"],
+            "Wyeast 3333 German Wheat": ["/yeasts/wheat/wyeast-german-wheat-3333/", "Liquid", "73", "63-75", "High", "10", "wheat"],
+            "Lallemand Köln Kölsch Style Ale": ["/yeasts/ale/lallemand-lalbrew-koeln-koelsch-style-ale/", "Dry", "75", "59-72", "Medium", "", "ale"],
+            "Wyeast 3463 Forbidden Fruit": ["/yeasts/ale/wyeast-forbidden-fruit-3463/", "Liquid", "74", "63-75", "Low", "12", "ale"],
+            "Wyeast 5335 Lactobacillus": ["/yeasts/brett-bacteria/wyeast-lactobacillus-5335/", "Liquid", "75", "61-95", "", "9", "brett-bacteria"],
+            "Omega OYL-057 HotHead Ale": ["/yeasts/ale/omega-yeast-labs-hothead-ale-oyl-057/", "Liquid", "80", "63-99", "Medium-high", "11", "ale"],
+            "Imperial A04 Barbarian": ["/yeasts/ale/imperial-yeast-barbarian-a04/", "Liquid", "73", "63-70", "Medium", "", "ale"],
+            "Imperial A09 Pub": ["/yeasts/ale/imperial-yeast-pub-a09/", "Liquid", "69", "64-70", "Very-high", "", "ale"],
+            "Omega OYL-004 West Coast Ale I": ["/yeasts/ale/omega-yeast-labs-west-coast-ale-i-oyl-004/", "Liquid", "77", "61-73", "Medium-low", "11", "ale"],
+            "White Labs WLP099 Super High Gravity Ale": ["/yeasts/ale/white-labs-super-high-gravity-ale-wlp099/", "Liquid", "85", "64-70", "Medium", "", "ale"],
+            "White Labs WLP009 Australian Ale": ["/yeasts/ale/white-labs-australian-ale-wlp009/", "Liquid", "72.5", "64-70", "High", "", "ale"],
+            "Wyeast 3278 Belgian Lambic Blend": ["/yeasts/ale/wyeast-belgian-lambic-blend-3278/", "Liquid", "75", "63-75", "Medium", "12", "ale"],
+            "White Labs WLP351 Bavarian Weizen": ["/yeasts/wheat/white-labs-bavarian-weizen-wlp351/", "Liquid", "75", "66-70", "Low", "", "wheat"],
+            "Omega OYL-052 DIPA Ale": ["/yeasts/ale/omega-yeast-labs-dipa-ale-oyl-052/", "Liquid", "76", "64-72", "Medium-low", "11", "ale"],
+            "Omega OYL-200 Tropical IPA": ["/yeasts/ale/omega-yeast-labs-tropical-ipa-oyl-200/", "Liquid", "92.5", "75-84", "Low", "10", "ale"],
+            "White Labs WLP515 Antwerp Ale": ["/yeasts/ale/white-labs-antwerp-ale-wlp515/", "Liquid", "76.5", "66-70", "Medium", "", "ale"],
+            "Wyeast 1335 British Ale": ["/yeasts/ale/wyeast-british-ale-1335/", "Liquid", "74.5", "63-75", "High", "10", "ale"],
+            "Wyeast 2035 American Lager": ["/yeasts/lager/wyeast-american-lager-2035/", "Liquid", "75", "48-57", "Medium", "9", "lager"],
+            "White Labs WLP067 Coastal Haze Ale Blend": ["/yeasts/ale/white-labs-coastal-haze-ale-blend-wlp067/", "Liquid", "78", "64-79", "Medium", "", "ale"],
+            "Imperial A20 Citrus": ["/yeasts/ale/imperial-yeast-citrus-a20/", "Liquid", "74", "66-81", "Low", "", "ale"],
+            "White Labs WLP011 European Ale": ["/yeasts/ale/white-labs-european-ale-wlp011/", "Liquid", "67.5", "64-70", "Medium", "", "ale"],
+            "White Labs WLP644 Saccharomyces \"Bruxellensis\" Trois": ["/yeasts/ale/white-labs-saccharomyces-bruxellensis-trois-wlp644/", "Liquid", "85", "70-84", "Low", "", "ale"],
+            "Lallemand Lalvin EC-1118": ["/yeasts/wine-cider/lallemand-lalvin-ec-1118/", "Dry", "65", "59-77", "High", "", "wine-cider"],
+            "White Labs WLP510 Belgian Bastogne Ale": ["/yeasts/ale/white-labs-belgian-bastogne-ale-wlp510/", "Liquid", "77", "66-72", "Medium", "", "ale"],
+            "Wyeast 3942 Belgian Wheat": ["/yeasts/wheat/wyeast-belgian-wheat-3942/", "Liquid", "74", "64-73", "Medium", "12", "wheat"],
+            "White Labs WLP575 Belgian Style Ale Blend": ["/yeasts/ale/white-labs-belgian-style-ale-blend-wlp575/", "Liquid", "77", "68-75", "Medium", "", "ale"],
+            "White Labs WLP095 Burlington Ale": ["/yeasts/ale/white-labs-burlington-ale-wlp095/", "Liquid", "75.5", "66-70", "Medium", "", "ale"],
+            "Wyeast 2001 Urquell Lager": ["/yeasts/lager/wyeast-urquell-lager-2001/", "Liquid", "74", "48-57", "Medium-high", "9", "lager"],
+            "Wyeast 5526 Brettanomyces lambicus": ["/yeasts/brett-bacteria/wyeast-brettanomyces-lambicus-5526/", "Liquid", "90", "61-75", "Medium", "12", "brett-bacteria"],
+            "White Labs WLP650 Brettanomyces Bruxellensis": ["/yeasts/brett-bacteria/white-labs-brettanomyces-bruxellensis-wlp650/", "Liquid", "78", "84-95", "Low", "", "brett-bacteria"],
+            "Wyeast 3726 Farmhouse Ale": ["/yeasts/ale/wyeast-farmhouse-ale-3726/", "Liquid", "76", "70-95", "", "12", "ale"],
+            "Wyeast 3056 Bavarian Wheat": ["/yeasts/wheat/wyeast-bavarian-wheat-3056/", "Liquid", "75", "64-73", "Medium", "10", "wheat"],
+            "Imperial A43 Loki": ["/yeasts/ale/imperial-yeast-loki-a43/", "Liquid", "80", "61-100", "Medium-high", "", "ale"],
+            "Imperial G03 Dieter": ["/yeasts/ale/imperial-yeast-dieter-g03/", "Liquid", "75", "61-70", "Medium", "", "ale"],
+            "White Labs WLP645 Brettanomyces Claussenii": ["/yeasts/brett-bacteria/white-labs-brettanomyces-claussenii-wlp645/", "Liquid", "78", "84-95", "Low", "", "brett-bacteria"],
+            "Imperial L13 Global": ["/yeasts/lager/imperial-yeast-global-l13/", "Liquid", "73", "46-55", "Medium-low", "", "lager"],
+            "White Labs WLP540 Abbey IV Ale": ["/yeasts/ale/white-labs-abbey-iv-ale-wlp540/", "Liquid", "78", "66-72", "Medium", "", "ale"],
+            "Omega OYL-011 British Ale V": ["/yeasts/ale/omega-yeast-labs-british-ale-v-oyl-011/", "Liquid", "73", "64-73", "High", "10", "ale"],
+            "White Labs WLP518 Opshaug Kveik Ale": ["/yeasts/ale/white-labs-opshaug-kveik-ale-wlp518/", "Liquid", "75", "77-86", "Medium", "", "ale"],
+            "Omega OYL-500 Saisonstein’s Monster": ["/yeasts/ale/omega-yeast-labs-saisonsteins-monster-oyl-500/", "Liquid", "80", "64-79", "Low", "", "ale"],
+            "White Labs WLP037 Yorkshire Square Ale": ["/yeasts/ale/white-labs-yorkshire-square-ale-wlp037/", "Liquid", "70", "64-70", "High", "", "ale"],
+            "White Labs WLP006 Bedford British": ["/yeasts/ale/white-labs-bedford-british-wlp006/", "Liquid", "76", "64-70", "High", "", "ale"],
+            "White Labs WLP715 Champagne": ["/yeasts/wine-cider/white-labs-champagne-wlp715/", "Liquid", "90", "70-75", "Low", "17", "wine-cider"],
+            "Imperial L28 Urkel": ["/yeasts/lager/imperial-yeast-urkel-l28/", "Liquid", "73", "52-57", "Medium", "", "lager"],
+            "White Labs WLP590 French Saison Ale": ["/yeasts/ale/white-labs-french-saison-ale-wlp590/", "Liquid", "81", "70-75", "Medium", "", "ale"],
+            "Wyeast 3638 Bavarian Wheat": ["/yeasts/wheat/wyeast-bavarian-wheat-3638/", "Liquid", "73", "64-75", "Low", "10", "wheat"],
+            "White Labs WLP670 American Farmhouse Blend": ["/yeasts/ale/white-labs-american-farmhouse-blend-wlp670/", "Liquid", "78.5", "68-72", "Medium", "", "ale"],
+            "White Labs WLP039 East Midlands Ale": ["/yeasts/ale/white-labs-east-midlands-ale-wlp039/", "Liquid", "77.5", "66-70", "Medium-high", "", "ale"],
+            "White Labs WLP410 Belgian Wit II Ale": ["/yeasts/ale/white-labs-belgian-wit-ii-ale-wlp410/", "Liquid", "72.5", "66-73", "Low", "", "ale"],
+            "Wyeast 1338 European Ale": ["/yeasts/ale/wyeast-european-ale-1338/", "Liquid", "69", "63-72", "High", "10", "ale"],
+            "Imperial A15 Independence": ["/yeasts/ale/imperial-yeast-independence-a15/", "Liquid", "72", "63-72", "Medium", "", "ale"],
+            "Imperial B56 Rustic": ["/yeasts/ale/imperial-yeast-rustic-b56/", "Liquid", "72", "68-90", "Medium", "", "ale"],
+            "Imperial A44 Kveiking": ["/yeasts/ale/imperial-yeast-kveiking-a44/", "Liquid", "80", "75-97", "Low", "", "ale"],
+            "Wyeast 2042 Danish Lager": ["/yeasts/lager/wyeast-danish-lager-2042/", "Liquid", "75", "46-55", "Low", "9", "lager"],
+            "Omega OYL-114 Bayern Lager": ["/yeasts/lager/omega-yeast-labs-bayern-lager-oyl-114/", "Liquid", "74", "52-63", "Medium", "9", "lager"],
+            "Omega OYL-605 Lactobacillus Blend": ["/yeasts/brett-bacteria/omega-yeast-labs-lactobacillus-blend-oyl-605/", "Liquid", "", "68-95", "", "12", "brett-bacteria"],
+            "Omega OYL-005 Irish Ale": ["/yeasts/ale/omega-yeast-labs-irish-ale-oyl-005/", "Liquid", "72", "63-72", "Medium", "12", "ale"],
+            "Imperial B48 Triple Double": ["/yeasts/ale/imperial-yeast-triple-double-b48/", "Liquid", "74", "64-77", "Medium", "", "ale"],
+            "Imperial G01 Stefon": ["/yeasts/ale/imperial-yeast-stefon-g01/", "Liquid", "73", "63-73", "Low", "", "ale"],
+            "White Labs WLP920 Old Bavarian Lager": ["/yeasts/lager/white-labs-old-bavarian-lager-wlp920/", "Liquid", "69.5", "50-55", "Medium", "", "lager"],
+            "Wyeast 1764 Rogue Pacman": ["/yeasts/ale/wyeast-rogue-pacman-1764/", "Liquid", "75", "61-72", "Medium-high", "12", "ale"],
+            "Imperial A31 Tartan": ["/yeasts/ale/imperial-yeast-tartan-a31/", "Liquid", "72.5", "64-70", "Medium", "", "ale"],
+            "AEB Fermoale AY4": ["/yeasts/ale/aeb-fermoale-ay4/", "Dry", "75", "63-77", "High", "", "ale"],
+            "Omega OYL-006 British Ale I": ["/yeasts/ale/omega-yeast-labs-british-ale-i-oyl-006/", "Liquid", "75", "64-72", "Medium-high", "10", "ale"],
+            "White Labs WLP022 Essex Ale": ["/yeasts/ale/white-labs-essex-ale-wlp022/", "Liquid", "73.5", "66-70", "Medium-high", "", "ale"],
+            "Omega OYL-044 Kolsch II": ["/yeasts/ale/omega-yeast-labs-kolsch-ii-oyl-044/", "Liquid", "75", "64-70", "Medium", "10", "ale"],
+            "Wyeast 1217 Private Collection West Coast IPA": ["/yeasts/ale/wyeast-private-collection-west-coast-ipa-1217/", "Liquid", "75", "63-73", "Medium-high", "10", "ale"],
+            "Imperial A18 Joystick": ["/yeasts/ale/imperial-yeast-joystick-a18/", "Liquid", "73", "61-70", "Medium-high", "", "ale"],
+            "White Labs WLP677 Lactobacillus Delbrueckii Bacteria": ["/yeasts/brett-bacteria/white-labs-lactobacillus-delbrueckii-bacteria-wlp677/", "Liquid", "", "70-75", "Low", "", "brett-bacteria"],
+            "Imperial B44 Whiteout": ["/yeasts/ale/imperial-yeast-whiteout-b44/", "Liquid", "72", "63-72", "Medium-low", "", "ale"],
+            "White Labs WLP568 Belgian Style Saison Blend": ["/yeasts/ale/white-labs-belgian-style-saison-blend-wlp568/", "Liquid", "75", "70-81", "Medium", "", "ale"],
+            "Imperial L05 Cablecar": ["/yeasts/lager/imperial-yeast-cablecar-l05/", "Liquid", "71", "55-64", "Medium-high", "", "lager"],
+            "Imperial B64 Napoleon": ["/yeasts/ale/imperial-yeast-napoleon-b64/", "Liquid", "77", "64-79", "Low", "", "ale"],
+            "White Labs WLP860 Munich Helles": ["/yeasts/lager/white-labs-munich-helles-wlp860/", "Liquid", "70", "48-52", "Medium", "", "lager"],
+            "Omega OYL-016 British Ale VIII": ["/yeasts/ale/omega-yeast-labs-british-ale-viii-oyl-016/", "Liquid", "69", "64-72", "Very-high", "9", "ale"],
+            "White Labs WLP653 Brettanomyces Lambicus": ["/yeasts/brett-bacteria/white-labs-brettanomyces-lambicus-wlp653/", "Liquid", "78", "84-95", "Low", "", "brett-bacteria"],
+            "Omega OYL-033 Jovaru Lithuanian Farmhouse": ["/yeasts/ale/omega-yeast-labs-jovaru-lithuanian-farmhouse-oyl-033/", "Liquid", "85", "70-95", "High", "", "ale"],
+            "Omega OYL-021 Hefeweizen Ale I": ["/yeasts/ale/omega-yeast-labs-hefeweizen-ale-i-oyl-021/", "Liquid", "75", "64-75", "Low", "10", "ale"],
+            "Imperial B45 Gnome": ["/yeasts/ale/imperial-yeast-gnome-b45/", "Liquid", "72", "64-75", "Medium-high", "", "ale"],
+            "Imperial G02 Kaiser": ["/yeasts/ale/imperial-yeast-kaiser-g02/", "Liquid", "73", "55-64", "Low", "", "ale"],
+            "Wyeast 2000 Budvar Lager": ["/yeasts/lager/wyeast-budvar-lager-2000/", "Liquid", "73", "48-55", "Medium-high", "9", "lager"],
+            "Lallemand Lalvin 71B": ["/yeasts/wine-cider/lallemand-lalvin-71b/", "Dry", "100", "59-86", "High", "", "wine-cider"],
+            "Wyeast 1768 English Special Bitter": ["/yeasts/ale/wyeast-english-special-bitter-1768/", "Liquid", "70", "64-72", "High", "9", "ale"],
+            "White Labs WLP038 Manchester Ale": ["/yeasts/ale/white-labs-manchester-ale-wlp038/", "Liquid", "72", "64-70", "Medium-high", "", "ale"],
+            "White Labs WLP630 Berliner Weisse Blend": ["/yeasts/brett-bacteria/white-labs-berliner-weisse-blend-wlp630/", "Liquid", "76.5", "68-70", "Medium", "", "brett-bacteria"],
+            "White Labs WLP850 Copenhagen Lager": ["/yeasts/lager/white-labs-copenhagen-lager-wlp850/", "Liquid", "75", "50-57", "Medium", "", "lager"],
+            "White Labs WLP655 Belgian Sour Mix 1": ["/yeasts/brett-bacteria/white-labs-belgian-sour-mix-1-wlp655/", "Liquid", "75", "81-84", "Medium-low", "", "brett-bacteria"],
+            "White Labs WLP720 Sweet Mead/Wine": ["/yeasts/wine-cider/white-labs-sweet-mead-wine-wlp720/", "Liquid", "75", "70-75", "Low", "15", "wine-cider"],
+            "Omega OYL-106 German Lager I": ["/yeasts/lager/omega-yeast-labs-german-lager-i-oyl-106/", "Liquid", "75", "45-68", "Medium-low", "9", "lager"],
+            "Omega OYL-024 Belgian Ale A": ["/yeasts/ale/omega-yeast-labs-belgian-ale-a-oyl-024/", "Liquid", "79", "64-79", "High", "12", "ale"],
+            "Omega OYL-113 Mexican Lager": ["/yeasts/lager/omega-yeast-labs-mexican-lager-oyl-113/", "Liquid", "74", "50-55", "Medium", "9", "lager"],
+            "White Labs WLP862 Cry Havoc": ["/yeasts/ale/white-labs-cry-havoc-wlp862/", "Liquid", "68", "68-73", "Medium-low", "", "ale"],
+            "Omega OYL-028 Belgian Ale W": ["/yeasts/ale/omega-yeast-labs-belgian-ale-w-oyl-028/", "Liquid", "76", "64-79", "Medium", "11", "ale"],
+            "AEB Fermolager W": ["/yeasts/lager/aeb-fermolager-w/", "Dry", "87", "48-59", "High", "", "lager"],
+            "Omega OYL-017 Kolsch I": ["/yeasts/ale/omega-yeast-labs-kolsch-i-oyl-017/", "Liquid", "75", "55-70", "Low", "10", "ale"],
+            "White Labs WLP672 Lactobacillus Brevis": ["/yeasts/brett-bacteria/white-labs-lactobacillus-brevis-wlp672/", "Liquid", "80", "70-95", "Low", "", "brett-bacteria"],
+            "White Labs WLP003 German Ale II": ["/yeasts/ale/white-labs-german-ale-ii-wlp003/", "Liquid", "76.5", "64-70", "Medium", "", "ale"],
+            "White Labs WLP648 Brettanomyces Bruxellensis Trois Vrai": ["/yeasts/brett-bacteria/white-labs-brettanomyces-bruxellensis-trois-vrai-wlp648/", "Liquid", "85", "70-84", "Low", "", "brett-bacteria"],
+            "Omega OYL-015 Scottish Ale": ["/yeasts/ale/omega-yeast-labs-scottish-ale-oyl-015/", "Liquid", "75", "64-70", "Medium", "10", "ale"],
+            "Omega OYL-111 German Bock": ["/yeasts/lager/omega-yeast-labs-german-bock-oyl-111/", "Liquid", "73", "48-55", "Medium", "10", "lager"],
+            "Omega OYL-401 Sundew Ale": ["/yeasts/ale/omega-yeast-labs-sundew-ale-oyl-401/", "Liquid", "78", "64-79", "High", "12", "ale"],
+            "White Labs WLP885 Zurich Lager": ["/yeasts/lager/white-labs-zurich-lager-wlp885/", "Liquid", "75", "50-55", "Medium", "", "lager"],
+            "White Labs WLP835 German Lager X": ["/yeasts/lager/white-labs-german-lager-x-wlp835/", "Liquid", "73", "50-54", "Medium", "", "lager"],
+            "Omega OYL090 Espe Kveik": ["/yeasts/ale/omega-yeast-labs-espe-kveik-oyl090/", "Liquid", "77", "68-99", "Medium", "", "ale"],
+            "Omega OYL-501 Gulo Ale": ["/yeasts/ale/omega-yeast-labs-gulo-ale-oyl-501/", "Liquid", "87.5", "68-77", "Medium", "", "ale"],
+            "White Labs WLP925 HP Lager": ["/yeasts/lager/white-labs-hp-lager-wlp925/", "Liquid", "77.5", "63-68", "Medium", "", "lager"],
+            "White Labs WLP072 French Ale": ["/yeasts/ale/white-labs-french-ale-wlp072/", "Liquid", "71.5", "63-66", "Medium-high", "", "ale"],
+            "Omega OYL-026 French Saison": ["/yeasts/ale/omega-yeast-labs-french-saison-oyl-026/", "Liquid", "85", "64-77", "Low", "12", "ale"],
+            "White Labs WLP585 Belgian Saison III": ["/yeasts/ale/white-labs-belgian-saison-iii-wlp585/", "Liquid", "72", "68-75", "Low", "", "ale"],
+            "Wyeast 3864 Canadian/Belgian Ale": ["/yeasts/ale/wyeast-canadian-belgian-ale-3864/", "Liquid", "77", "64-81", "Medium", "12", "ale"],
+            "Imperial F08 Sour Batch Kidz": ["/yeasts/brett-bacteria/imperial-yeast-sour-batch-kidz-f08/", "Liquid", "80", "68-75", "Low", "", "brett-bacteria"],
+            "Omega OYL-217 C2C American Farmhouse": ["/yeasts/brett-bacteria/omega-yeast-labs-c2c-american-farmhouse-oyl-217/", "Liquid", "78", "68-81", "Low", "10", "brett-bacteria"],
+            "Omega OYL-107 Oktoberfest": ["/yeasts/lager/omega-yeast-labs-oktoberfest-oyl-107/", "Liquid", "75", "46-57", "Medium-high", "9", "lager"],
+            "Imperial B63 Monastic": ["/yeasts/ale/imperial-yeast-monastic-b63/", "Liquid", "74", "68-79", "Medium-low", "", "ale"],
+            "Wyeast 1581 Belgian Stout": ["/yeasts/ale/wyeast-belgian-stout-1581/", "Liquid", "80", "64-75", "Medium", "12", "ale"],
+            "Wyeast 4632 Dry Mead": ["/yeasts/wine-cider/wyeast-dry-mead-4632/", "Liquid", "95", "55-75", "Low", "18", "wine-cider"],
+            "Lallemand Cask and Bottle Conditioning CBC-1": ["/yeasts/ale/lallemand-lalbrew-cask-and-bottle-conditioning-cbc-1/", "Dry", "65", "59-77", "High", "", "ale"],
+            "Lallemand Sourvisiae": ["/yeasts/ale/lallemand-sourvisiae/", "Dry", "85", "50-72", "Medium", "", "ale"],
+            "Imperial W15 Suburban Brett": ["/yeasts/brett-bacteria/imperial-yeast-suburban-brett-w15/", "Liquid", "77.5", "64-73", "Low", "", "brett-bacteria"],
+            "Omega OYL-218 All the Bretts": ["/yeasts/brett-bacteria/omega-yeast-labs-all-the-bretts-oyl-218/", "Liquid", "48", "68-84", "Low", "11", "brett-bacteria"],
+            "White Labs WLP085 English Ale Blend": ["/yeasts/ale/white-labs-english-ale-blend-wlp085/", "Liquid", "72.5", "68-72", "Medium-high", "", "ale"],
+            "Wyeast 5733 Pediococcus": ["/yeasts/ale/wyeast-pediococcus-5733/", "Liquid", "75", "61-95", "", "9", "ale"],
+            "Imperial A62 Bell": ["/yeasts/ale/imperial-yeast-bell-a62/", "Liquid", "79", "64-72", "Medium", "", "ale"],
+            "Wyeast 2575 Kölsch II": ["/yeasts/ale/wyeast-koelsch-ii-2575/", "Liquid", "75", "55-70", "Low", "10", "ale"],
+            "Imperial L09 Que Bueno": ["/yeasts/lager/imperial-yeast-que-bueno-l09/", "Liquid", "73", "46-55", "Medium", "", "lager"],
+            "Fermentis Safcider": ["/yeasts/wine-cider/fermentis-safcider/", "Dry", "75", "50-81", "High", "", "wine-cider"],
+            "Imperial B51 Workhorse": ["/yeasts/ale/imperial-yeast-workhorse-b51/", "Liquid", "72", "64-75", "Medium", "", "ale"],
+            "White Labs WLP521 Hornindal Kveik Ale": ["/yeasts/ale/white-labs-hornindal-kveik-ale-wlp521/", "Liquid", "79", "72-99", "High", "", "ale"],
+            "White Labs WLP017 Whitbread Ale": ["/yeasts/ale/white-labs-whitbread-ale-wlp017/", "Liquid", "70", "66-70", "High", "", "ale"],
+            "Wyeast 4184 Sweet Mead": ["/yeasts/wine-cider/wyeast-sweet-mead-4184/", "Liquid", "75", "64-75", "Medium", "11", "wine-cider"],
+            "Omega OYL-030 Wit": ["/yeasts/ale/omega-yeast-labs-wit-oyl-030/", "Liquid", "74", "63-75", "Medium", "11", "ale"],
+            "Omega OYL-101 Pilsner I": ["/yeasts/lager/omega-yeast-labs-pilsner-i-oyl-101/", "Liquid", "74", "48-55", "Medium-high", "9", "lager"],
+            "Wyeast 4766 Cider": ["/yeasts/wine-cider/wyeast-cider-4766/", "Liquid", "85", "64-70", "Low", "12", "wine-cider"],
+            "Omega OYL-002 American Wheat": ["/yeasts/ale/omega-yeast-labs-american-wheat-oyl-002/", "Liquid", "76", "57-73", "Low", "10", "ale"],
+            "Omega OYL-042 Belgian Saison II": ["/yeasts/ale/omega-yeast-labs-belgian-saison-ii-oyl-042/", "Liquid", "77", "70-84", "Medium", "12", "ale"],
+            "White Labs WLP775 English Cider": ["/yeasts/wine-cider/white-labs-english-cider-wlp775/", "Liquid", "90", "68-75", "Medium", "", "wine-cider"],
+            "Omega OYL-003 London Ale": ["/yeasts/ale/omega-yeast-labs-london-ale-oyl-003/", "Liquid", "72", "66-72", "Medium", "11", "ale"],
+            "Wyeast 3538 Leuven Pale Ale": ["/yeasts/ale/wyeast-leuven-pale-ale-3538/", "Liquid", "76", "64-81", "High", "12", "ale"],
+            "Wyeast 3725 Bier de Garde": ["/yeasts/ale/wyeast-bier-de-garde-3725/", "Liquid", "76", "70-95", "Low", "12", "ale"],
+            "Wyeast 1945 NB NeoBritannia": ["/yeasts/ale/wyeast-nb-neobritannia-1945/", "Liquid", "74", "66-73", "Medium-high", "10", "ale"],
+            "Omega OYL-212 Brett Blend #3 Bring On Da Funk": ["/yeasts/brett-bacteria/omega-yeast-labs-brett-blend-3-bring-on-da-funk-oyl-212/", "Liquid", "48", "68-81", "Low", "11", "brett-bacteria"],
+            "Omega OYL-009 West Coast Ale II": ["/yeasts/ale/omega-yeast-labs-west-coast-ale-ii-oyl-009/", "Liquid", "74", "61-72", "Medium", "10", "ale"],
+            "White Labs WLP665 Flemish Ale Blend": ["/yeasts/ale/white-labs-flemish-ale-blend-wlp665/", "Liquid", "83", "68-81", "Low", "", "ale"],
+            "Wyeast 1026 British Cask Ale": ["/yeasts/ale/wyeast-british-cask-ale-1026/", "Liquid", "76", "63-72", "Medium-high", "10", "ale"],
+            "Wyeast 2352 Munich Lager II": ["/yeasts/lager/wyeast-munich-lager-ii-2352/", "Liquid", "73", "52-63", "Medium", "10", "lager"],
+            "Wyeast 3191 Berliner Weisse Blend": ["/yeasts/brett-bacteria/wyeast-berliner-weisse-blend-3191/", "Liquid", "75", "68-72", "Low", "6", "brett-bacteria"],
+            "White Labs WLP045 Scotch Whiskey": ["/yeasts/ale/white-labs-scotch-whiskey-wlp045/", "Liquid", "77", "72-77", "Medium", "", "ale"],
+            "Wyeast 3822 Belgian Dark Ale": ["/yeasts/ale/wyeast-belgian-dark-ale-3822/", "Liquid", "76", "64-81", "Medium", "12", "ale"],
+            "Wyeast 2487 Hella Bock": ["/yeasts/ale/wyeast-hella-bock-2487/", "Liquid", "72", "48-55", "Medium", "12", "ale"],
+            "Wyeast 3789 Trappist Blend": ["/yeasts/ale/wyeast-trappist-blend-3789/", "Liquid", "77", "68-84", "Medium", "12", "ale"],
+            "Omega OYL-103 American Lager": ["/yeasts/lager/omega-yeast-labs-american-lager-oyl-103/", "Liquid", "75", "48-55", "Medium", "9", "lager"],
+            "White Labs WLP065 American Whiskey": ["/yeasts/ale/white-labs-american-whiskey-wlp065/", "Liquid", "79", "75-82", "Medium", "", "ale"],
+            "Wyeast 2247 European Lager": ["/yeasts/lager/wyeast-european-lager-2247/", "Liquid", "75", "46-55", "Low", "9", "lager"],
+            "AEB Fermoale": ["/yeasts/ale/aeb-fermoale/", "Dry", "72.5", "64-77", "High", "", "ale"],
+            "Omega OYL-210 Brett Blend #1 Where Da Funk?": ["/yeasts/brett-bacteria/omega-yeast-labs-brett-blend-1-where-da-funk-oyl-210/", "Liquid", "83", "68-81", "Low", "11", "brett-bacteria"],
+            "White Labs WLP1983 Charlie": ["/yeasts/ale/white-labs-charlie-wlp1983/", "Liquid", "68", "68-73", "Low", "", "ale"],
+            "Imperial A34 Julius": ["/yeasts/ale/imperial-yeast-julius-a34/", "Liquid", "75", "64-68", "High", "", "ale"],
+            "White Labs WLP815 Belgian Lager": ["/yeasts/lager/white-labs-belgian-lager-wlp815/", "Liquid", "75", "50-55", "Medium", "", "lager"],
+            "Wyeast 3031-PC Saison-Brett Blend": ["/yeasts/brett-bacteria/wyeast-saison-brett-blend-3031-pc/", "Liquid", "85", "64-81", "Low", "12", "brett-bacteria"],
+            "Wyeast 1882 Thames Valley II": ["/yeasts/ale/wyeast-thames-valley-ii-1882/", "Liquid", "75", "61-70", "High", "10", "ale"],
+            "Imperial A37 POG": ["/yeasts/ale/imperial-yeast-pog-a37/", "Liquid", "80", "84-100", "High", "", "ale"],
+            "White Labs WLP070 Bourbon": ["/yeasts/ale/white-labs-bourbon-wlp070/", "Liquid", "77", "72-77", "Medium", "", "ale"],
+            "Wyeast 3655 Belgian Schelde": ["/yeasts/ale/wyeast-belgian-schelde-3655/", "Liquid", "75", "63-73", "Medium", "11", "ale"],
+            "Fermentis Safale SafBrew HA-18": ["/yeasts/ale/fermentis-safale-safbrew-ha-18/", "Dry", "97", "77-95", "Medium", "", "ale"],
+            "Omega OYL-001 Alt": ["/yeasts/ale/omega-yeast-labs-alt-oyl-001/", "Liquid", "75", "55-68", "Low", "11", "ale"],
+            "White Labs WLP026 Premium Bitter Ale": ["/yeasts/ale/white-labs-premium-bitter-ale-wlp026/", "Liquid", "72.5", "66-61", "Medium", "", "ale"],
+            "AEB Fermoale AY3": ["/yeasts/ale/aeb-fermoale-ay3/", "Dry", "", "57-72", "High", "", "ale"],
+            "Omega OYL-018 Abbey Ale C": ["/yeasts/ale/omega-yeast-labs-abbey-ale-c-oyl-018/", "Liquid", "76", "68-79", "Medium-low", "12", "ale"],
+            "Omega OYL-025 Bavarian Wheat": ["/yeasts/ale/omega-yeast-labs-bavarian-wheat-oyl-025/", "Liquid", "73", "64-75", "Low", "10", "ale"],
+            "Fermentis SafSpirit USW-6": ["/yeasts/ale/fermentis-safspirit-usw-6/", "Liquid", "80", "68-90", "Medium", "", "ale"],
+            "White Labs WLP025 Southwold Ale": ["/yeasts/ale/white-labs-southwold-ale-wlp025/", "Liquid", "71.5", "66-70", "Medium", "", "ale"],
+            "Wyeast 2272 North American Lager": ["/yeasts/lager/wyeast-north-american-lager-2272/", "Liquid", "73", "52-57", "High", "9", "lager"],
+            "Wyeast 2001-PC Pilsner Urquell H-Strain": ["/yeasts/lager/wyeast-pilsner-urquell-h-strain-2001-pc/", "Liquid", "74", "48-55", "Medium", "", "lager"],
+            "Wyeast 2105 Rocky Mountain Lager": ["/yeasts/lager/wyeast-rocky-mountain-lager-2105/", "Liquid", "72", "48-55", "Medium-high", "10", "lager"],
+            "Imperial A05 Voyager": ["/yeasts/ale/imperial-yeast-voyager-a05/", "Liquid", "68", "64-73", "High", "", "ale"],
+            "Omega OYL-007 British Ale II": ["/yeasts/ale/omega-yeast-labs-british-ale-ii-oyl-007/", "Liquid", "70", "64-75", "Medium-high", "10", "ale"],
+            "Omega OYL-012 Pacific NW Ale": ["/yeasts/ale/omega-yeast-labs-pacific-nw-ale-oyl-012/", "Liquid", "69", "64-75", "High", "10", "ale"],
+            "Wyeast 3739 Flanders Golden Ale": ["/yeasts/ale/wyeast-flanders-golden-ale-3739/", "Liquid", "76", "64-81", "Medium-low", "12", "ale"],
+            "White Labs WLP050 Tennessee Whiskey": ["/yeasts/ale/white-labs-tennessee-whiskey-wlp050/", "Liquid", "77", "75-79", "Medium", "", "ale"],
+            "Imperial L26 Pilgrimage": ["/yeasts/lager/imperial-yeast-pilgrimage-l26/", "Liquid", "75", "45-55", "Medium", "", "lager"],
+            "Omega OYL-201 Brettanomyces Claussenii": ["/yeasts/brett-bacteria/omega-yeast-labs-brettanomyces-claussenii-oyl-201/", "Liquid", "48", "68-84", "Low", "10", "brett-bacteria"],
+            "Omega OYL-008 British Ale III": ["/yeasts/ale/omega-yeast-labs-british-ale-iii-oyl-008/", "Liquid", "71", "64-73", "High", "10", "ale"],
+            "White Labs WLP076 Old Sonoma Ale": ["/yeasts/ale/white-labs-old-sonoma-ale-wlp076/", "Liquid", "72", "66-70", "Medium", "", "ale"],
+            "Omega OYL-202 Brettanomyces Bruxellensis": ["/yeasts/brett-bacteria/omega-yeast-labs-brettanomyces-bruxellensis-oyl-202/", "Liquid", "48", "68-84", "Low", "10", "brett-bacteria"],
+            "Omega OYL-102 American Pilsner": ["/yeasts/lager/omega-yeast-labs-american-pilsner-oyl-102/", "Liquid", "73", "48-55", "Medium", "9", "lager"],
+            "Omega OYL-014 British Ale VII": ["/yeasts/ale/omega-yeast-labs-british-ale-vii-oyl-014/", "Liquid", "69", "64-72", "High", "9", "ale"],
+            "Omega OYL-050 West Coast Ale IV": ["/yeasts/ale/omega-yeast-labs-west-coast-ale-iv-oyl-050/", "Liquid", "77", "63-73", "Medium-high", "10", "ale"],
+            "Lallemand WildBrew Wildbrew Sour Pitch": ["/yeasts/brett-bacteria/lallemand-wildbrew-wildbrew-sour-pitch/", "Dry", "", "86-104", "Low", "", "brett-bacteria"],
+            "White Labs WLP4044 Hazy Daze": ["/yeasts/ale/white-labs-hazy-daze-wlp4044/", "Liquid", "81", "64-70", "Low", "", "ale"],
+            "Omega OYL-029 Belgian Wheat": ["/yeasts/ale/omega-yeast-labs-belgian-wheat-oyl-029/", "Liquid", "74", "64-73", "Medium", "12", "ale"],
+            "White Labs WLP603 Torulaspora delbrueckii": ["/yeasts/ale/white-labs-torulaspora-delbrueckii-wlp603/", "Liquid", "40", "64-79", "Low", "", "ale"],
+            "Wyeast 2782 Staro Prague Lager": ["/yeasts/lager/wyeast-staro-prague-lager-2782/", "Liquid", "72", "50-57", "High", "11", "lager"],
+            "Omega OYL-010 British Ale IV": ["/yeasts/ale/omega-yeast-labs-british-ale-iv-oyl-010/", "Liquid", "73", "63-73", "Medium-low", "10", "ale"],
+            "Omega OYL-032 East Coast Ale": ["/yeasts/ale/omega-yeast-labs-east-coast-ale-oyl-032/", "Liquid", "73", "68-73", "Medium-low", "10", "ale"],
+            "Omega OYL-211 Brett Blend #2 Bit O' Funk": ["/yeasts/brett-bacteria/omega-yeast-labs-brett-blend-2-bit-o-funk-oyl-211/", "Liquid", "48", "68-81", "Low", "11", "brett-bacteria"],
+            "Omega OYL-049 Belgian Ale DK": ["/yeasts/ale/omega-yeast-labs-belgian-ale-dk-oyl-049/", "Liquid", "77", "66-70", "Medium", "10", "ale"],
+            "Omega OYL-020 Belgian Ale R": ["/yeasts/ale/omega-yeast-labs-belgian-ale-r-oyl-020/", "Liquid", "78", "64-75", "Medium", "12", "ale"],
+            "Omega OYL-043 West Coast Ale III": ["/yeasts/ale/omega-yeast-labs-west-coast-ale-iii-oyl-043/", "Liquid", "80", "64-68", "Medium-high", "11", "ale"],
+            "White Labs WLP564 Leeuwenhoek Saison Blend": ["/yeasts/ale/white-labs-leeuwenhoek-saison-blend-wlp564/", "Liquid", "79", "66-75", "Low", "", "ale"],
+            "Omega OYL-108 Pilsner II": ["/yeasts/lager/omega-yeast-labs-pilsner-ii-oyl-108/", "Liquid", "72", "50-57", "Medium-high", "9", "lager"],
+            "Fermentis SafSpirit HG-1": ["/yeasts/ale/fermentis-safspirit-hg-1/", "Dry", "80", "77-95", "Low", "", "ale"],
+            "Omega OYL-027 Belgian Saison I": ["/yeasts/ale/omega-yeast-labs-belgian-saison-i-oyl-027/", "Liquid", "78", "70-95", "Low", "12", "ale"],
+            "Omega OYL-022 Hefeweizen Ale II": ["/yeasts/ale/omega-yeast-labs-hefeweizen-ale-ii-oyl-022/", "Liquid", "73", "63-75", "High", "10", "ale"],
+            "White Labs WLP546 Marañón Canyon Wild Cacao": ["/yeasts/ale/white-labs-maranon-canyon-wild-cacao-wlp546/", "Liquid", "67.5", "64-75", "Low", "", "ale"],
+            "Wyeast 5151-PC Brettanomyces Claussenii": ["/yeasts/brett-bacteria/wyeast-brettanomyces-claussenii-5151-pc/", "Dry", "80", "61-75", "Medium", "", "brett-bacteria"],
+            "Imperial L02 Fest": ["/yeasts/lager/imperial-yeast-fest-l02/", "Liquid", "71", "46-55", "Medium-high", "", "lager"],
+            "Omega OYL-109 German Lager II": ["/yeasts/lager/omega-yeast-labs-german-lager-ii-oyl-109/", "Liquid", "72", "50-55", "Medium-high", "9", "lager"],
+            "Omega OYL-105 West Coast Lager": ["/yeasts/lager/omega-yeast-labs-west-coast-lager-oyl-105/", "Liquid", "69", "57-68", "High", "9", "lager"],
+            "Imperial B53 Fish Finder": ["/yeasts/ale/imperial-yeast-fish-finder-b53/", "Liquid", "74", "64-73", "Medium", "", "ale"],
+            "White Labs WLP078 Neutral Grain": ["/yeasts/ale/white-labs-neutral-grain-wlp078/", "Liquid", "81", "75-84", "Medium", "", "ale"],
+            "Omega OYL-046 Belgian Ale O": ["/yeasts/ale/omega-yeast-labs-belgian-ale-o-oyl-046/", "Liquid", "77", "66-72", "Medium", "12", "ale"],
+            "Omega OYL-039 Biere de Garde": ["/yeasts/ale/omega-yeast-labs-biere-de-garde-oyl-039/", "Liquid", "77", "70-84", "Low", "9", "ale"],
+            "Omega OYL-041 CL-50 Ale": ["/yeasts/ale/omega-yeast-labs-cl-50-ale-oyl-041/", "Liquid", "75", "61-70", "Low", "10", "ale"],
+            "White Labs WLP200 Best Of Both Worlds": ["/yeasts/ale/white-labs-best-of-both-worlds-wlp200/", "Liquid", "76.5", "64-73", "Medium", "", "ale"],
+            "White Labs WLP033 Klassic Ale": ["/yeasts/ale/white-labs-klassic-ale-wlp033/", "Liquid", "70", "66-70", "Medium", "", "ale"],
+            "Omega OYL-013 British Ale VI": ["/yeasts/ale/omega-yeast-labs-british-ale-vi-oyl-013/", "Liquid", "75", "63-75", "High", "10", "ale"],
+            "AEB Weiss Arome+": ["/yeasts/wheat/aeb-weiss-arome/", "Dry", "95", "54-77", "High", "12", "wheat"],
+            "Omega OYL-203 Brettanomyces Lambicus": ["/yeasts/brett-bacteria/omega-yeast-labs-brettanomyces-lambicus-oyl-203/", "Liquid", "48", "68-84", "Low", "10", "brett-bacteria"],
+            "Wyeast 5223-PC Lactobacillus brevis": ["/yeasts/brett-bacteria/wyeast-lactobacillus-brevis-5223-pc/", "Liquid", "", "61-95", "Low", "", "brett-bacteria"],
+            "White Labs WLP705 Sake #7": ["/yeasts/wine-cider/white-labs-sake-7-wlp705/", "Liquid", "90", "70-100", "Low", "", "wine-cider"],
+            "White Labs WLP519 Stranda Kveik Ale": ["/yeasts/ale/white-labs-stranda-kveik-ale-wlp519/", "Liquid", "80", "72-99", "Medium", "", "ale"],
+            "AEB Fermolager Berlin": ["/yeasts/lager/aeb-fermolager-berlin/", "Dry", "82.5", "50-59", "", "", "lager"],
+            "Lallemand Lalvin ICV D47": ["/yeasts/wine-cider/lallemand-lalvin-icv-d47/", "Liquid", "95", "59-86", "Medium", "", "wine-cider"],
+            "Wyeast WY4134 Sake": ["/yeasts/wine-cider/wyeast-sake-wy4134/", "Dry", "65", "61-75", "Low", "", "wine-cider"],
+            "Imperial L11 Gateway": ["/yeasts/lager/imperial-yeast-gateway-l11/", "Liquid", "72", "46-55", "Medium", "", "lager"],
+            "Omega OYL-104 Danish Lager": ["/yeasts/lager/omega-yeast-labs-danish-lager-oyl-104/", "Liquid", "75", "46-55", "Low", "9", "lager"],
+            "Omega OYL-100 Lager I": ["/yeasts/lager/omega-yeast-labs-lager-i-oyl-100/", "Liquid", "73", "48-55", "Medium-high", "", "lager"],
+            "Wyeast 2002-PC Gambrinus Style Lager": ["/yeasts/lager/wyeast-gambrinus-style-lager-2002-pc/", "Liquid", "73", "46-55", "Medium-high", "9", "lager"],
+            "Omega OYL-040 Belgian Dark Ale A": ["/yeasts/ale/omega-yeast-labs-belgian-dark-ale-a-oyl-040/", "Liquid", "76.5", "64-81", "Medium", "", "ale"],
+            "White Labs WLP640 Brettanomyces Anomalus": ["/yeasts/brett-bacteria/white-labs-brettanomyces-anomalus-wlp640/", "Liquid", "77", "70-84", "Low", "", "brett-bacteria"],
+            "White Labs WLP073 Artisanal Country Ale": ["/yeasts/ale/white-labs-artisanal-country-ale-wlp073/", "Liquid", "77.5", "70-82", "Medium", "", "ale"],
+            "Imperial A13 Sovereign": ["/yeasts/ale/imperial-yeast-sovereign-a13/", "Liquid", "73", "61-70", "Medium-low", "", "ale"],
+            "White Labs Ringwood Ale: Strain 1187": ["/yeasts/ale/white-labs-ringwood-ale-strain-1187/", "Liquid", "77", "68-72", "High", "", "ale"],
+            "Lallemand Lalvin V1116": ["/yeasts/wine-cider/lallemand-lalvin-v1116/", "Dry", "65", "50-95", "High", "", "wine-cider"],
+            "Omega OYL-019 Belgian Ale D": ["/yeasts/ale/omega-yeast-labs-belgian-ale-d-oyl-019/", "Liquid", "76", "64-81", "Low", "12", "ale"],
+            "Omega OYL-048 British Ale XI": ["/yeasts/ale/omega-yeast-labs-british-ale-xi-oyl-048/", "Liquid", "77", "66-70", "High", "", "ale"],
+            "Omega OYL-023 Grand Cru": ["/yeasts/ale/omega-yeast-labs-grand-cru-oyl-023/", "Liquid", "74", "63-75", "Low", "12", "ale"],
+            "White Labs WLP611 New Nordic Ale": ["/yeasts/ale/white-labs-new-nordic-ale-wlp611/", "Liquid", "70", "50-86", "Medium", "", "ale"],
+            "White Labs WLP520 Sigmund Kveik Ale": ["/yeasts/ale/white-labs-sigmund-kveik-ale-wlp520/", "Liquid", "79", "72-99", "Medium", "", "ale"],
+            "Imperial A40 Bubbles": ["/yeasts/wine-cider/imperial-yeast-bubbles-a40/", "Liquid", "90", "57-77", "Medium", "", "wine-cider"],
+            "White Labs WLP709 Sake #9": ["/yeasts/wine-cider/white-labs-sake-9-wlp709/", "Liquid", "75", "63-68", "Low", "", "wine-cider"],
+            "Omega OYL-038 British Cask": ["/yeasts/ale/omega-yeast-labs-british-cask-oyl-038/", "Liquid", "75.5", "63-72", "High", "", "ale"],
+            "Omega OYL-045 New Jersey Ale": ["/yeasts/ale/omega-yeast-labs-new-jersey-ale-oyl-045/", "Liquid", "76", "66-72", "High", "", "ale"],
+            "White Labs WLP075 Hansen Ale Blend": ["/yeasts/ale/white-labs-hansen-ale-blend-wlp075/", "Liquid", "77", "66-70", "Medium", "", "ale"],
+            "Wyeast 2252 Rasenmäher Lager": ["/yeasts/lager/wyeast-rasenmaeher-lager-2252/", "Liquid", "75", "48-68", "Low", "9", "lager"],
+            "Lallemand WildBrew Helveticus Pitch": ["/yeasts/brett-bacteria/lallemand-wildbrew-helveticus-pitch/", "Dry", "", "100-113", "Low", "", "brett-bacteria"]
+        };
         var HOP_TYPE_NAME = { B: 'Bittering', A: 'Aroma', D: 'Dual purpose' };
         var MALT_INFO = {
             'Pale 2-Row': 'Base malt for most ales; clean and neutral.', 'Pilsner Malt': 'Very pale base malt for lagers and Belgian ales.',
@@ -5031,11 +5649,19 @@ var BA_STYLES = [
             } else if (kind === 'malt') {
                 var m = maltInfo(name);
                 if (m) { d.name = m.n; d.known = true; }
-                d.p = m ? m.p : null; d.l = m ? m.l : null; d.ex = m ? !!m.ex : false; d.char = e.char !== undefined ? e.char : (MALT_INFO[d.name] || ''); d.subs = [];
+                d.p = m ? m.p : null; d.l = m ? m.l : null; d.ex = m ? !!m.ex : false; d.subs = [];
+                var fs = FERM_SITE.hasOwnProperty(d.name) ? FERM_SITE[d.name] : null;
+                d.site = fs ? { url: 'https://www.beer-analytics.com' + fs[0], kind: fs[1], lo: fs[2], hi: fs[3], share: fs[4], estimate: !!fs[5] && e.p === undefined } : null;
+                d.char = e.char !== undefined ? e.char : (MALT_INFO[d.name] || (fs ? fs[1] : ''));
             } else {
                 var y = YEAST_STRAINS.filter(function (x) { return x.toLowerCase() === d.name.toLowerCase(); })[0], yi = YEAST_INFO[y || d.name] || ['', '', '', '', ''];
                 if (y) { d.name = y; d.known = true; }
-                d.att = e.att !== undefined ? e.att : yi[0]; d.temp = e.temp !== undefined ? e.temp : yi[1]; d.floc = e.floc !== undefined ? e.floc : yi[2]; d.char = e.char !== undefined ? e.char : yi[3]; d.subs = yi[4] ? yi[4].split(',') : [];
+                var ys = YEAST_SITE.hasOwnProperty(d.name) ? YEAST_SITE[d.name] : null;
+                d.site = ys ? { url: 'https://www.beer-analytics.com' + ys[0], form: ys[1], tol: ys[5] } : null;
+                var pick = function (k, i, h) { return e[k] !== undefined ? e[k] : ((ys && ys[i]) || h); };
+                d.att = pick('att', 2, yi[0]); d.temp = pick('temp', 3, yi[1]); d.floc = pick('floc', 4, yi[2]);
+                d.char = e.char !== undefined ? e.char : (yi[3] || (ys ? ({ ale: 'Ale', lager: 'Lager', wheat: 'Wheat beer', 'brett-bacteria': 'Brettanomyces / bacteria', 'wine-cider': 'Wine / cider' }[ys[6]] || '') + ' yeast' : ''));
+                d.subs = yi[4] ? yi[4].split(',') : [];
             }
             return d;
         }
@@ -6595,7 +7221,7 @@ var BA_STYLES = [
         }
         function ingSummary(d) {
             if (d.kind === 'hop') return [d.aa ? d.aa + '% AA' : 'AA not set', HOP_TYPE_NAME[d.type], d.site && d.site.origin, d.char].filter(Boolean).join(' · ');
-            if (d.kind === 'malt') return [d.p !== null ? d.p + ' PPG' : '', d.l !== null ? d.l + ' °L' : '', d.ex ? 'not mashed' : '', d.char].filter(Boolean).join(' · ');
+            if (d.kind === 'malt') return [d.p !== null ? d.p + ' PPG' + (d.site && d.site.estimate ? ' (est.)' : '') : '', d.l !== null ? d.l + ' °L' : '', d.ex ? 'not mashed' : '', d.char].filter(Boolean).join(' · ');
             return [d.att ? d.att + '% atten.' : '', tempRangeLabel(d.temp), d.floc ? d.floc + ' floc.' : '', d.char].filter(Boolean).join(' · ');
         }
         function setIngKind(k) { _ingKind = k; renderIngredients(); }
@@ -6640,6 +7266,10 @@ var BA_STYLES = [
             if (h) openIngredient({ kind: 'hop', name: h.name, src: 'hop', id: id });
         }
         function ingEl(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+        function ingCredit(body, url, what) {
+            var src = ingEl('div', 'ing-hint', what + ': '), a = ingEl('a', '', 'Beer Analytics'); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+            src.appendChild(a); src.appendChild(document.createTextNode(' (CC BY-SA 4.0), adapted.')); body.appendChild(src);
+        }
         function ingField(body, id, label, value, type, ph) {
             var w = ingEl('div'), l = ingEl('label', '', label); l.htmlFor = id;
             var i = ingEl(type === 'area' ? 'textarea' : 'input'); i.id = id;
@@ -6684,8 +7314,7 @@ var BA_STYLES = [
                 ingField(body, 'ig-char', 'Character', d.char, 'text');
                 if (d.site) {
                     body.appendChild(ingEl('div', 'ing-line', 'Alpha seen in recipes: ' + d.site.lo + '-' + d.site.hi + '%' + (d.site.beta ? ' · beta about ' + d.site.beta + '%' : '') + (d.site.origin ? ' · from ' + d.site.origin : '')));
-                    var src = ingEl('div', 'ing-hint', 'Hop data: '), a = ingEl('a', '', 'Beer Analytics'); a.href = d.site.url; a.target = '_blank'; a.rel = 'noopener';
-                    src.appendChild(a); src.appendChild(document.createTextNode(' (CC BY-SA 4.0), adapted.')); body.appendChild(src);
+                    ingCredit(body, d.site.url, 'Hop data');
                 }
             } else if (kind === 'malt') {
                 if (inRecipe && item) body.appendChild(ingEl('div', 'ing-line', grainLabel(item.lbs) + ' in the malt bill'));
@@ -6693,12 +7322,22 @@ var BA_STYLES = [
                 body.appendChild(ingEl('div', 'ing-line', 'Potential as gravity: ' + (d.p !== null ? (1 + d.p / 1000).toFixed(3) : '—') + ' from 1 lb in 1 gallon'));
                 ingField(body, 'ig-l', 'Colour (SRM / °L)', inRecipe && item && item.l !== '' ? item.l : d.l, 'number');
                 ingField(body, 'ig-char', 'Character', d.char, 'text');
+                if (d.site) {
+                    var bits = [d.site.kind, d.site.lo !== null ? 'colour seen in recipes ' + d.site.lo + '-' + d.site.hi + ' °L' : '', d.site.share !== null ? 'typically ' + d.site.share + '% of the grain bill' : ''];
+                    body.appendChild(ingEl('div', 'ing-line', bits.filter(Boolean).join(' · ')));
+                    if (d.site.estimate) body.appendChild(ingEl('div', 'ing-hint', 'The potential (PPG) is an estimate for this kind of grain or sugar. Enter your maltster’s figure.'));
+                    ingCredit(body, d.site.url, 'Grain data');
+                }
             } else {
                 ingField(body, 'ig-att', 'Attenuation %', d.att, 'text');
                 ingField(body, 'ig-temp', 'Temperature range (°F)', d.temp, 'text', 'e.g. 64-72');
                 ingField(body, 'ig-floc', 'Flocculation', d.floc, 'text');
                 ingField(body, 'ig-char', 'Character', d.char, 'text');
                 if (d.temp && tempUnit() === 'C') body.appendChild(ingEl('div', 'ing-line', tempRangeLabel(d.temp)));
+                if (d.site) {
+                    body.appendChild(ingEl('div', 'ing-line', [d.site.form ? d.site.form + ' yeast' : '', d.site.tol ? 'alcohol tolerance ' + d.site.tol + '%' : ''].filter(Boolean).join(' · ')));
+                    ingCredit(body, d.site.url, 'Yeast data');
+                }
             }
             if (d.subs.length) body.appendChild(ingEl('div', 'ing-line', 'Usual substitutes: ' + d.subs.join(', ')));
             ingField(body, 'ig-note', 'Your notes', d.note, 'area');
@@ -9515,7 +10154,7 @@ var BA_STYLES = [
                 <input type="text" id="ing-search" placeholder="Search by name, character or note" autocomplete="off" oninput="renderIngredients()">
                 <div class="ing-count" id="ing-count"></div>
                 <div id="ing-list"></div>
-                <div class="ing-hint ing-credit">Hop data adapted from <a href="https://www.beer-analytics.com/hops/" target="_blank" rel="noopener">Beer Analytics</a> by Christian Scheb, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Changes: selected fields, names matched to this app, rarely used hops left out.</div>
+                <div class="ing-hint ing-credit">Hop, grain and yeast data adapted from <a href="https://www.beer-analytics.com/" target="_blank" rel="noopener">Beer Analytics</a> by Christian Scheb, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Changes: selected fields, names matched to this app, fruit and rarely used items left out, yeasts from seven makers. Grain potentials marked (est.) are our estimates, not from the site.</div>
             </div>
         </div>
 
@@ -10271,10 +10910,14 @@ function pairScore(kind, q, n) {
   return s;
 }
 
+// Grains and yeasts that came with the reference data (hundreds of them) are matched by their exact name only, so that
+// "Crystal 77L" or "Chico strain" is still guessed from the everyday list, never turned into some rarer item
+function isRefMalt(n) { var f = typeof FERM_SITE !== 'undefined' && FERM_SITE.hasOwnProperty(n) ? FERM_SITE[n] : null; return !!f && (!!f[5] || /^Spice/.test(f[1])); }
+function isRefYeast(n) { return typeof YEAST_SITE !== 'undefined' && YEAST_SITE.hasOwnProperty(n) && !YEAST_INFO.hasOwnProperty(n); }
 function poolFor(kind) {
-  if (kind === 'malt') return MALT_LIST.map(function (m) { return { n: m.n, data: m }; });
+  if (kind === 'malt') return MALT_LIST.map(function (m) { return { n: m.n, data: m, ref: isRefMalt(m.n) }; });
   if (kind === 'hop') return HOP_ITEMS.map(function (h) { return { n: h.n, data: h }; });
-  if (kind === 'yeast') return YEAST_STRAINS.map(function (y) { return { n: y, data: y }; });
+  if (kind === 'yeast') return YEAST_STRAINS.map(function (y) { return { n: y, data: y, ref: isRefYeast(y) }; });
   return MIN_POOL.map(function (m) { return { n: m.n, data: m }; });
 }
 
@@ -10294,6 +10937,7 @@ function rank(kind, raw) {
   }
   var out = pool.map(function (it) {
     var s = pairScore(kind, q, clean(kind === 'mineral' ? 'mineral' : kind, it.n));
+    if (it.ref) s = clean(kind, it.n) === q ? 1 : 0;
     if (aliasName && aliasName.toLowerCase() === it.n.toLowerCase()) s = Math.max(s, 0.97);
     return { item: it, score: s };
   });
@@ -10709,7 +11353,7 @@ function dropIconTokens(name) {
 function bestStretch(kind, name) {
   var w = name.split(' ').filter(Boolean);
   if (w.length < 2 || w.length > 10) return name;
-  var pool = poolFor(kind).map(function (it) { return clean(kind, it.n); });
+  var pool = poolFor(kind).filter(function (it) { return !it.ref; }).map(function (it) { return clean(kind, it.n); });
   function score(txt) { var q = clean(kind, txt), b = 0; if (q.length < 2) return 0; for (var j = 0; j < pool.length; j++) { var v = pairScore(kind, q, pool[j]); if (v > b) b = v; } return b; }
   var full = score(name), best = name, bestS = full, i, j;
   for (i = 0; i < w.length; i++) for (j = i + 1; j <= w.length; j++) {
@@ -10737,7 +11381,7 @@ function yeastName(s) {
 function bestWindow(kind, text) {
   var w = clean(kind, text).split(' ').filter(Boolean), best = 0, n, i;
   if (!w.length) return 0;
-  var pool = poolFor(kind).map(function (it) { return clean(kind, it.n); });
+  var pool = poolFor(kind).filter(function (it) { return !it.ref; }).map(function (it) { return clean(kind, it.n); });
   for (n = 1; n <= 3; n++) for (i = 0; i + n <= w.length; i++) {
     var q = w.slice(i, i + n).join(' ');
     for (var j = 0; j < pool.length; j++) { var s = pairScore(kind, q, pool[j]); if (s > best) best = s; }
