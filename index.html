@@ -1490,6 +1490,8 @@
         .ing-form textarea { width: 100%; box-sizing: border-box; min-height: 52px; background: var(--bg); color: var(--text); border: 1px solid var(--border2); border-radius: 6px; padding: 8px; font-family: 'Barlow', sans-serif; }
         .ing-line, .ing-hint { font-size: 0.82em; color: var(--text-dim); }
         .ing-hint { font-size: 0.74em; }
+        .ing-hint a { color: var(--blue); }
+        .ing-credit { margin-top: 10px; }
         .ing-total { font-weight: 800; color: var(--green); font-size: 0.95em; }
         .ing-result { border: 1px solid var(--border2); border-radius: 8px; padding: 8px 10px; display: grid; gap: 4px; }
         .ing-picks { max-height: 34vh; overflow-y: auto; }
@@ -2377,7 +2379,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '8.0';
+        var APP_VERSION = '8.1';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -4495,26 +4497,374 @@ var BA_STYLES = [
         // brewer creates, for example from the screenshot importer, lives in settings.custom, travels with the
         // data file, and is merged into those lists by registerCustomIngredients().
         var HOP_BASE = [
-            { n: 'Cascade', aa: 5.5 }, { n: 'Centennial', aa: 10 }, { n: 'Citra', aa: 12 }, { n: 'Mosaic', aa: 11.5 },
-            { n: 'Simcoe', aa: 13 }, { n: 'Amarillo', aa: 9 }, { n: 'Columbus / Tomahawk / Zeus', aa: 15 }, { n: 'Chinook', aa: 13 },
-            { n: 'Warrior', aa: 16 }, { n: 'Magnum', aa: 13 }, { n: 'Nugget', aa: 12.5 }, { n: 'Galaxy', aa: 14 },
-            { n: 'El Dorado', aa: 15 }, { n: 'Azacca', aa: 15 }, { n: 'Ekuanot', aa: 14 }, { n: 'Idaho 7', aa: 12 },
-            { n: 'Sabro', aa: 14 }, { n: 'Strata', aa: 12 }, { n: 'Nelson Sauvin', aa: 12 }, { n: 'Motueka', aa: 7 },
-            { n: 'Riwaka', aa: 5.5 }, { n: 'Hallertau Mittelfruh', aa: 4 }, { n: 'Hallertau Blanc', aa: 9.5 }, { n: 'Tettnang', aa: 4.5 },
-            { n: 'Saaz', aa: 3.5 }, { n: 'Spalt', aa: 4.5 }, { n: 'Perle', aa: 8 }, { n: 'Northern Brewer', aa: 8.5 },
-            { n: 'Fuggle', aa: 4.5 }, { n: 'East Kent Goldings', aa: 5 }, { n: 'Challenger', aa: 7.5 }, { n: 'Target', aa: 10 },
-            { n: 'Willamette', aa: 5 }, { n: 'Mt. Hood', aa: 5 }, { n: 'Liberty', aa: 4 }, { n: 'Crystal', aa: 4.5 },
-            { n: 'Sterling', aa: 6 }, { n: 'Summit', aa: 17 }, { n: 'Apollo', aa: 17 }, { n: 'Bravo', aa: 15.5 },
-            { n: 'Calypso', aa: 14 }, { n: 'Cluster', aa: 7 }, { n: 'Loral', aa: 11 }, { n: 'Vic Secret', aa: 15 },
-            { n: 'Enigma', aa: 17 }, { n: 'Topaz', aa: 16 }, { n: 'Pacifica', aa: 5 }, { n: 'Waimea', aa: 17 },
-            { n: 'Southern Cross', aa: 12.5 }, { n: 'Sorachi Ace', aa: 12 }, { n: 'Styrian Goldings', aa: 4.5 }, { n: 'Hersbrucker', aa: 3 },
-            { n: 'Herkules', aa: 15 }, { n: 'Polaris', aa: 20 }, { n: 'Mandarina Bavaria', aa: 8 }, { n: 'Huell Melon', aa: 7 },
-            { n: 'Cashmere', aa: 8 }, { n: 'Pekko', aa: 15 }, { n: 'Lemondrop', aa: 6.5 }, { n: 'Ahtanum', aa: 6 },
-            { n: 'Palisade', aa: 7.5 }, { n: 'Santiam', aa: 6.5 }, { n: 'Glacier', aa: 5.5 }, { n: 'Triple Pearl', aa: 10 },
-            { n: 'Michigan Copper', aa: 12 }, { n: 'Falconer\u2019s Flight', aa: 10.5 }, { n: 'Hallertau Tradition', aa: 6 }, { n: 'Saphir', aa: 3.5 },
-            { n: 'Medusa', aa: 7 }, { n: 'Talus', aa: 8 }, { n: 'Krush', aa: 8 },
-            { n: 'Comet', aa: 9.5 }, { n: 'Meridian', aa: 7 }, { n: 'Rakau', aa: 10 }, { n: 'Wai-iti', aa: 3 }
+            { n: "Cascade", aa: 6.5 }, { n: "Centennial", aa: 10 }, { n: "Citra", aa: 12 }, { n: "Mosaic", aa: 12.4 },
+            { n: "Simcoe", aa: 13 }, { n: "Amarillo", aa: 8.8 }, { n: "Columbus / Tomahawk / Zeus", aa: 15 }, { n: "Chinook", aa: 13 },
+            { n: "Warrior", aa: 16 }, { n: "Magnum", aa: 13 }, { n: "Nugget", aa: 13.3 }, { n: "Galaxy", aa: 14.2 },
+            { n: "El Dorado", aa: 15.7 }, { n: "Azacca", aa: 15 }, { n: "Ekuanot", aa: 14.3 }, { n: "Idaho 7", aa: 13 },
+            { n: "Sabro", aa: 15 }, { n: "Strata", aa: 12 }, { n: "Nelson Sauvin", aa: 12 }, { n: "Motueka", aa: 7 },
+            { n: "Riwaka", aa: 5.5 }, { n: "Hallertau Mittelfruh", aa: 4.3 }, { n: "Hallertau Blanc", aa: 10 }, { n: "Tettnang", aa: 4.5 },
+            { n: "Saaz", aa: 3.5 }, { n: "Spalt", aa: 4.5 }, { n: "Perle", aa: 8 }, { n: "Northern Brewer", aa: 8.5 },
+            { n: "Fuggle", aa: 4.5 }, { n: "East Kent Goldings", aa: 5 }, { n: "Challenger", aa: 7.5 }, { n: "Target", aa: 11 },
+            { n: "Willamette", aa: 5 }, { n: "Mt. Hood", aa: 6 }, { n: "Liberty", aa: 4 }, { n: "Crystal", aa: 4.3 },
+            { n: "Sterling", aa: 7.5 }, { n: "Summit", aa: 17.7 }, { n: "Apollo", aa: 19.5 }, { n: "Bravo", aa: 14.5 },
+            { n: "Calypso", aa: 13 }, { n: "Cluster", aa: 7 }, { n: "Loral", aa: 11.8 }, { n: "Vic Secret", aa: 15.5 },
+            { n: "Enigma", aa: 15.9 }, { n: "Topaz", aa: 16.4 }, { n: "Pacifica", aa: 5.5 }, { n: "Waimea", aa: 14.9 },
+            { n: "Southern Cross", aa: 12.5 }, { n: "Sorachi Ace", aa: 12 }, { n: "Styrian Goldings", aa: 5.3 }, { n: "Hersbrucker", aa: 4 },
+            { n: "Herkules", aa: 15 }, { n: "Polaris", aa: 21 }, { n: "Mandarina Bavaria", aa: 8.5 }, { n: "Huell Melon", aa: 7.2 },
+            { n: "Cashmere", aa: 8.3 }, { n: "Pekko", aa: 15.4 }, { n: "Lemondrop", aa: 6 }, { n: "Ahtanum", aa: 6 },
+            { n: "Palisade", aa: 7.8 }, { n: "Santiam", aa: 6 }, { n: "Glacier", aa: 5.6 }, { n: "Triple Pearl", aa: 10.7 },
+            { n: "Michigan Copper", aa: 9.1 }, { n: "Falconer’s Flight", aa: 10.5 }, { n: "Hallertau Tradition", aa: 5.7 }, { n: "Saphir", aa: 3.6 },
+            { n: "Medusa", aa: 3.8 }, { n: "Talus", aa: 8.7 }, { n: "Krush", aa: 12.6 }, { n: "Comet", aa: 9.5 },
+            { n: "Meridian", aa: 6.5 }, { n: "Rakau", aa: 10.5 }, { n: "Wai-iti", aa: 3 }, { n: "Golding", aa: 4.8 },
+            { n: "Hallertau (US)", aa: 4.3 }, { n: "Galena", aa: 13 }, { n: "Brewer's Gold", aa: 7.5 }, { n: "Falconer's Flight 7 C's", aa: 10.5 },
+            { n: "First Gold", aa: 7.5 }, { n: "Horizon", aa: 12 }, { n: "Spalter Select", aa: 4.8 }, { n: "Pacific Jade", aa: 13 },
+            { n: "Wakatu", aa: 7.1 }, { n: "Bramling Cross", aa: 6 }, { n: "Admiral", aa: 14.5 }, { n: "Pacific Gem", aa: 15 },
+            { n: "Northdown", aa: 8.5 }, { n: "Zythos", aa: 10.9 }, { n: "Strisselspalt", aa: 3.5 }, { n: "Celeia", aa: 4.5 },
+            { n: "Aurora", aa: 8.3 }, { n: "Ella", aa: 15 }, { n: "Green Bullet", aa: 12.5 }, { n: "Belma", aa: 10.4 },
+            { n: "Pilgrim", aa: 11 }, { n: "Vanguard", aa: 5 }, { n: "Millennium", aa: 15.5 }, { n: "Bobek", aa: 5.2 },
+            { n: "Pride of Ringwood", aa: 9 }, { n: "Progress", aa: 6.3 }, { n: "BRU-1", aa: 14.4 }, { n: "Sultana", aa: 14 },
+            { n: "Nectaron", aa: 10.5 }, { n: "Kohatu", aa: 6.5 }, { n: "Dr. Rudi", aa: 11 }, { n: "Phoenix", aa: 10 },
+            { n: "Summer", aa: 6 }, { n: "Jarrylo", aa: 15.1 }, { n: "Lubelska", aa: 4 }, { n: "Southern Passion", aa: 11 },
+            { n: "Taiheke", aa: 7 }, { n: "Whitbread Golding", aa: 6 }, { n: "Eureka", aa: 17.5 }, { n: "Bullion", aa: 8 },
+            { n: "Kazbek", aa: 6.4 }, { n: "Marynka", aa: 9 }, { n: "Aramis", aa: 7.1 }, { n: "Opal", aa: 6.5 },
+            { n: "Barbe Rouge", aa: 8.5 }, { n: "African Queen", aa: 12.5 }, { n: "Moutere", aa: 17 }, { n: "Newport", aa: 13 },
+            { n: "Callista", aa: 3.5 }, { n: "Premiant", aa: 8 }, { n: "Sládek", aa: 6.5 }, { n: "Ariana", aa: 11.4 },
+            { n: "Styrian Wolf", aa: 13.2 }, { n: "Zappa", aa: 7 }, { n: "Iunga", aa: 11 }, { n: "Smaragd", aa: 5 },
+            { n: "Mount Rainier", aa: 6.6 }, { n: "Hallertauer Gold", aa: 6.3 }, { n: "Bramling", aa: 7.2 }, { n: "Jester", aa: 8 },
+            { n: "Eclipse", aa: 16.9 }, { n: "Pahto", aa: 17.8 }, { n: "Super Pride", aa: 14 }, { n: "Delta", aa: 6.5 },
+            { n: "Idaho Gem", aa: 12.1 }, { n: "Southern Promise", aa: 10.5 }, { n: "Hallertauer Taurus", aa: 14.8 }, { n: "Merkur", aa: 13.5 },
+            { n: "Lotus", aa: 15 }, { n: "HBC 472", aa: 9.3 }, { n: "Archer", aa: 4.5 }, { n: "Southern Star", aa: 13 },
+            { n: "Columbia", aa: 8.8 }, { n: "HBC 342", aa: 13.1 }, { n: "Endeavour", aa: 9.3 }, { n: "Triskel", aa: 4.2 },
+            { n: "Sticklebract", aa: 13.5 }, { n: "Helga", aa: 5.7 }, { n: "Boadicea", aa: 7.8 }, { n: "Zamba", aa: 10 },
+            { n: "Ultra", aa: 4.8 }, { n: "Olicana", aa: 7.3 }, { n: "Legacy", aa: 7.5 }, { n: "Pioneer", aa: 9 },
+            { n: "Sovereign", aa: 5.5 }, { n: "Sybilla", aa: 6.5 }, { n: "Yakima Cluster", aa: 7 }, { n: "Southern Aroma", aa: 5.6 },
+            { n: "Hallertau (NZ)", aa: 7 }, { n: "Altus", aa: 16.9 }, { n: "Sonnet", aa: 4.2 }, { n: "Lambic", aa: 2 },
+            { n: "Styrian Dragon", aa: 7.8 }, { n: "Triumph", aa: 10.5 }, { n: "Mistral", aa: 6.7 }, { n: "Monroe", aa: 3.1 },
+            { n: "Tahoma", aa: 7.4 }, { n: "Superdelic", aa: 10.5 }, { n: "Dana", aa: 11.7 }, { n: "Pink Boots", aa: 12.4 },
+            { n: "Southern Dawn", aa: 11.7 }, { n: "TNT Blend", aa: 12.3 }, { n: "Trident", aa: 13.1 }, { n: "Caliente", aa: 15.3 },
+            { n: "XJA2/436", aa: 13 }, { n: "Harlequin", aa: 10.5 }, { n: "Eroica", aa: 12 }, { n: "Yellow Sub", aa: 7 },
+            { n: "Styrian Cardinal", aa: 9.2 }, { n: "Fortnight", aa: 13.9 }, { n: "Melba", aa: 9 }, { n: "Agnus", aa: 10.5 },
+            { n: "Sylva", aa: 7.3 }, { n: "Elixir", aa: 6 }, { n: "Julius", aa: 6.6 }, { n: "Mackinac", aa: 10 },
+            { n: "Vista", aa: 11 }, { n: "Solero", aa: 9.5 }, { n: "Fantasia", aa: 4.3 }, { n: "Southern Sublime", aa: 13 },
+            { n: "Citiva", aa: 9 }, { n: "Sasquatch", aa: 6.6 }, { n: "Magnat", aa: 11.2 }, { n: "Minstrel", aa: 4.9 },
+            { n: "Tangerine", aa: 6 }, { n: "Bitter Gold", aa: 14.2 }, { n: "Hersbrucker Spät", aa: 2.8 }, { n: "Sequoia", aa: 10.5 },
+            { n: "HBC 630", aa: 13.9 }, { n: "Styrian Fox", aa: 7.5 }, { n: "SAB Blend", aa: 13.5 }, { n: "Olympic", aa: 12 },
+            { n: "Godiva", aa: 7.1 }, { n: "Oktawia", aa: 7.8 }, { n: "Mystic", aa: 5.1 }, { n: "Serebrianka", aa: 3.5 },
+            { n: "Dolcita", aa: 11 }, { n: "Tropica", aa: 8.8 }, { n: "Orbit", aa: 5.5 }, { n: "Vital", aa: 12 },
+            { n: "Pacific Sunrise", aa: 13 }, { n: "Herald", aa: 12 }, { n: "Zula", aa: 9.7 }, { n: "Korsta", aa: 8 },
+            { n: "HORT 9909", aa: 7 }, { n: "Aquila", aa: 7 }, { n: "Cluster Fugget", aa: 8.1 }, { n: "Southern Tropic", aa: 17.4 },
+            { n: "Buzz Bullets", aa: 9.7 }, { n: "Elani", aa: 8 }, { n: "Atlas", aa: 6.7 }, { n: "McKenzie", aa: 11.7 },
+            { n: "Bouclier", aa: 5.2 }, { n: "Harmonie", aa: 8.9 }, { n: "Flyer", aa: 10.9 }, { n: "Styrian Kolibri", aa: 4.8 },
+            { n: "HBC 431", aa: 14.5 }, { n: "Contessa", aa: 3.6 }, { n: "NZH-107", aa: 8.9 }, { n: "Pilot", aa: 10.5 },
+            { n: "Bergamot", aa: 10.7 }, { n: "Nobility", aa: 5.2 }, { n: "Evergreen", aa: 8 }, { n: "Neo1", aa: 9.4 },
+            { n: "Tango", aa: 9.5 }, { n: "Relax", aa: 0.3 }, { n: "HPA 035", aa: 7.5 }, { n: "Adeena", aa: 4.8 },
+            { n: "Astra", aa: 7.7 }, { n: "Ernest", aa: 5.8 }, { n: "HBC 522", aa: 10 }, { n: "Smooth Cone", aa: 8 },
+            { n: "Yeoman", aa: 8 }, { n: "Mapuche", aa: 6.5 }, { n: "ProvOAK", aa: 4.7 }, { n: "Chelan", aa: 13.3 },
+            { n: "Lunga", aa: 10 }, { n: "Yakima Gold", aa: 9.3 }, { n: "Tardif de Bourgogne", aa: 4.3 }, { n: "Pink", aa: 14 },
+            { n: "Hulla Norrgård", aa: 7.8 }, { n: "HS10416", aa: 14 }, { n: "Banner", aa: 11 }, { n: "Lomik", aa: 4.5 },
+            { n: "Fusion", aa: 6.8 }, { n: "Ivanhoe", aa: 8 }, { n: "Paradigm", aa: 8.4 }, { n: "Hallertauer Bitter", aa: 10 },
+            { n: "ADHA-529", aa: 11 }, { n: "Svalöf Mauritz", aa: 2.5 }, { n: "Most", aa: 9.4 }, { n: "Opus", aa: 6.6 },
+            { n: "Southern Brewer", aa: 9 }, { n: "Veterans Blend", aa: 12.5 }, { n: "ADHA-484", aa: 10.6 }, { n: "ADHA-527", aa: 13.4 },
+            { n: "Helios", aa: 18.7 }, { n: "Kirin II", aa: 8 }, { n: "Alora", aa: 8.5 }, { n: "Anchovy", aa: 12 },
+            { n: "BOR", aa: 8 }, { n: "Malling", aa: 7.2 }, { n: "Amallia", aa: 7 }, { n: "Pacific Crest", aa: 3.3 },
+            { n: "Epic", aa: 3.8 }, { n: "Hallertauer Diamant", aa: 7 }, { n: "NZL-32", aa: 9.9 }, { n: "Puławski", aa: 7.3 },
+            { n: "Patagonia Red", aa: 11.6 }, { n: "Edelweiss", aa: 5.8 }, { n: "Hüller Bitter", aa: 5.8 }
         ];
+        // ---- Hop reference data ----------------------------------------------------------------------------
+        // Adapted from Beer Analytics (https://www.beer-analytics.com/hops/) by Christian Scheb, licensed
+        // CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); this HOP_SITE block is shared under the
+        // same license. Changes made: selected fields only, names matched to this app's, hops used in fewer than
+        // 25 recipes left out. Alpha and beta figures are the low / middle / high values seen in recipes.
+        // name: [page, purpose (B/A/D), alpha low, alpha high, beta middle, origin, flavours, substitutes]
+        var HOP_SITE = {
+            "Adeena": ["/hops/aroma/adeena/", "A", 3.7, 5.5, 3.5, "United States", "Citrus, Clean, Floral, Herbal, Lemon, Pine, Rose, Smooth, Spicy", "Hallertau Mittelfruh,Styrian Goldings,Willamette"],
+            "Ahtanum": ["/hops/aroma/ahtanum/", "A", 3.3, 6.0, 5.3, "United States", "Cedar, Citrus, Earthy, Floral, Geranium, Grapefruit, Grassy, Herbal, Lemon, Pine", "Amarillo,Cascade,Centennial,Willamette"],
+            "Alora": ["/hops/aroma/alora/", "A", 4.6, 12.7, 3.8, "United States", "Apricot, Melon, Peach, Sweet, Yuzu", ""],
+            "Amarillo": ["/hops/aroma/amarillo/", "A", 6.5, 10.8, 6.0, "United States", "Apricot, Citrus, Floral, Grapefruit, Herbal, Lemon, Melon, Orange, Peach, Spicy, Stone Fruit, Tropical Fruits, Woody", "Cascade,Centennial,Chinook,Simcoe,Summer,Yellow Sub"],
+            "Aquila": ["/hops/aroma/aquila/", "A", 6.5, 8.0, 3.0, "United States", "", "Cluster,Galena"],
+            "Aramis": ["/hops/aroma/aramis/", "A", 3.0, 10.0, 4.2, "France", "Caramel, Citrus, Floral, Grassy, Herbal, Jasmine, Lemongrass, Mint, Pepper, Raspberry, Rose, Spicy, Strawberry, Sweet", "Ahtanum,Centennial,Challenger,East Kent Goldings,Hallertau Mittelfruh,Saaz,Strisselspalt,Willamette"],
+            "Archer": ["/hops/aroma/archer/", "A", 3.3, 5.6, 2.5, "Great Britain", "Apricot, Citrus, Floral, Lime, Peach", ""],
+            "Atlas": ["/hops/aroma/atlas/", "A", 4.8, 13.4, 3.7, "Slovenia", "Floral, Lime, Pine", ""],
+            "Barbe Rouge": ["/hops/aroma/barbe-rouge/", "A", 5.0, 10.7, 3.6, "France", "Berries, Citrus, Currant, Floral, Kumquat, Lime, Orange, Raspberry, Strawberry", ""],
+            "Bergamot": ["/hops/aroma/bergamot/", "A", 6.0, 12.9, 8.1, "United States", "Cherry, Citrus, Juniper, Lemongrass, Lime, Mango, Orange, Tropical Fruits, Zesty", ""],
+            "Boadicea": ["/hops/aroma/boadicea/", "A", 4.4, 9.2, 3.5, "Great Britain", "Clover, Dried Fruit, Earthy, Floral, Grassy, Herbal, Mild, Resinous, Spicy", "Cascade,Chinook,Green Bullet"],
+            "BOR": ["/hops/aroma/bor/", "A", 1.6, 15.0, null, "Czech Republic", "Pine, Spicy", ""],
+            "Bramling": ["/hops/aroma/bramling/", "A", 4.9, 7.7, null, "Great Britain", "Black Currant, Blackberry, Lemon, Pleasant, Plum", "East Kent Goldings,Progress,Whitbread Golding"],
+            "Callista": ["/hops/aroma/callista/", "A", 2.3, 8.8, 8.5, "Germany", "Apricot, Blackberry, Caramel, Fruity, Orange, Passion Fruit, Peach, Pear, Pine, Pleasant, Red Berries, Strawberry", "Hallertau Tradition"],
+            "Celeia": ["/hops/aroma/celeia/", "A", 1.8, 5.3, 2.6, "Slovenia", "", ""],
+            "Citiva": ["/hops/aroma/citiva/", "A", 6.5, 11.0, 4.0, "United States", "Floral, Lime, Mango, Peach, Tropical Fruits", ""],
+            "Cluster Fugget": ["/hops/aroma/cluster-fugget/", "A", 7.2, 8.2, 4.1, "United States", "Floral, Pepper, Spicy, Woody", ""],
+            "Columbia": ["/hops/aroma/columbia/", "A", 5.5, 16.2, 3.0, "United States", "Citrus, Earthy, Fruity, Herbal, Lemon, Noble, Pineapple, Pungent, Resinous, Woody", "Centennial,Chinook"],
+            "Contessa": ["/hops/aroma/contessa/", "A", 1.9, 7.5, 2.0, "United States", "Floral, Green Tea, Lemongrass, Noble, Pear", "Delta,Willamette"],
+            "Crystal": ["/hops/aroma/crystal/", "A", 2.7, 6.0, 5.2, "United States", "Cinnamon, Citrus, Floral, Fruity, Grassy, Herbal, Nutmeg, Pepper, Pine, Spicy, Stone Fruit, Woody", "Hallertau Mittelfruh,Hersbrucker,Liberty,Mt. Hood,Strisselspalt,Ultra"],
+            "Dana": ["/hops/aroma/dana/", "A", 6.4, 15.6, 2.0, "Slovenia", "Citrus, Floral, Intense", ""],
+            "East Kent Goldings": ["/hops/aroma/east-kent-golding/", "A", 4.1, 7.0, 3.5, "Great Britain", "Floral, Grapefruit, Honey, Lavender, Lemon, Orange, Thyme", "Fuggle,Golding,Progress,Target,Whitbread Golding,Willamette"],
+            "El Dorado": ["/hops/aroma/el-dorado/", "A", 11.2, 16.0, 7.5, "United States", "Candy, Citrus, Fruity, Mango, Pear, Stone Fruit, Tropical Fruits, Watermelon, Woody", "Citra,Nelson Sauvin,Rakau"],
+            "Elixir": ["/hops/aroma/elixir/", "A", 4.4, 9.8, 3.4, "France", "Citrus, Cognac, Floral, Leather, Orange, Tangerine, Tobacco, Tropical Fruits, Woody", ""],
+            "Ella": ["/hops/aroma/ella/", "A", 7.6, 17.2, 5.9, "Australia", "Anise, Floral, Grapefruit, Noble, Spicy, Tropical Fruits", "Galaxy,Palisade,Perle"],
+            "Epic": ["/hops/aroma/epic/", "A", 3.3, 5.0, 2.0, "Great Britain", "Berries, Fruity, Herbal", ""],
+            "Ernest": ["/hops/aroma/ernest/", "A", 4.4, 6.5, 4.9, "Great Britain", "Apricot, Citrus, Grassy, Herbal, Spicy, Stone Fruit", "Fuggle"],
+            "Evergreen": ["/hops/aroma/evergreen/", "A", 7.0, 15.3, 3.9, "United States", "Apricot, Candy, Cannabis, Green Tea, Lemon, Peach, Tangerine, Watermelon", ""],
+            "Fuggle": ["/hops/aroma/fuggle/", "A", 3.6, 6.1, 2.0, "Great Britain", "Celeriac, Cognac, Cress, Curry, Earthy, Grassy, Green Tea, Hay, Mild, Mint, Vegetal, Woody", "East Kent Goldings,Styrian Goldings,Tettnang,Willamette"],
+            "Fusion": ["/hops/aroma/fusion/", "A", 4.1, 9.4, 3.8, "Great Britain", "Spicy, Tropical Fruits", ""],
+            "Godiva": ["/hops/aroma/godiva/", "A", 6.7, 9.4, 2.0, "Great Britain", "Gooseberry, Spicy, Tangerine, Whitegrape", "Hallertau Blanc,Wai-iti"],
+            "Golding": ["/hops/aroma/golding/", "A", 4.0, 7.2, 3.2, "United States", "Earthy, Fruity, Herbal, Honey, Spicy", "East Kent Goldings,Fuggle,Styrian Goldings,Willamette"],
+            "Hallertau (NZ)": ["/hops/aroma/hallertau-nz/", "A", 6.1, 8.5, 3.0, "New Zealand", "Clean, Crisp, Delicate, Earthy, Floral, Fresh, Herbal, Lime, Vibrant", "Hallertau Mittelfruh"],
+            "Hallertau (US)": ["/hops/aroma/hallertau-us/", "A", 3.0, 6.6, 3.6, "United States", "Floral, Herbal, Spicy", "Crystal,Hallertau Mittelfruh,Hallertau Tradition,Liberty,Mt. Hood"],
+            "Hallertau Blanc": ["/hops/aroma/hallertauer-blanc/", "A", 6.0, 11.0, 5.0, "Germany", "Clean, Gooseberry, Grapes, Lemongrass, Passion Fruit, Pineapple, White Wine", "Enigma,Nelson Sauvin"],
+            "Hallertauer Gold": ["/hops/aroma/hallertauer-gold/", "A", 1.5, 9.4, null, "Germany", "Citrus, Earthy, Floral, Fruity, Grassy, Herbal, Pine, Spicy, Woody", "Crystal,East Kent Goldings,Fuggle,Hallertau Mittelfruh,Hersbrucker,Liberty,Perle,Saaz,Spalt,Tettnang"],
+            "Hallertau Mittelfruh": ["/hops/aroma/hallertauer-mittelfrueh/", "A", 2.5, 6.7, 4.5, "Germany", "Citrus, Floral, Grassy, Spicy, Tea", "Crystal,Hallertau Tradition,Hersbrucker,Liberty,Ultra,Vanguard"],
+            "Hallertau Tradition": ["/hops/aroma/hallertauer-tradition/", "A", 3.5, 8.5, 4.5, "Germany", "Earthy, Fruity, Grassy, Lavender, Nectar, Noble, Orange, Spicy, Tea", "Crystal,East Kent Goldings,Hallertau Mittelfruh,Mt. Hood,Tettnang"],
+            "Harmonie": ["/hops/aroma/harmonie/", "A", 4.3, 12.7, 6.5, "Czech Republic", "Apricot, Banana, Caramel, Green Tea", ""],
+            "Helga": ["/hops/aroma/helga/", "A", 4.6, 7.3, 4.4, "Australia", "Earthy, Floral, Herbal, Mild, Noble, Pleasant, Spicy", "Hallertau Mittelfruh"],
+            "Hersbrucker Spät": ["/hops/aroma/hersbrucker-spaet/", "A", 1.2, 4.7, 2.0, "Germany", "Noble, Vanilla", "Hallertau Mittelfruh,Strisselspalt"],
+            "Hersbrucker": ["/hops/aroma/hersbrucker/", "A", 1.8, 14.5, 6.0, "Germany", "Hay, Noble, Orange, Spicy, Tobacco", "Hallertau Mittelfruh,Liberty,Mt. Hood,Spalt,Strisselspalt"],
+            "Huell Melon": ["/hops/aroma/huell-melon/", "A", 4.5, 8.2, 7.5, "Germany", "Aniseed, Cantaloupe, Creamy, Floral, Fruity, Geranium, Herbal, Lavender, Lemon, Melon, Peach, Spicy, Strawberry, Tea, Yogurt", "Belma,Jarrylo"],
+            "Idaho Gem": ["/hops/aroma/idaho-gem/", "A", 9.1, 14.9, 7.0, "United States", "Berries, Bubblegum, Candy, Citrus, Floral, Mint, Mojito, Stone Fruit, Sweet", "Azacca,Cascade,Cashmere,Citra,El Dorado,Idaho 7"],
+            "Ivanhoe": ["/hops/aroma/ivanhoe/", "A", 7.0, 8.0, 4.6, "United States", "", ""],
+            "Jester": ["/hops/aroma/jester/", "A", 6.3, 15.0, 5.0, "Great Britain", "Banana, Black Currant, Grapefruit, Herbal, Lychee, Mild, Pear, Resinous, Spicy, Tropical Fruits", "Cascade"],
+            "Julius": ["/hops/aroma/julius/", "A", 5.6, 11.8, 5.0, "United States", "Orange, Peach, Sweet", ""],
+            "Kazbek": ["/hops/aroma/kazbek/", "A", 4.1, 8.0, 5.0, "Czech Republic", "Berries, Citrus, Grapefruit, Lemon, Lime, Noble, Passion Fruit, Peach, Pineapple, Spicy", "Saaz,Sterling"],
+            "Kohatu": ["/hops/aroma/kohatu/", "A", 4.8, 8.1, 5.5, "New Zealand", "Berries, Citrus, Floral, Fresh, Lime, Passion Fruit, Pine, Pineapple, Tropical Fruits", "Motueka,Wai-iti"],
+            "Lambic": ["/hops/aroma/lambic/", "A", 0.4, 2.0, 2.0, "United States", "Floral, Fruity, Grassy, Green, Mild, Spicy, Woody", ""],
+            "Lemondrop": ["/hops/aroma/lemondrop/", "A", 4.4, 7.0, 2.0, "United States", "Citrus, Floral, Green Tea, Lemon, Melon, Mint", "Cascade,Centennial,Liberty,Mandarina Bavaria,Motueka"],
+            "Liberty": ["/hops/aroma/liberty/", "A", 3.9, 5.7, 3.5, "United States", "Citrus, Floral, Herbal, Lemon, Noble, Rose, Spicy, Tea, Woody", "Crystal,Hallertau Mittelfruh,Mt. Hood"],
+            "Lotus": ["/hops/aroma/lotus/", "A", 7.5, 20.9, 5.7, "United States", "Berries, Cream, Orange, Tropical Fruits, Vanilla", ""],
+            "Lubelska": ["/hops/aroma/lubelska/", "A", 2.6, 8.0, 3.0, "Poland", "Bergamot, Cinnamon, Citrus, Earthy, Floral, Herbal, Lavender, Magnolia, Noble, Spicy", "Saaz,Spalt,Sterling,Tettnang"],
+            "Mackinac": ["/hops/aroma/mackinac/", "A", 7.0, 12.0, 3.2, "United States", "Citrus, Floral, Melon, Papaya, Pepper, Spicy, Tropical Fruits", ""],
+            "Mandarina Bavaria": ["/hops/aroma/mandarina-bavaria/", "A", 6.1, 10.7, 6.0, "Germany", "Bubblegum, Citrus, Grapefruit, Herbal, Lemon, Lime, Resinous, Tangerine, Tropical Fruits", "Cascade,Huell Melon"],
+            "Mapuche": ["/hops/aroma/mapuche/", "A", 5.0, 10.0, 5.6, "Argentina", "Apricot, Blueberry, Fruity, Peach", ""],
+            "McKenzie": ["/hops/aroma/mckenzie/", "A", 7.7, 14.9, 8.7, "United States", "Fruity, Grapefruit, Lemon, Melon, Nectarine, Pine, Resinous, Thyme, Woody", ""],
+            "Medusa": ["/hops/aroma/medusa/", "A", 2.7, 8.6, 5.8, "United States", "Alfalfa, Apricot, Citrus, Fruity, Guava, Intense, Lemon, Lime, Melon, Peach, Rustic", "Brewer's Gold,Cluster,Meridian,Riwaka,Zappa"],
+            "Meridian": ["/hops/aroma/meridian/", "A", 4.5, 10.9, 7.0, "United States", "Berries, Citrus, Lemon, Pineapple, Spearmint, Sweet, Tropical Fruits", "Centennial,Citra,Glacier"],
+            "Michigan Copper": ["/hops/aroma/michigan-copper/", "A", 4.7, 12.7, 2.5, "United States", "Apricot, Citrus, Floral, Lemongrass, Melon, Papaya, Peach, Pepper, Tropical Fruits", ""],
+            "Minstrel": ["/hops/aroma/minstrel/", "A", 3.8, 7.7, 2.0, "Great Britain", "", ""],
+            "Monroe": ["/hops/aroma/monroe/", "A", 2.5, 5.6, 2.0, "Germany", "Cherry, Mild, Orange, Passion Fruit, Plum, Raspberry, Smooth, Strawberry", ""],
+            "Motueka": ["/hops/aroma/motueka/", "A", 4.5, 8.5, 5.3, "New Zealand", "Citrus, Floral, Lemon, Lemon Zest, Lime, Mojito, Tropical Fruits", "Saaz,Sterling"],
+            "Mt. Hood": ["/hops/aroma/mount-hood/", "A", 3.8, 7.3, 6.3, "United States", "Floral, Herbal, Honey, Noble, Pungent, Spicy, Tarragon", "Crystal,Hallertau Mittelfruh,Hersbrucker,Liberty"],
+            "Mount Rainier": ["/hops/aroma/mount-rainier/", "A", 4.7, 7.5, 5.7, "United States", "Cedar, Citrus, Earthy, Floral, Grassy, Lemon, Licorice, Noble, Spicy, Tea", "Fuggle,Hallertau Mittelfruh"],
+            "Mystic": ["/hops/aroma/mystic/", "A", 2.4, 9.5, 2.5, "Great Britain", "", ""],
+            "Olympic": ["/hops/aroma/olympic/", "A", 11.5, 12.0, 5.5, "United States", "Citrus, Spicy", "Brewer's Gold,Chinook,Galena"],
+            "Opus": ["/hops/aroma/opus/", "A", 3.0, 7.9, null, "Great Britain", "", ""],
+            "Pacific Crest": ["/hops/aroma/pacific-crest/", "A", 3.3, 11.3, null, "United States", "Citrus, Earthy, Grassy, Herbal, Spicy", ""],
+            "Pacific Jade": ["/hops/aroma/pacific-jade/", "A", 11.0, 15.0, 7.5, "New Zealand", "Citrus, Herbal, Pepper, Spicy", "Cluster,Hallertau Mittelfruh,Saaz"],
+            "Pacifica": ["/hops/aroma/pacifica/", "A", 3.8, 7.0, 6.0, "New Zealand", "Citrus, Floral, Hay, Honey, Marmalade, Orange", "Chinook,Hallertau Mittelfruh"],
+            "Palisade": ["/hops/aroma/palisade/", "A", 5.6, 9.8, 7.0, "United States", "Apricot, Citrus, Clean, Floral, Herbal, Honey, Orange, Passion Fruit, Stone Fruit, Woody, Yogurt", "Glacier,Willamette"],
+            "Paradigm": ["/hops/aroma/paradigm/", "A", 8.0, 13.0, 2.0, "United States", "", ""],
+            "Patagonia Red": ["/hops/aroma/patagonia-red/", "A", 4.1, 14.5, null, "Argentina", "Candy, Herbal, Spicy, Strawberry, Sweet, Tropical Fruits", ""],
+            "Pink": ["/hops/aroma/pink/", "A", 7.4, 14.5, 6.0, "United States", "Apple, Citrus, Floral, Honey, Melon, Pine, Stone Fruit, Strawberry, Tropical Fruits, Vanilla", ""],
+            "Premiant": ["/hops/aroma/premiant/", "A", 4.8, 11.5, 4.5, "Czech Republic", "Chocolate, Citrus, Curry, Fruity, Jasmine, Lavender, Lemon, Lemongrass, Lime, Passion Fruit, Pepper, Tea", "Saaz,Styrian Goldings"],
+            "Progress": ["/hops/aroma/progress/", "A", 5.0, 7.7, 2.1, "Great Britain", "Black Currant, Cassis, Currant, Earthy, Floral, Fruity, Grassy, Herbal, Honey, Mint, Spicy", "Fuggle,Golding"],
+            "ProvOAK": ["/hops/aroma/provoak/", "A", 2.6, 7.0, 2.0, "United States", "", ""],
+            "Relax": ["/hops/aroma/relax/", "A", 0.2, 2.8, 13.2, "Germany", "", ""],
+            "Riwaka": ["/hops/aroma/riwaka/", "A", 4.1, 7.0, 4.5, "New Zealand", "Citrus, Grapefruit, Passion Fruit, Tropical Fruits", "Calypso,Centennial,Citra,Saaz"],
+            "Saaz": ["/hops/aroma/saaz/", "A", 2.4, 5.8, 3.8, "Czech Republic, United States", "Earthy, Floral, Herbal, Mild, Noble, Spicy", "Lubelska,Sorachi Ace,Sterling,Tettnang"],
+            "Sabro": ["/hops/aroma/sabro/", "A", 11.8, 23.5, 5.5, "United States", "Cedar, Citrus, Coconut, Cream, Herbal, Mint, Stone Fruit, Tangerine, Tropical Fruits", ""],
+            "Santiam": ["/hops/aroma/santiam/", "A", 4.3, 10.9, 7.0, "United States", "Black Pepper, Citrus, Floral, Fresh, Fruity, Green, Herbal, Resinous, Spicy, Woody", "Citra,Spalt,Spalter Select,Tettnang"],
+            "Saphir": ["/hops/aroma/saphir/", "A", 2.4, 5.5, 4.6, "Germany", "Bergamot, Black Tea, Citrus, Floral, Fruity, Juniper, Lemongrass, Spicy, Strawberry, Tangerine", "Hallertau Mittelfruh,Spalter Select"],
+            "Sequoia": ["/hops/aroma/sequoia/", "A", 8.6, 12.2, 3.5, "United States", "Citrus, Mango, Pine, Pineapple, Tropical Fruits", ""],
+            "Serebrianka": ["/hops/aroma/serebrianka/", "A", 2.3, 3.5, null, "Russia", "", ""],
+            "Sládek": ["/hops/aroma/sladek/", "A", 4.8, 9.3, 7.5, "Czech Republic", "Cassis, Citrus, Coffee, Dill, Fruity, Grapefruit, Green, Noble, Passion Fruit, Peach, Strawberry", "Northern Brewer,Saaz"],
+            "Solero": ["/hops/aroma/solero/", "A", 8.0, 11.1, 6.0, "Germany", "Mango, Passion Fruit, Tropical Fruits", ""],
+            "Sonnet": ["/hops/aroma/sonnet/", "A", 2.5, 6.5, 2.0, "United States", "", ""],
+            "Southern Aroma": ["/hops/aroma/southern-aroma/", "A", 3.8, 10.4, 5.0, "South Africa", "Floral, Fruity, Spicy, Woody", ""],
+            "Southern Passion": ["/hops/aroma/southern-passion/", "A", 6.0, 13.4, 2.0, "South Africa", "Berries, Black Currant, Blackberry, Calendula, Coconut, Floral, Grapefruit, Guava, Melon, Passion Fruit, Tangerine, Woody", ""],
+            "Southern Tropic": ["/hops/aroma/southern-tropic/", "A", 8.1, 18.2, 2.0, "South Africa", "Bubblegum, Citrus, Coconut, Guava, Lemongrass, Lychee, Mango, Passion Fruit, Pineapple, Pungent, Stone Fruit", ""],
+            "Spalter Select": ["/hops/aroma/spalter-select/", "A", 2.4, 7.9, 3.5, "Germany", "Apple, Citrus, Cognac, Floral, Grassy, Herbal, Orange, Peach, Spicy, Thyme, Woody", "Saaz,Spalt,Tettnang"],
+            "Spalt": ["/hops/aroma/spalter/", "A", 2.2, 7.1, 4.0, "Germany", "Banana, Black Tea, Earthy, Floral, Fruity, Herbal, Noble, Pine, Spicy, Tea, Vanilla, Woody", "Crystal,Hallertau Mittelfruh,Hersbrucker,Liberty,Mt. Hood,Saaz,Santiam,Tettnang,Ultra"],
+            "Strata": ["/hops/aroma/strata/", "A", 10.0, 17.0, 6.0, "United States", "Cannabis, Grapefruit, Musty, Passion Fruit, Strawberry", "Galaxy,Mosaic"],
+            "Strisselspalt": ["/hops/aroma/strisselspalt/", "A", 1.2, 5.3, 3.8, "France", "Bergamot, Caramel, Cassis, Chamomile, Citrus, Cream, Delicate, Floral, Fruity, Grapefruit, Herbal, Orange, Pleasant, Spicy, Tea", "Aramis,Crystal,Hallertau Mittelfruh,Hersbrucker,Liberty,Mt. Hood"],
+            "Styrian Dragon": ["/hops/aroma/styrian-dragon/", "A", 5.0, 10.8, 2.9, "Slovenia", "Citrus, Grapefruit, Lime, Orange", ""],
+            "Styrian Goldings": ["/hops/aroma/styrian-golding/", "A", 2.0, 6.0, 2.9, "Slovenia", "Citrus, Earthy, Floral, Noble, Pine, Resinous, Spicy, Sweet", "Bobek,Fuggle,Saaz,Willamette"],
+            "Styrian Kolibri": ["/hops/aroma/styrian-kolibri/", "A", 2.1, 6.0, 3.8, "Slovenia", "Ananas, Blueberry, Currant, Ginger, Grassy, Lemon, Mandarin, Marjoram, Pepper, Spicy, Tangerine, Tea, Tomato", ""],
+            "Summer": ["/hops/aroma/summer/", "A", 4.7, 8.0, 5.4, "Australia", "Apricot, Citrus, Fruity, Grassy, Melon, Passion Fruit, Peach, Stone Fruit", "Palisade,Saaz"],
+            "Superdelic": ["/hops/aroma/superdelic/", "A", 8.4, 15.2, 4.0, "New Zealand", "Berries, Candy, Citrus, Fruity, Mango, Tropical Fruits", ""],
+            "Svalöf Mauritz": ["/hops/aroma/svaloef-mauritz/", "A", 1.0, 3.3, 2.0, "Sweden", "", ""],
+            "Sylva": ["/hops/aroma/sylva/", "A", 4.8, 8.2, 4.6, "Australia", "Floral, Woody", "Hallertau Mittelfruh,Helga,Northern Brewer,Saaz"],
+            "Tahoma": ["/hops/aroma/tahoma/", "A", 4.0, 10.0, 9.0, "United States", "Citrus, Earthy, Fresh, Herbal, Lemon, Orange, Spicy, Woody, Zesty", "Cascade,Glacier"],
+            "Tangerine": ["/hops/aroma/tangerine/", "A", 1.0, 12.0, 2.0, "United States", "Berries, Grapefruit, Herbal, Tropical Fruits", ""],
+            "Tardif de Bourgogne": ["/hops/aroma/tardif-de-bourgogne/", "A", 3.1, 6.0, 4.2, "France", "", ""],
+            "Tettnang": ["/hops/aroma/tettnanger/", "A", 2.1, 5.5, 3.5, "Germany", "Black Tea, Floral, Herbal, Pepper, Spicy", "Hallertau Mittelfruh,Lubelska,Saaz,Spalt,Spalter Select"],
+            "TNT Blend": ["/hops/aroma/tnt-blend/", "A", 7.0, 13.0, 2.0, "United States, Germany", "Berries, Caramel, Citrus, Creamy, Fruity, Pomegranate, Spicy, Strawberry, Sweet, Tropical Fruits", ""],
+            "Topaz": ["/hops/aroma/topaz/", "A", 11.0, 19.7, 6.5, "Australia", "Clove, Grassy, Lychee, Resinous, Tropical Fruits", "Amarillo,Cascade,Citra,Galaxy,Rakau,Riwaka"],
+            "Triskel": ["/hops/aroma/triskel/", "A", 2.3, 9.5, 4.3, "France", "Caramel, Citrus, Floral, Fruity, Herbal, Pepper, Resinous, Spicy, Sweet, Woody", "Ahtanum,Centennial,Chinook,Simcoe,Strisselspalt"],
+            "Triumph": ["/hops/aroma/triumph/", "A", 7.2, 13.0, 3.6, "United States", "Bubblegum, Citrus, Fruity, Herbal, Lime, Orange, Peach, Pine, Spicy, Tropical Fruits", "Hallertau Mittelfruh,Nugget"],
+            "Tropica": ["/hops/aroma/tropica/", "A", 6.0, 12.7, 4.3, "United States", "Mandarin, Orange, Pineapple, Tropical Fruits", ""],
+            "Ultra": ["/hops/aroma/ultra/", "A", 2.5, 10.0, 3.8, "United States", "Aromatic, Earthy, Floral, Hay, Mild, Noble, Pleasant, Spicy", ""],
+            "Vanguard": ["/hops/aroma/vanguard/", "A", 4.4, 6.5, 6.0, "United States", "Cedar, Earthy, Grassy, Herbal, Lemon, Noble, Spicy, Tea, Tobacco, Tropical Fruits, Woody", "Hallertau Mittelfruh,Liberty,Mt. Hood,Saaz"],
+            "Vista": ["/hops/aroma/vista/", "A", 8.0, 14.0, 4.5, "United States", "Aromatic, Citrus, Floral, Green Tea, Herbal, Melon, Papaya, Pear, Stone Fruit, Sweet, Tangerine, Tropical Fruits", ""],
+            "Wai-iti": ["/hops/aroma/wai-iti/", "A", 1.4, 4.4, 5.0, "New Zealand", "Apricot, Citrus, Lime, Mandarin, Peach, Spicy, Stone Fruit", "Riwaka"],
+            "Whitbread Golding": ["/hops/aroma/whitbread-golding/", "A", 4.5, 8.5, 2.5, "Great Britain", "Almond, Apricot, Bergamot, Caramel, Creamy, Earthy, Fruity, Guava, Herbal, Honeydew, Licorice, Mate Tea, Melon, Tea, Woody", "Fuggle"],
+            "Willamette": ["/hops/aroma/willamette/", "A", 3.9, 6.5, 3.5, "United States", "Caramel, Citrus, Curry, Earthy, Elderberry, Floral, Ginger, Hay, Incense, Spicy, Tea, Woody", "East Kent Goldings,Fuggle,Glacier,Styrian Goldings"],
+            "Zamba": ["/hops/aroma/zamba/", "A", 7.8, 12.0, 6.0, "United States", "Candy, Mango, Orange, Pineapple, Stone Fruit, Sweet, Tangerine, Tropical Fruits", "Lubelska,Saaz,Spalter Select,Tettnang"],
+            "Zappa": ["/hops/aroma/zappa/", "A", 3.0, 9.4, 8.5, "United States", "Citrus, Fresh, Fruity, Mango, Mint, Passion Fruit, Pine, Spicy, Tropical Fruits", ""],
+            "Zythos": ["/hops/aroma/zythos/", "A", 8.7, 12.5, 5.2, "United States", "Citrus, Floral, Grapefruit, Herbal, Pine, Tangerine, Tropical Fruits", "Amarillo,Cascade,Simcoe"],
+            "Admiral": ["/hops/bittering/admiral/", "B", 8.0, 16.4, 5.6, "Great Britain", "Citrus, Fruity, Herbal, Orange, Resinous, Tea", "Challenger,Northdown,Target"],
+            "Agnus": ["/hops/bittering/agnus/", "B", 7.7, 13.9, 2.0, "Czech Republic", "Citrus, Lavender, Leather, Spicy, Tobacco", "Columbus / Tomahawk / Zeus,Magnum,Nugget,Target"],
+            "Apollo": ["/hops/bittering/apollo/", "B", 15.0, 20.5, 6.8, "United States", "Cannabis, Citrus, Grapefruit, Lemon, Lime, Orange, Pine, Resinous", "Bravo,Columbus / Tomahawk / Zeus,Magnum,Nugget"],
+            "Banner": ["/hops/bittering/banner/", "B", 10.0, 12.7, 4.0, "United States", "", "Aquila,Cluster,Galena"],
+            "Bitter Gold": ["/hops/bittering/bitter-gold/", "B", 6.5, 17.0, 7.0, "United States", "Citrus, Floral, Grapefruit, Grassy, Pear, Pine, Stone Fruit, Tropical Fruits, Watermelon", "Galena,Nugget"],
+            "Bravo": ["/hops/bittering/bravo/", "B", 12.0, 17.3, 3.5, "United States", "Candy, Floral, Fruity, Lime, Orange, Vanilla", "Centennial,Chinook,Columbus / Tomahawk / Zeus,Nugget"],
+            "Brewer's Gold": ["/hops/bittering/brewers-gold/", "B", 4.0, 10.5, 3.7, "Germany, United States", "Black Currant, Fruity, Rose, Spicy", "Bullion,Chinook,Eroica,Galena,Northdown,Northern Brewer,Nugget"],
+            "BRU-1": ["/hops/bittering/bru-1/", "B", 2.9, 19.5, 10.0, "United States", "Fruity, Pineapple", "Talus,Vic Secret"],
+            "Bullion": ["/hops/bittering/bullion/", "B", 3.5, 12.0, 4.5, "United States", "Aniseed, Black Currant, Blackberry, Earthy, Herbal, Orange, Red Fruit, Resinous, Spicy, Zesty", "Bramling Cross,Brewer's Gold,Chinook,Columbus / Tomahawk / Zeus,Galena,Horizon,Magnum,Mount Rainier,Newport,Northern Brewer"],
+            "Chelan": ["/hops/bittering/chelan/", "B", 6.7, 13.3, 9.3, "United States", "Citrus, Floral, Fruity, Mild", "Galena,Nugget"],
+            "Comet": ["/hops/bittering/comet/", "B", 7.0, 11.6, 4.0, "United States", "Apricot, Black Currant, Citrus, Fruity, Grapefruit, Grassy, Herbal, Lemongrass, Mandarin, Pineapple, Resinous, Rose, Stone Fruit, Tangerine, Tropical Fruits", "Galena"],
+            "Enigma": ["/hops/bittering/enigma/", "B", 12.8, 19.0, 5.0, "Australia", "Berries, Currant, Raspberry, Stone Fruit, Tropical Fruits, White Wine", "Hallertau Blanc,Nelson Sauvin"],
+            "Eroica": ["/hops/bittering/eroica/", "B", 7.3, 16.1, 4.8, "United States", "", "Brewer's Gold,Chinook,Cluster,Galena,Nugget"],
+            "Galena": ["/hops/bittering/galena/", "B", 11.0, 15.0, 8.0, "United States", "Citrus, Currant, Earthy, Fruity, Gooseberry, Grapefruit, Herbal, Lemon, Lime, Onion, Pear, Pineapple, Spicy, Tropical Fruits, Woody", "Brewer's Gold,Chinook,Cluster,Columbus / Tomahawk / Zeus,Eroica,Northern Brewer,Nugget"],
+            "Hallertauer Bitter": ["/hops/bittering/hallertauer-bitter/", "B", 1.9, 14.0, null, "Germany", "Spicy, Sweet", "Merkur"],
+            "HBC 342": ["/hops/bittering/hbc-342/", "B", 5.0, 17.4, 2.0, "United States", "Citrus, Mild, Tropical Fruits", ""],
+            "HBC 431": ["/hops/bittering/hbc-431/", "B", 1.0, 15.0, 4.5, "United States", "Floral, Fruity, Herbal", ""],
+            "HBC 630": ["/hops/bittering/hbc-630/", "B", 9.7, 15.7, 6.2, "United States", "Aromatic, Banana, Berries, Candy, Cherry, Citrus, Fruity, Peach, Raspberry, Stone Fruit, Sweet, Tropical Fruits", ""],
+            "HS10416": ["/hops/bittering/hs10416/", "B", 6.8, 16.5, 3.6, "United States", "Citrus, Mint, Orange, Pine, Resinous, Tropical Fruits", ""],
+            "Krush": ["/hops/bittering/krush/", "B", 8.0, 20.0, 8.0, "United States", "Berries, Bright, Citrus, Creamy, Guava, Mango, Orange, Passion Fruit, Peach, Resinous, Stone Fruit, Tropical Fruits", ""],
+            "Magnum": ["/hops/bittering/magnum/", "B", 10.0, 16.0, 6.5, "Germany, United States", "Apple, Citrus, Floral, Grassy, Herbal, Lemon, Nutmeg, Pepper, Pineapple, Spearmint, Spicy", "Columbus / Tomahawk / Zeus,Galena,Hallertauer Taurus,Horizon,Northdown,Northern Brewer,Nugget"],
+            "Millennium": ["/hops/bittering/millennium/", "B", 11.8, 17.4, 5.7, "United States", "Caramel, Citrus, Creamy, Curry, Floral, Herbal, Pear, Resinous, Sage, Spicy, Tobacco, Toffee, Woody, Yogurt", "Columbus / Tomahawk / Zeus,Nugget"],
+            "Newport": ["/hops/bittering/newport/", "B", 8.0, 15.5, 6.0, "United States", "Balsamic, Citrus, Clean, Earthy, Evergreen, Pine, Pungent, Resinous, Spicy, White Wine", "Brewer's Gold,Fuggle,Galena,Magnum,Nugget"],
+            "Oktawia": ["/hops/bittering/oktawia/", "B", 5.5, 9.4, 3.8, "Poland", "", ""],
+            "Pacific Gem": ["/hops/bittering/pacific-gem/", "B", 10.0, 17.0, 8.2, "New Zealand", "Berries, Blackberry, Floral, Oak, Pepper, Pine", "Belma,Bullion,Cluster,Galena,Magnum"],
+            "Pacific Sunrise": ["/hops/bittering/pacific-sunrise/", "B", 11.2, 16.7, 6.2, "New Zealand", "", ""],
+            "Pahto": ["/hops/bittering/pahto/", "B", 14.8, 20.0, 6.0, "United States", "Clean, Earthy, Floral, Fruity, Herbal, Pleasant, Resinous, Smooth, Woody", ""],
+            "Pekko": ["/hops/bittering/pekko/", "B", 12.0, 18.5, 2.0, "United States", "Citrus, Cucumber, Floral, Herbal, Mild, Mint, Pineapple, Pleasant, Sage, Thyme", "Azacca,Saaz"],
+            "Pilot": ["/hops/bittering/pilot/", "B", 7.0, 11.5, 3.0, "Great Britain", "", ""],
+            "Pride of Ringwood": ["/hops/bittering/pride-of-ringwood/", "B", 8.0, 13.0, 5.8, "Australia", "Cedar, Citrus, Earthy, Floral, Fruity, Herbal, Oak, Resinous, Spicy, Woody", "Centennial,Cluster,East Kent Goldings,Fuggle,Galena"],
+            "Sorachi Ace": ["/hops/bittering/sorachi-ace/", "B", 9.1, 15.0, 6.5, "Japan", "Cedarwood, Citrus, Dill, Herbal, Lemon, Spicy, Sweet, Tobacco, Woody", "Admiral,Cascade,Southern Cross"],
+            "Southern Brewer": ["/hops/bittering/southern-brewer/", "B", 4.3, 14.3, null, "South Africa", "Earthy, Woody", "Fuggle,Southern Promise"],
+            "Southern Star": ["/hops/bittering/southern-star/", "B", 10.0, 18.3, 5.0, "South Africa", "Berries, Cassis, Citrus, Coffee, Floral, Orange, Passion Fruit, Pear, Pineapple, Rose, Tangerine, Tropical Fruits", "Ekuanot,El Dorado,Mandarina Bavaria,Mosaic,Southern Cross,Warrior"],
+            "Southern Sublime": ["/hops/bittering/southern-sublime/", "B", 8.3, 13.4, 4.1, "South Africa", "Citrus, Grassy, Mango, Pineapple, Plum, Pungent, Resinous, Spicy, Woody", ""],
+            "Sovereign": ["/hops/bittering/sovereign/", "B", 3.6, 7.1, 2.6, "Great Britain", "Earthy, Floral, Fruity, Grassy, Green Tea, Herbal, Mint, Pear, Sweet, Vanilla", ""],
+            "Summit": ["/hops/bittering/summit/", "B", 13.5, 18.5, 5.0, "United States", "Anise, Citrus, Earthy, Garlic, Grapefruit, Incense, Orange, Pepper, Spicy, Tangerine", "Amarillo,Cascade,Columbus / Tomahawk / Zeus,Millennium,Simcoe,Warrior"],
+            "Super Pride": ["/hops/bittering/super-pride/", "B", 12.0, 15.2, 6.7, "Australia", "Citrus, Fruity, Mild, Resinous, Spicy", "Pride of Ringwood,Yeoman"],
+            "Warrior": ["/hops/bittering/warrior/", "B", 13.7, 17.8, 4.8, "United States", "Citrus, Grassy, Herbal, Mild, Pine, Resinous, Spicy, Stone Fruit, Woody", "Columbus / Tomahawk / Zeus,Magnum,Nugget,Summit"],
+            "XJA2/436": ["/hops/bittering/xja2-436/", "B", 8.1, 17.0, 2.0, "South Africa", "Bergamot, Candy, Citrus, Gooseberry, Herbal, Lemon, Melon, Papaya, Resinous, Zesty", ""],
+            "Yakima Cluster": ["/hops/bittering/yakima-cluster/", "B", 6.4, 10.3, null, "United States", "Citrus, Earthy, Floral, Fruity, Noble, Pepper, Resinous, Spicy, Sweet, Woody", "Chinook,Cluster"],
+            "ADHA-484": ["/hops/dual-purpose/adha-484/", "D", 8.8, 12.1, 4.0, "United States", "Aromatic, Bubblegum, Cedar, Earthy, Herbal, Pine, Resinous, Spicy, Woody", ""],
+            "ADHA-527": ["/hops/dual-purpose/adha-527/", "D", 6.2, 15.8, 5.0, "United States", "Anise, Floral, Lime, Nectarine, Spicy, Stone Fruit", "Azacca"],
+            "ADHA-529": ["/hops/dual-purpose/adha-529/", "D", 8.2, 12.6, null, "United States", "Aromatic, Coconut, Green Tea, Hay, Lemon, Mint, Smooth, Sweet, Tea", ""],
+            "African Queen": ["/hops/dual-purpose/african-queen/", "D", 10.0, 15.5, 2.0, "South Africa", "Blueberry, Bubblegum, Cassis, Chilies, Citrus, Currant, Gazpacho, Gooseberry, Lemongrass, Stone Fruit", "Amarillo,Cascade,Citra,Mosaic,Simcoe"],
+            "Altus": ["/hops/dual-purpose/altus/", "D", 12.0, 19.5, 4.0, "United States", "Dank, Grassy, Herbal, Resinous, Soft, Spicy, Tangerine", "Apollo,Target"],
+            "Amallia": ["/hops/dual-purpose/amallia/", "D", 4.5, 9.1, 6.0, "United States", "Earthy", ""],
+            "Anchovy": ["/hops/dual-purpose/anchovy/", "D", 9.2, 12.8, 6.0, "United States", "Berries, Candy, Fresh, Fruity, Herbal, Pine, Raspberry, Resinous, Sweet, Watermelon", ""],
+            "Ariana": ["/hops/dual-purpose/ariana/", "D", 7.5, 12.3, 5.4, "Germany", "Black Currant, Blackberry, Citrus, Fruity, Gooseberry, Herbal, Jasmine, Passion Fruit, Peach, Pear, Pineapple, Resinous, Tangerine, Tropical Fruits", "Hallertau Blanc,Huell Melon,Mandarina Bavaria"],
+            "Astra": ["/hops/dual-purpose/astra/", "D", 1.6, 9.8, 4.5, "Australia", "Grapefruit, Grassy, Honey, Melon, Peach, Sweet, Tropical Fruits, White Wine", ""],
+            "Aurora": ["/hops/dual-purpose/aurora/", "D", 5.8, 11.0, 3.5, "Slovenia", "Aniseed, Citrus, Floral, Herbal, Lemongrass, Noble, Spicy, Tea", "Northern Brewer,Perle,Styrian Goldings"],
+            "Azacca": ["/hops/dual-purpose/azacca/", "D", 9.8, 15.4, 2.0, "United States", "Berries, Citrus, Grapefruit, Grassy, Lemon, Mango, Orange, Papaya, Pine, Pineapple, Spicy, Stone Fruit, Tropical Fruits", "Amarillo,Citra,Delta,Pekko"],
+            "Belma": ["/hops/dual-purpose/belma/", "D", 8.3, 13.0, 2.0, "United States", "Berries, Citrus, Grapefruit, Melon, Orange, Pineapple, Strawberry, Tropical Fruits", "Huell Melon,Pacific Gem"],
+            "Bobek": ["/hops/dual-purpose/bobek/", "D", 2.5, 6.5, 5.0, "Slovenia", "Aniseed, Artichoke, Floral, Grapefruit, Hay, Lemon, Lime, Pine, Sage, Sweet", "Fuggle,Northern Brewer,Styrian Goldings,Willamette"],
+            "Bouclier": ["/hops/dual-purpose/bouclier/", "D", 3.3, 10.3, 3.4, "France", "Grassy, Herbal, Spicy", ""],
+            "Bramling Cross": ["/hops/dual-purpose/bramling-cross/", "D", 4.8, 7.6, 3.0, "Great Britain", "Currant, Gooseberry, Grapefruit, Lemon, Loganberry, Spicy, Vanilla", "Bullion,East Kent Goldings,Galena,Northern Brewer,Progress,Whitbread Golding"],
+            "Buzz Bullets": ["/hops/dual-purpose/buzz-bullets/", "D", 8.5, 14.1, 5.0, "United States", "Citrus, Floral", ""],
+            "Caliente": ["/hops/dual-purpose/caliente/", "D", 8.4, 17.8, 4.3, "United States", "Citrus, Lemon, Mandarin, Peach, Pine, Stone Fruit", ""],
+            "Calypso": ["/hops/dual-purpose/calypso/", "D", 10.8, 17.0, 5.5, "United States", "Apple, Citrus, Fruity, Lime, Melon, Peach, Pear, Stone Fruit, Tropical Fruits", "Belma,Cascade,Galena,Huell Melon"],
+            "Cascade": ["/hops/dual-purpose/cascade/", "D", 4.9, 8.9, 6.0, "United States", "Citrus, Floral, Fruity, Grapefruit, Grassy, Herbal, Pine, Spicy", "Ahtanum,Amarillo,Cashmere,Centennial,Summit"],
+            "Cashmere": ["/hops/dual-purpose/cashmere/", "D", 5.6, 13.5, 6.7, "United States", "Berries, Candy, Citrus, Coconut, Fruity, Grapefruit, Grassy, Herbal, Lemon, Lemongrass, Lime, Melon, Peach, Spicy, Stone Fruit, Strawberry", "Cascade"],
+            "Centennial": ["/hops/dual-purpose/centennial/", "D", 7.7, 11.3, 4.0, "United States", "Citrus, Floral, Grapefruit, Lemon, Orange, Pine, Resinous, Tangerine, Tropical Fruits, Vanilla, Woody", "Amarillo,Bullion,Cascade,Chinook,Columbus / Tomahawk / Zeus,Eroica,Galena,Nugget,XJA2/436"],
+            "Challenger": ["/hops/dual-purpose/challenger/", "D", 5.1, 9.0, 4.0, "Great Britain", "Cedar, Fruity, Green Tea, Spicy", "Northdown,Northern Brewer,Perle,Target"],
+            "Chinook": ["/hops/dual-purpose/chinook/", "D", 10.5, 14.0, 3.6, "United States", "Apricot, Berries, Grapefruit, Pine, Resinous, Spicy, Stone Fruit, Tropical Fruits", "Columbus / Tomahawk / Zeus,Eroica,Galena,Northern Brewer,Nugget"],
+            "Citra": ["/hops/dual-purpose/citra/", "D", 11.0, 18.0, 4.0, "United States", "Citrus, Floral, Gooseberry, Grapefruit, Lime, Lychee, Melon, Passion Fruit, Peach, Stone Fruit, Tropical Fruits, Woody", "Cascade,Centennial,Mosaic,Simcoe"],
+            "Cluster": ["/hops/dual-purpose/cluster/", "D", 6.1, 8.3, 4.8, "United States", "Citrus, Earthy, Floral, Fruity, Grapefruit, Hay, Herbal, Pine, Sweet, Woody", "Chinook,Eroica,Galena,Nugget"],
+            "Columbus / Tomahawk / Zeus": ["/hops/dual-purpose/columbus/", "D", 11.7, 17.4, 5.0, "United States", "Citrus, Curry, Earthy, Floral, Licorice, Pepper, Spicy", "Centennial,Chinook,Galena,Millennium,Northern Brewer,Nugget,Target"],
+            "Delta": ["/hops/dual-purpose/delta/", "D", 4.1, 7.0, 6.0, "United States", "Citrus, Earthy, Ginger, Melon, Mild, Pleasant, Spicy", "Fuggle,Willamette"],
+            "Dolcita": ["/hops/dual-purpose/dolcita/", "D", 8.4, 15.7, 8.5, "United States", "Banana, Candy, Caramel, Coconut, Honeydew, Orange, Peach, Tropical Fruits", ""],
+            "Dr. Rudi": ["/hops/dual-purpose/dr-rudi/", "D", 10.0, 14.0, 8.0, "New Zealand", "Citrus, Dried Fruit, Grassy, Lemon, Lemongrass, Melon, Pine, Resinous, Stone Fruit, Tropical Fruits", "Green Bullet,Perle"],
+            "Eclipse": ["/hops/dual-purpose/eclipse/", "D", 10.0, 18.7, 5.0, "Australia", "Basil, Cedar, Citrus, Grapefruit, Herbal, Kiwi, Mandarin, Pine, Tangerine, Zesty", ""],
+            "Edelweiss": ["/hops/dual-purpose/edelweiss/", "D", 4.4, 5.8, null, "United States", "Aromatic, Balanced, Floral, Fresh, Herbal, Spicy", ""],
+            "Ekuanot": ["/hops/dual-purpose/ekuanot/", "D", 12.0, 25.5, 4.8, "United States", "Apple, Berries, Bubblegum, Citrus, Eucalyptus, Guava, Herbal, Lemon, Lime, Melon, Orange, Papaya, Pepper, Sage, Stone Fruit, Tropical Fruits, Woody", "Chinook,Cluster,Galena,Summit"],
+            "Elani": ["/hops/dual-purpose/elani/", "D", 1.0, 14.0, 2.0, "United States", "Blueberry, Cantaloupe, Citrus, Guava, Lime, Mango, Peach, Pineapple", "Amarillo,Citra,Mosaic"],
+            "Endeavour": ["/hops/dual-purpose/endeavour/", "D", 5.8, 15.0, 2.8, "Great Britain", "Black Currant, Citrus, Earthy, Floral, Fruity, Grapefruit, Lemon, Lime, Loganberry, Spicy", "Bramling Cross,Pilgrim"],
+            "Eureka": ["/hops/dual-purpose/eureka/", "D", 9.9, 18.5, 2.0, "United States", "Citrus, Currant, Herbal, Mandarin, Mint, Peach, Pine, Stone Fruit", "Apollo,Columbus / Tomahawk / Zeus,Merkur,Simcoe,Summit"],
+            "Falconer's Flight 7 C's": ["/hops/dual-purpose/falconers-flight-7-cs/", "D", 9.5, 11.4, 2.0, "United States", "Citrus, Earthy, Fruity, Spicy", "Cascade,Centennial,Chinook,Citra,Cluster,Columbus / Tomahawk / Zeus,Crystal"],
+            "Fantasia": ["/hops/dual-purpose/fantasia/", "D", 3.9, 9.8, 2.0, "Germany", "Caramel, Cream, Fruity, Noble", ""],
+            "First Gold": ["/hops/dual-purpose/first-gold/", "D", 5.0, 10.0, 3.5, "Great Britain", "Apricot, Berries, Citrus, Herbal, Magnolia, Orange, Red Berries, Tangerine", "Crystal,East Kent Goldings,Golding"],
+            "Flyer": ["/hops/dual-purpose/flyer/", "D", 7.0, 15.0, null, "Great Britain", "Citrus, Licorice, Resinous, Spicy", ""],
+            "Fortnight": ["/hops/dual-purpose/fortnight/", "D", 11.8, 14.0, 2.0, "United States", "", ""],
+            "Galaxy": ["/hops/dual-purpose/galaxy/", "D", 12.8, 17.1, 5.9, "Australia", "Citrus, Passion Fruit, Peach, Pineapple, Tropical Fruits", "Amarillo,Citra,Simcoe"],
+            "Glacier": ["/hops/dual-purpose/glacier/", "D", 4.4, 7.0, 7.6, "United States", "Berries, Blackberry, Cedar, Fruity, Grassy, Plum, Woody", "Fuggle,Styrian Goldings,Willamette"],
+            "Green Bullet": ["/hops/dual-purpose/green-bullet/", "D", 10.4, 13.5, 7.0, "New Zealand", "Floral, Fruity, Pepper, Pine, Plum, Resinous", "Crystal,Hallertau Mittelfruh,Liberty,Mt. Hood,Styrian Goldings,Ultra,Willamette"],
+            "Hallertauer Diamant": ["/hops/dual-purpose/hallertauer-diamant/", "D", 4.6, 10.9, null, "Germany", "", ""],
+            "Hallertauer Taurus": ["/hops/dual-purpose/hallertauer-taurus/", "D", 5.0, 18.0, 5.0, "Germany", "Aromatic, Banana, Chocolate, Currant, Curry, Earthy, Floral, Lime, Pepper, Spicy, Zesty", "Citra,Hallertau Tradition,Herkules,Magnum,Merkur"],
+            "Harlequin": ["/hops/dual-purpose/harlequin/", "D", 7.6, 13.4, 8.0, "Great Britain", "Passion Fruit, Peach, Pineapple, Tropical Fruits", "Godiva"],
+            "HBC 472": ["/hops/dual-purpose/hbc-472/", "D", 5.9, 14.0, 8.0, "United States", "Citrus, Coconut, Earthy, Floral, Fruity, Grapefruit, Herbal, Whisky, Woody", ""],
+            "HBC 522": ["/hops/dual-purpose/hbc-522/", "D", 4.6, 13.4, 5.2, "United States", "Citrus, Floral, Grapefruit, Orange, Woody", "Centennial,Citra,Columbus / Tomahawk / Zeus"],
+            "Helios": ["/hops/dual-purpose/helios/", "D", 16.0, 19.5, 5.3, "United States", "Clean, Floral, Resinous, Soft, Spicy", ""],
+            "Herald": ["/hops/dual-purpose/herald/", "D", 5.0, 18.4, 5.2, "Great Britain", "", ""],
+            "Herkules": ["/hops/dual-purpose/herkules/", "D", 3.5, 18.0, 2.0, "Germany", "Citrus, Fruity, Melon, Menthol, Orange, Pepper, Pine, Resinous, Spicy, Woody", "Hallertauer Taurus,Warrior"],
+            "Horizon": ["/hops/dual-purpose/horizon/", "D", 8.9, 14.0, 7.5, "United States", "Citrus, Floral, Spicy", "Magnum,Nugget"],
+            "HORT 9909": ["/hops/dual-purpose/hort-9909/", "D", 6.8, 10.0, 2.0, "New Zealand", "Citrus, Crisp, Hay, Lemon, Lime, Noble, Spicy, Sweet", ""],
+            "HPA 035": ["/hops/dual-purpose/hpa-035/", "D", 1.6, 11.0, 2.0, "Australia", "Citrus, Floral, Fruity, Herbal, Orange, Peach, Spicy, Tangy, White Pepper, Zesty", ""],
+            "Hüller Bitter": ["/hops/dual-purpose/hueller-bitter/", "D", 5.2, 10.0, null, "Germany", "Fruity, Mild, Resinous, Spicy", ""],
+            "Hulla Norrgård": ["/hops/dual-purpose/hulla-norrgaard/", "D", 4.2, 9.1, 5.5, "Sweden", "Citrus, Clove, Herbal, Spicy", ""],
+            "Idaho 7": ["/hops/dual-purpose/idaho-7/", "D", 10.1, 23.0, 2.0, "United States", "Apricot, Berries, Black Tea, Bubblegum, Citrus, Currant, Earthy, Floral, Grapefruit, Orange, Papaya, Pine, Resinous, Stone Fruit, Tropical Fruits", "Amarillo,Azacca,Cashmere,Chinook,Citra,Columbus / Tomahawk / Zeus,El Dorado,Idaho Gem"],
+            "Iunga": ["/hops/dual-purpose/iunga/", "D", 8.0, 12.4, 6.5, "Poland", "Aromatic, Citrus, Currant, Earthy, Fruity, Grapefruit, Honey, Intense, Mild, Peach, Pineapple, Spicy, Sweet", "Galena,Nugget,Target"],
+            "Jarrylo": ["/hops/dual-purpose/jarrylo/", "D", 8.9, 17.0, 2.0, "United States", "Banana, Citrus, Fruity, Grassy, Herbal, Lemon, Lime, Melon, Orange, Pear, Spicy, White Wine, Woody", "Mosaic,Motueka,Nelson Sauvin"],
+            "Kirin II": ["/hops/dual-purpose/kirin-ii/", "D", 4.5, 10.0, null, "Japan", "", ""],
+            "Korsta": ["/hops/dual-purpose/korsta/", "D", 4.7, 13.0, 2.0, "Sweden", "Citrus, Earthy, Fresh, Grapefruit, Grassy, Herbal, Spicy, Tropical Fruits, Zesty", ""],
+            "Legacy": ["/hops/dual-purpose/legacy/", "D", 6.2, 11.0, 2.0, "United States", "Blackberry, Currant, Floral, Grapefruit, Grassy, Orange, Spicy", "Cluster,Galena,Northern Brewer"],
+            "Lomik": ["/hops/dual-purpose/lomik/", "D", 2.5, 6.3, 3.0, "Poland", "Herbal, Spicy", "Northern Brewer"],
+            "Loral": ["/hops/dual-purpose/loral/", "D", 3.1, 23.2, 5.0, "United States", "Citrus, Floral, Fruity, Herbal, Lemon, Pepper, Tropical Fruits", "Glacier,Nugget,Strisselspalt,Tardif de Bourgogne"],
+            "Lunga": ["/hops/dual-purpose/lunga/", "D", 6.7, 12.0, null, "Poland", "", ""],
+            "Magnat": ["/hops/dual-purpose/magnat/", "D", 10.1, 14.0, 2.0, "Poland", "Chamomile, Citrus, Floral, Lemon, Lilac, Woody", "Lubelska,Magnum"],
+            "Malling": ["/hops/dual-purpose/malling/", "D", 6.4, 9.8, null, "Austria", "Apricot, Citrus, Melon, Pear, Pepper", ""],
+            "Marynka": ["/hops/dual-purpose/marynka/", "D", 4.0, 11.5, 11.4, "Poland", "Anise, Aniseed, Chocolate, Citrus, Earthy, Grapefruit, Hay, Herbal, Lemon, Licorice, Tobacco", "Tettnang"],
+            "Melba": ["/hops/dual-purpose/melba/", "D", 8.0, 11.8, 4.0, "Australia", "Citrus, Clean, Grapefruit, Passion Fruit, Spicy, Stone Fruit", "Galaxy"],
+            "Merkur": ["/hops/dual-purpose/merkur/", "D", 9.4, 16.2, 5.1, "Germany", "Aromatic, Citrus, Earthy, Floral, Herbal, Mint, Pineapple, Sweet, Tropical Fruits, Woody", "Hallertauer Taurus,Hallertau Tradition,Magnum"],
+            "Mistral": ["/hops/dual-purpose/mistral/", "D", 5.0, 8.3, 3.0, "France", "", ""],
+            "Mosaic": ["/hops/dual-purpose/mosaic/", "D", 10.6, 21.4, 3.5, "United States", "Berries, Blueberry, Bubblegum, Citrus, Earthy, Floral, Grapefruit, Grassy, Papaya, Pine, Rose, Spicy, Stone Fruit, Tangerine, Tropical Fruits", "Citra,Simcoe"],
+            "Most": ["/hops/dual-purpose/most/", "D", 6.9, 11.6, 5.8, "Czech Republic", "Apricot, Bubblegum, Citrus, Fresh, Lemon, Spicy, Stone Fruit, Strawberry, Tropical Fruits", ""],
+            "Moutere": ["/hops/dual-purpose/moutere/", "D", 13.7, 19.0, 9.0, "New Zealand", "Earthy, Grapefruit, Hay, Passion Fruit, Pine, Tropical Fruits", ""],
+            "Nectaron": ["/hops/dual-purpose/nectaron/", "D", 8.1, 14.6, 5.0, "New Zealand", "Citrus, Grapefruit, Passion Fruit, Peach, Pineapple, Stone Fruit, Tropical Fruits", "Citra,Mosaic,Waimea"],
+            "Nelson Sauvin": ["/hops/dual-purpose/nelson-sauvin/", "D", 10.0, 12.7, 7.0, "New Zealand", "Fruity, Gooseberry, Grapes, Passion Fruit, White Wine", "Enigma,Hallertau Blanc,Motueka,Riwaka"],
+            "Neo1": ["/hops/dual-purpose/neo1/", "D", 4.9, 11.3, 3.2, "United States", "", ""],
+            "Nobility": ["/hops/dual-purpose/nobility/", "D", 4.2, 5.8, 3.5, "United States", "Floral, Green Tea, Lemon, Lemongrass, Orange, Spicy", ""],
+            "Northdown": ["/hops/dual-purpose/northdown/", "D", 6.0, 9.6, 5.5, "United States", "Berries, Cedar, Floral, Fresh, Pine, Spicy", "Northern Brewer"],
+            "Northern Brewer": ["/hops/dual-purpose/northern-brewer/", "D", 5.8, 10.7, 4.0, "Germany, United States", "Grassy, Lime, Menthol, Mint, Pepper, Pine, Resinous, Spicy, Woody", "Brewer's Gold,Chinook,Galena,Magnum,Perle"],
+            "Nugget": ["/hops/dual-purpose/nugget/", "D", 10.4, 15.3, 5.0, "United States", "Citrus, Earthy, Floral, Geranium, Ginger, Herbal, Lychee, Pineapple, Resinous, Stone Fruit, Tropical Fruits, Woody", "Chinook,Columbus / Tomahawk / Zeus,Galena,Magnum"],
+            "NZH-107": ["/hops/dual-purpose/nzh-107/", "D", 7.2, 14.5, 5.2, "New Zealand", "Citrus, Grapefruit, Guava, Lime, Passion Fruit, Tropical Fruits", ""],
+            "NZL-32": ["/hops/dual-purpose/nzl-32/", "D", 9.6, 12.0, 2.0, "New Zealand", "Citrus, Exotic, Fruity, Juicy, Lime, Melon, Passion Fruit, Refreshing, Tropical Fruits, Zesty", ""],
+            "Olicana": ["/hops/dual-purpose/olicana/", "D", 1.0, 9.1, 3.8, "Great Britain", "Aromatic, Citrus, Floral, Fruity, Grapefruit, Mango, Passion Fruit, Tropical Fruits, Zesty", ""],
+            "Opal": ["/hops/dual-purpose/opal/", "D", 5.3, 9.2, 4.5, "Germany", "Aniseed, Apricot, Citrus, Floral, Fruity, Grassy, Herbal, Jasmine, Licorice, Pepper, Spicy", "East Kent Goldings,Styrian Goldings,Tettnang"],
+            "Orbit": ["/hops/dual-purpose/orbit/", "D", 4.3, 12.3, 2.0, "New Zealand", "Sweet, Tropical Fruits", ""],
+            "Perle": ["/hops/dual-purpose/perle/", "D", 4.5, 9.7, 4.8, "Germany, United States", "Earthy, Floral, Fruity, Green Fruit, Herbal, Mint, Pepper, Spicy, Stone Fruit, Tea", "Cluster,Galena,Hallertau Mittelfruh,Northern Brewer,Wakatu"],
+            "Phoenix": ["/hops/dual-purpose/phoenix/", "D", 5.0, 13.3, 4.6, "Great Britain", "Chocolate, Earthy, Floral, Molasses, Pine, Spicy, Woody", "Challenger,East Kent Goldings,Northdown"],
+            "Pilgrim": ["/hops/dual-purpose/pilgrim/", "D", 8.0, 12.0, 4.7, "Great Britain", "Berries, Citrus, Fruity, Grapefruit, Herbal, Lemon, Pear, Pineapple, Spicy, Yogurt", "Challenger,Pioneer,Target"],
+            "Pink Boots": ["/hops/dual-purpose/pink-boots/", "D", 9.0, 14.1, 5.5, "United States", "Citrus, Floral, Grassy, Tropical Fruits, Woody", ""],
+            "Pioneer": ["/hops/dual-purpose/pioneer/", "D", 6.3, 10.3, 3.8, "Great Britain", "Cedar, Citrus, Clean, Earthy, Grapefruit, Herbal, Lemon", "East Kent Goldings,Herald,Yeoman"],
+            "Polaris": ["/hops/dual-purpose/polaris/", "D", 16.0, 21.3, 6.0, "Germany", "Floral, Fruity, Menthol, Mint, Pine, Pineapple, Spicy", "Herkules"],
+            "Puławski": ["/hops/dual-purpose/pulawski/", "D", 4.3, 10.0, 2.0, "Poland", "", ""],
+            "Rakau": ["/hops/dual-purpose/rakau/", "D", 8.2, 12.0, 5.2, "New Zealand", "Apricot, Fig, Fruity, Pine, Resinous, Stone Fruit", "Amarillo,Summit"],
+            "SAB Blend": ["/hops/dual-purpose/sab-blend/", "D", 8.9, 18.2, 2.0, "South Africa", "", ""],
+            "Sasquatch": ["/hops/dual-purpose/sasquatch/", "D", 4.6, 9.8, 2.0, "Canada", "Floral, Lemon, Tangerine", ""],
+            "Simcoe": ["/hops/dual-purpose/simcoe/", "D", 11.4, 15.5, 4.5, "United States", "Apricot, Berries, Bubblegum, Citrus, Earthy, Fruity, Grapefruit, Passion Fruit, Pine, Stone Fruit, Tropical Fruits, Woody", "Amarillo,Cascade,Centennial,Citra,Columbus / Tomahawk / Zeus,Magnum,Mosaic,Summit,XJA2/436"],
+            "Smaragd": ["/hops/dual-purpose/smaragd/", "D", 3.0, 8.5, 4.5, "Germany", "Aniseed, Clove, Floral, Fruity, Herbal, Licorice, Spicy, Tarragon, Thyme, Tobacco, Vegetal, Woody", "Hallertau Mittelfruh,Opal"],
+            "Smooth Cone": ["/hops/dual-purpose/smooth-cone/", "D", 1.1, 11.3, null, "New Zealand", "", ""],
+            "Southern Cross": ["/hops/dual-purpose/southern-cross/", "D", 10.3, 14.3, 6.2, "New Zealand", "Citrus, Earthy, Herbal, Lemon, Lime, Pine, Resinous, Spicy, Tropical Fruits", "Cascade,Chinook,Pacific Jade,Pacifica,Sorachi Ace,Summit"],
+            "Southern Dawn": ["/hops/dual-purpose/southern-dawn/", "D", 9.4, 14.2, 5.1, "South Africa", "Aromatic, Chamomile, Citrus, Clean, Fruity, Ginger, Herbal, Lemongrass, Plum, Quince, Spicy, Strawberry", ""],
+            "Southern Promise": ["/hops/dual-purpose/southern-promise/", "D", 9.0, 20.0, 4.0, "South Africa", "Berries, Citrus, Earthy, Floral, Fruity, Herbal, Spicy, Vegetal, Woody", "Southern Brewer"],
+            "Sterling": ["/hops/dual-purpose/sterling/", "D", 4.6, 11.3, 5.0, "United States", "Citrus, Floral, Grassy, Herbal, Noble, Pepper, Spicy, Tea, Tobacco", "Lubelska,Saaz"],
+            "Sticklebract": ["/hops/dual-purpose/sticklebract/", "D", 10.8, 13.5, 8.0, "New Zealand", "Citrus, Fresh, Fruity, Herbal, Noble, Pepper, Pine, Resinous, Spicy, Woody", "Hallertau Mittelfruh,Hersbrucker,Northern Brewer,Simcoe,Sorachi Ace"],
+            "Styrian Cardinal": ["/hops/dual-purpose/styrian-cardinal/", "D", 6.1, 12.5, 3.3, "Slovenia", "Anise, Apple, Citrus, Fruity, Gooseberry, Pineapple, Strawberry, Tropical Fruits", ""],
+            "Styrian Fox": ["/hops/dual-purpose/styrian-fox/", "D", 3.6, 12.3, 2.0, "Slovenia", "Blackberry, Currant, Floral, Fruity, Honey, Lemongrass, Marjoram, Peach, Raspberry, Strawberry", ""],
+            "Styrian Wolf": ["/hops/dual-purpose/styrian-wolf/", "D", 6.7, 16.0, 4.0, "Slovenia", "Blueberry, Citrus, Fruity, Lemongrass, Mango, Melon, Passion Fruit, Raspberry, Strawberry, Tropical Fruits", ""],
+            "Sultana": ["/hops/dual-purpose/sultana/", "D", 10.0, 16.0, 4.5, "United States", "Citrus, Lemon, Pine, Pineapple, Spicy, Tropical Fruits", "Columbus / Tomahawk / Zeus,Nugget"],
+            "Sybilla": ["/hops/dual-purpose/sybilla/", "D", 3.0, 10.5, 2.0, "Poland", "Chocolate, Citrus, Floral, Gingerbread, Hazelnut, Herbal, Lemon, Nougat, Orange, Pine, Spicy, Tobacco, Woody", "Bobek,Lubelska,Magnum,Northern Brewer,Nugget,Perle"],
+            "Taiheke": ["/hops/dual-purpose/taiheke/", "D", 6.3, 9.2, 5.2, "New Zealand", "Citrus, Floral, Grapefruit, Lemon, Lime, Resinous, Spicy, Stone Fruit, Tropical Fruits", "Amarillo,Citra"],
+            "Talus": ["/hops/dual-purpose/talus/", "D", 6.2, 12.5, 9.0, "United States", "Cream, Floral, Grapefruit, Herbal, Pine, Rose, Stone Fruit, Tropical Fruits, Woody", ""],
+            "Tango": ["/hops/dual-purpose/tango/", "D", 6.7, 14.0, null, "Germany", "Apple, Cassis, Citrus, Earthy, Grapefruit, Lemon, Passion Fruit, Pineapple, Resinous, Spicy", ""],
+            "Target": ["/hops/dual-purpose/target/", "D", 7.3, 12.6, 5.0, "Great Britain", "Citrus, Floral, Herbal, Marmalade, Pepper, Sage, Spicy, Tangerine", "East Kent Goldings,Fuggle,Willamette"],
+            "Trident": ["/hops/dual-purpose/trident/", "D", 11.0, 18.7, 5.0, "United States", "Citrus, Fruity, Passion Fruit, Tropical Fruits", ""],
+            "Triple Pearl": ["/hops/dual-purpose/triple-pearl/", "D", 6.2, 13.1, 3.8, "United States", "Allspice, Anise, Citrus, Clove, Fruity, Melon, Pepper, Resinous, Spicy", "Perle"],
+            "Veterans Blend": ["/hops/dual-purpose/veterans-blend/", "D", 8.8, 14.3, null, "United States", "Aromatic, Citrus, Dank, Sweet, Tropical Fruits, Woody", ""],
+            "Vic Secret": ["/hops/dual-purpose/vic-secret/", "D", 12.0, 21.0, 2.6, "Australia", "Earthy, Herbal, Passion Fruit, Pine, Pineapple, Tropical Fruits", "Galaxy"],
+            "Vital": ["/hops/dual-purpose/vital/", "D", 8.4, 16.0, null, "Czech Republic", "", ""],
+            "Waimea": ["/hops/dual-purpose/waimea/", "D", 13.0, 17.8, 8.0, "New Zealand", "Citrus, Grapefruit, Herbal, Mandarin, Pine", "Pacific Jade"],
+            "Wakatu": ["/hops/dual-purpose/wakatu/", "D", 2.4, 9.0, 8.5, "New Zealand", "Citrus, Floral, Lime, Tropical Fruits, Woody", "Hallertau Mittelfruh,Liberty,Nelson Sauvin"],
+            "Yakima Gold": ["/hops/dual-purpose/yakima-gold/", "D", 4.5, 16.4, 4.7, "United States", "Citrus, Grapefruit, Herbal, Lemon, Woody", "Cluster"],
+            "Yellow Sub": ["/hops/dual-purpose/yellow-sub/", "D", 6.0, 10.0, 2.0, "Germany", "Apricot, Blackberry, Fruity, Orange, Sweet", "Amarillo"],
+            "Yeoman": ["/hops/dual-purpose/yeoman/", "D", 7.0, 13.4, 4.0, "Great Britain", "", "Target"],
+            "Zula": ["/hops/dual-purpose/zula/", "D", 6.8, 13.3, 4.0, "Poland", "Citrus, Clean, Fruity, Tropical Fruits", ""]
+        };
+
         var HOP_ITEMS = HOP_BASE.slice();
         var YEAST_BASE = YEAST_STRAINS.slice();
         var MALT_BASE_COUNT = MALT_LIST.length;   // everything after this index is a custom grain
@@ -4656,7 +5006,7 @@ var BA_STYLES = [
                 var src = e[k], o = {};
                 var num = function (f, lo, hi) { var v = parseFloat(src[f]); if (isFinite(v) && v >= lo && v <= hi) o[f] = v; };
                 num('aa', 0, 30); num('p', 0, 60); num('l', 0, 600);
-                ['note', 'char', 'att', 'temp', 'floc'].forEach(function (f) { if (typeof src[f] === 'string') o[f] = src[f].slice(0, f === 'note' ? 300 : 80); });
+                ['note', 'char', 'att', 'temp', 'floc'].forEach(function (f) { if (typeof src[f] === 'string') o[f] = src[f].slice(0, f === 'note' || f === 'char' ? 300 : 80); });
                 if (src.type === 'B' || src.type === 'A' || src.type === 'D') o.type = src.type;
                 out[k] = o;
             });
@@ -4673,7 +5023,11 @@ var BA_STYLES = [
             if (kind === 'hop') {
                 var h = hopInfo(name), i = HOP_INFO[h ? h.n : d.name] || ['', '', ''];
                 if (h) { d.name = h.n; d.known = true; }
-                d.aa = h ? h.aa : null; d.type = e.type || i[0]; d.char = e.char !== undefined ? e.char : i[1]; d.subs = i[2] ? i[2].split(',') : [];
+                var w = HOP_SITE.hasOwnProperty(d.name) ? HOP_SITE[d.name] : null;
+                d.site = w ? { url: 'https://www.beer-analytics.com' + w[0], lo: w[2], hi: w[3], beta: w[4], origin: w[5] } : null;
+                d.aa = h ? h.aa : null; d.type = e.type || (w ? w[1] : i[0]); d.char = e.char !== undefined ? e.char : (w && w[6] ? w[6] : i[1]);
+                // the curated suggestions first (they know a clean bittering hop swaps for another), then the site's
+                d.subs = ((i[2] || '') + ',' + ((w && w[7]) || '')).split(',').filter(function (x, n, all) { return x && all.indexOf(x) === n; });
             } else if (kind === 'malt') {
                 var m = maltInfo(name);
                 if (m) { d.name = m.n; d.known = true; }
@@ -6240,7 +6594,7 @@ var BA_STYLES = [
             return tempUnit() === 'C' ? Math.round((m[1] - 32) * 5 / 9) + '-' + Math.round((m[2] - 32) * 5 / 9) + ' °C' : m[1] + '-' + m[2] + ' °F';
         }
         function ingSummary(d) {
-            if (d.kind === 'hop') return [d.aa ? d.aa + '% AA' : 'AA not set', HOP_TYPE_NAME[d.type], d.char].filter(Boolean).join(' · ');
+            if (d.kind === 'hop') return [d.aa ? d.aa + '% AA' : 'AA not set', HOP_TYPE_NAME[d.type], d.site && d.site.origin, d.char].filter(Boolean).join(' · ');
             if (d.kind === 'malt') return [d.p !== null ? d.p + ' PPG' : '', d.l !== null ? d.l + ' °L' : '', d.ex ? 'not mashed' : '', d.char].filter(Boolean).join(' · ');
             return [d.att ? d.att + '% atten.' : '', tempRangeLabel(d.temp), d.floc ? d.floc + ' floc.' : '', d.char].filter(Boolean).join(' · ');
         }
@@ -6328,6 +6682,11 @@ var BA_STYLES = [
                 ingSelect(body, 'ig-type', 'Use', [['', '—'], ['B', 'Bittering'], ['A', 'Aroma'], ['D', 'Dual purpose']], d.type);
                 if (inRecipe && item) ingSelect(body, 'ig-form', 'Form', [['PELLET', 'Pellet'], ['PLUG', 'Plug'], ['LEAF', 'Leaf']], hopForm(item));
                 ingField(body, 'ig-char', 'Character', d.char, 'text');
+                if (d.site) {
+                    body.appendChild(ingEl('div', 'ing-line', 'Alpha seen in recipes: ' + d.site.lo + '-' + d.site.hi + '%' + (d.site.beta ? ' · beta about ' + d.site.beta + '%' : '') + (d.site.origin ? ' · from ' + d.site.origin : '')));
+                    var src = ingEl('div', 'ing-hint', 'Hop data: '), a = ingEl('a', '', 'Beer Analytics'); a.href = d.site.url; a.target = '_blank'; a.rel = 'noopener';
+                    src.appendChild(a); src.appendChild(document.createTextNode(' (CC BY-SA 4.0), adapted.')); body.appendChild(src);
+                }
             } else if (kind === 'malt') {
                 if (inRecipe && item) body.appendChild(ingEl('div', 'ing-line', grainLabel(item.lbs) + ' in the malt bill'));
                 ingField(body, 'ig-p', 'Potential (PPG)' + (inRecipe ? ' (this recipe)' : ''), inRecipe && item && item.ppg !== '' ? item.ppg : d.p, 'number');
@@ -6389,7 +6748,10 @@ var BA_STYLES = [
                 }
                 // the notes and description belong to the ingredient itself, so they are always kept
             }
-            if (ingData(kind, name).known) saveIngredient(kind, name, f);
+            // keep only what differs from what is already shown, so an untouched card does not count as an edit
+            var cur = ingData(kind, name);
+            Object.keys(f).forEach(function (k) { var v = cur[k] === null || cur[k] === undefined ? '' : cur[k]; if (String(f[k]) === String(v)) delete f[k]; });
+            if (cur.known && Object.keys(f).length) saveIngredient(kind, name, f);
             closeIngredient(); renderIngredients();
             setSaveIndicator(name + ' saved');
         }
@@ -9153,6 +9515,7 @@ var BA_STYLES = [
                 <input type="text" id="ing-search" placeholder="Search by name, character or note" autocomplete="off" oninput="renderIngredients()">
                 <div class="ing-count" id="ing-count"></div>
                 <div id="ing-list"></div>
+                <div class="ing-hint ing-credit">Hop data adapted from <a href="https://www.beer-analytics.com/hops/" target="_blank" rel="noopener">Beer Analytics</a> by Christian Scheb, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Changes: selected fields, names matched to this app, rarely used hops left out.</div>
             </div>
         </div>
 
