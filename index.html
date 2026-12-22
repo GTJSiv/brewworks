@@ -1468,6 +1468,36 @@
         .sc-row span { color: var(--text-dim); font-family: 'Share Tech Mono', monospace; white-space: nowrap; }
         .sc-row i { color: var(--green); font-style: normal; font-size: 0.85em; }
         .sc-note { font-size: 0.74em; color: var(--text-dim); margin-top: 6px; }
+        /* Calculators sub-tabs and the ingredient database */
+        .tabs-sub { margin-top: -16px; }
+        .tabs-sub .tab { font-size: 0.7em; padding: 8px 6px; }
+        .tab-ing, .tab-calc { background: #0e1520; color: #5a6a85; }
+        .tab-ing.active { background: #0c2224; color: #5fd0c5; border-color: #16a085; box-shadow: 0 0 12px rgba(22,160,133,0.3); }
+        .tab-calc.active { background: #2e1800; color: #f39c12; border-color: #e67e22; box-shadow: 0 0 12px rgba(230,126,34,0.3); }
+        [data-theme="light"] .tab-ing, [data-theme="light"] .tab-calc { background: #eef1f6; color: #78849a; }
+        [data-theme="light"] .tab-ing.active { background: #d7f1ee; color: #0d6658; border-color: #16a085; }
+        [data-theme="light"] .tab-calc.active { background: #fce9d5; color: #9c5410; border-color: #dd7a17; }
+        .ing-title { font-size: 1.6em; font-family: 'Barlow Condensed', sans-serif; font-weight: 900; letter-spacing: 0.04em; color: var(--text); display: block; margin-bottom: 6px; }
+        .ing-segs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+        #ing-search { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 6px; border: 1px solid var(--border2); background: var(--bg); color: var(--text); }
+        .ing-count { font-size: 0.72em; color: var(--text-dim); margin: 6px 0; }
+        .ing-row { display: block; width: 100%; text-align: left; background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; margin-bottom: 6px; cursor: pointer; color: var(--text); font-family: 'Barlow', sans-serif; }
+        .ing-row:hover { border-color: var(--blue); }
+        .ing-row b { display: block; font-weight: 700; }
+        .ing-row b i { font-style: normal; font-size: 0.65em; color: var(--green); margin-left: 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+        .ing-row span { display: block; font-size: 0.76em; color: var(--text-dim); }
+        .ing-form { max-height: 55vh; overflow-y: auto; }
+        .ing-form textarea { width: 100%; box-sizing: border-box; min-height: 52px; background: var(--bg); color: var(--text); border: 1px solid var(--border2); border-radius: 6px; padding: 8px; font-family: 'Barlow', sans-serif; }
+        .ing-line, .ing-hint { font-size: 0.82em; color: var(--text-dim); }
+        .ing-hint { font-size: 0.74em; }
+        .ing-total { font-weight: 800; color: var(--green); font-size: 0.95em; }
+        .ing-result { border: 1px solid var(--border2); border-radius: 8px; padding: 8px 10px; display: grid; gap: 4px; }
+        .ing-picks { max-height: 34vh; overflow-y: auto; }
+        .ing-check { display: flex; align-items: center; gap: 8px; font-size: 0.82em; text-transform: none; letter-spacing: 0; }
+        .ing-form .ing-check input { width: auto; }
+        .ing-btns { flex-wrap: wrap; }
+        .ing-link { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+        .malt-info { background: transparent; border: 1px solid var(--border2); color: var(--blue); border-radius: 5px; cursor: pointer; font-size: 0.95em; padding: 4px 0; }
         .ya-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .ya-pitch-line { display: flex; align-items: center; gap: 8px; }
         .ya-pitch-line input { flex: 1; font-size: 1.5em; }
@@ -1687,7 +1717,7 @@
         .malt-block[open] > summary::after { transform: rotate(180deg); }
         .malt-sum { font-family: 'Share Tech Mono', monospace; font-size: 0.95em; letter-spacing: 0; color: var(--text-mute); text-transform: none; }
         .malt-body { padding-bottom: 12px; }
-        .malt-cols, .malt-row { display: grid; grid-template-columns: minmax(0, 1fr) 66px 50px 50px 28px; gap: 6px; align-items: center; }
+        .malt-cols, .malt-row { display: grid; grid-template-columns: minmax(0, 1fr) 62px 46px 46px 28px 28px; gap: 6px; align-items: center; }
         .malt-cols { font-family: 'Barlow Condensed', sans-serif; font-size: 0.62em; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-mute); margin-bottom: 4px; }
         .malt-row { margin-bottom: 6px; }
         .malt-row input, .malt-eff input { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); border-radius: 6px; outline: none; }
@@ -1697,7 +1727,7 @@
         .malt-row input[type=number] { text-align: center; font-family: 'Share Tech Mono', monospace; }
         @media (max-width: 480px) {
             .malt-cols { display: none; }
-            .malt-row { grid-template-columns: 1fr 1fr 1fr 32px; }
+            .malt-row { grid-template-columns: 1fr 1fr 1fr 32px 32px; }
             .malt-row input:first-child { grid-column: 1 / -1; }
             .malt-row { margin-bottom: 10px; }
         }
@@ -2347,7 +2377,7 @@
         // VERSION shown at the bottom right of every screen, so you can see at a glance which copy of the app you have.
         // Bumped with every change: the number LEFT of the point for major changes and additions, the number RIGHT of it
         // for smaller additions, tweaks and fixes (a major bump resets the right-hand number to 0).
-        var APP_VERSION = '7.1';
+        var APP_VERSION = '8.0';
 
         var stageAlarmIv = null;
         var alarmVolume = 0.75; // 0.0 to 1.0
@@ -2569,7 +2599,7 @@ var VOL_GAL = { GAL: 1, BBL: 31, LIT: 1 / 3.78541 };   // gallons in one of each
         var settings = { theme: 'dark', volUnit: 'GAL', tempUnit: 'F', wtUnit: 'LB', storageMode: 'local', folderName: '',
                          iodinePpm: 12.5, yeastReminder: true, vibrate: true,
                          bitt: { apply: true, fw: 10, mash: -80, leaf: 0, plug: 2, pellet: 10, large: 20 },
-                         custom: { malts: [], hops: [], yeasts: [] } };
+                         custom: { malts: [], hops: [], yeasts: [] }, ingEdits: {} };
 
         function loadSettings() {
             var raw;
@@ -2590,6 +2620,7 @@ var VOL_GAL = { GAL: 1, BBL: 31, LIT: 1 / 3.78541 };   // gallons in one of each
                     settings.yeastReminder = s.yeastReminder !== false;
                     settings.vibrate = s.vibrate !== false;
                     settings.custom = cleanCustom(s.custom);
+                    settings.ingEdits = cleanIngEdits(s.ingEdits);
                     settings.bitt = cleanBitt(s.bitt);
                     settings.storagePrompted = s.storagePrompted === true;
                     if (s.baseWater && typeof s.baseWater === 'object') settings.baseWater = s.baseWater;
@@ -2735,6 +2766,7 @@ var VOL_GAL = { GAL: 1, BBL: 31, LIT: 1 / 3.78541 };   // gallons in one of each
                 if (s.tempUnit === 'C' || s.tempUnit === 'F') settings.tempUnit = s.tempUnit;
                 if (s.wtUnit === 'KG' || s.wtUnit === 'LB') settings.wtUnit = s.wtUnit;
                 if (s.custom) mergeCustomIngredients(s.custom);
+                if (s.ingEdits) { var inc = cleanIngEdits(s.ingEdits); settings.ingEdits = settings.ingEdits || {}; Object.keys(inc).forEach(function (k) { if (!settings.ingEdits[k]) settings.ingEdits[k] = inc[k]; }); registerCustomIngredients(); }
                 if (s.bitt) settings.bitt = cleanBitt(s.bitt);
                 try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) {}
             }
@@ -4486,6 +4518,7 @@ var BA_STYLES = [
         var HOP_ITEMS = HOP_BASE.slice();
         var YEAST_BASE = YEAST_STRAINS.slice();
         var MALT_BASE_COUNT = MALT_LIST.length;   // everything after this index is a custom grain
+        var MALT_BASE_COPY = MALT_LIST.slice();   // the built-in figures, so the user's edits can be undone
 
         function cleanCustom(c) {
             var out = { malts: [], hops: [], yeasts: [] };
@@ -4508,6 +4541,177 @@ var BA_STYLES = [
             return out;
         }
 
+        // ===================================================================================================
+        // INGREDIENT DATABASE: reference notes, the user's own edits, the ingredient card and substitution.
+        // The figures are typical published values (check your supplier's lot sheet); the user can change any
+        // of them. Edits to a built-in ingredient are kept in settings.ingEdits, so the built-in value can be
+        // restored; ingredients the user created are edited where they live (settings.custom).
+        // ===================================================================================================
+        // hop: [type, character, substitutes]   type: B bittering, A aroma, D dual
+        var HOP_INFO = {
+            'Cascade': ['D', 'Grapefruit, floral, pine', 'Centennial,Amarillo,Ahtanum,Columbus / Tomahawk / Zeus'],
+            'Centennial': ['D', 'Lemon, floral, citrus', 'Cascade,Amarillo,Columbus / Tomahawk / Zeus,Chinook'],
+            'Citra': ['A', 'Tropical fruit, lime, passion fruit', 'Mosaic,Simcoe,Galaxy,El Dorado'],
+            'Mosaic': ['D', 'Berry, tropical, earthy, pine', 'Citra,Simcoe,Ekuanot,Azacca'],
+            'Simcoe': ['D', 'Pine, passion fruit, earthy', 'Summit,Columbus / Tomahawk / Zeus,Mosaic,Chinook'],
+            'Amarillo': ['A', 'Orange, floral, stone fruit', 'Cascade,Centennial,Ahtanum'],
+            'Columbus / Tomahawk / Zeus': ['D', 'Pungent, dank, citrus, pepper', 'Chinook,Nugget,Warrior,Summit,Magnum'],
+            'Chinook': ['D', 'Pine, grapefruit, spice', 'Columbus / Tomahawk / Zeus,Nugget,Northern Brewer,Centennial'],
+            'Warrior': ['B', 'Clean, mild bitterness', 'Magnum,Nugget,Columbus / Tomahawk / Zeus,Apollo,Herkules'],
+            'Magnum': ['B', 'Very clean, smooth bitterness', 'Warrior,Herkules,Nugget,Columbus / Tomahawk / Zeus'],
+            'Nugget': ['B', 'Herbal, resinous bitterness', 'Magnum,Warrior,Columbus / Tomahawk / Zeus,Galena'],
+            'Galaxy': ['A', 'Passion fruit, peach, citrus', 'Citra,Vic Secret,Topaz,Enigma'],
+            'El Dorado': ['D', 'Pear, watermelon, candy', 'Citra,Mosaic,Azacca,Galaxy'],
+            'Azacca': ['D', 'Mango, pineapple, citrus', 'Citra,El Dorado,Mosaic'],
+            'Ekuanot': ['D', 'Melon, berry, green pepper', 'Mosaic,Citra,Azacca'],
+            'Idaho 7': ['D', 'Apricot, orange, resin', 'Citra,Mosaic,El Dorado'],
+            'Sabro': ['A', 'Coconut, tangerine, tropical', 'Sorachi Ace,Mosaic'],
+            'Strata': ['D', 'Strawberry, passion fruit, dank', 'Mosaic,Citra,Simcoe'],
+            'Nelson Sauvin': ['D', 'White grape, gooseberry', 'Hallertau Blanc,Motueka'],
+            'Motueka': ['A', 'Lime, lemon, tropical', 'Saaz,Riwaka,Nelson Sauvin'],
+            'Riwaka': ['A', 'Grapefruit, passion fruit', 'Motueka,Nelson Sauvin,Citra'],
+            'Hallertau Mittelfruh': ['A', 'Mild, floral, spicy noble', 'Liberty,Tettnang,Mt. Hood,Hersbrucker'],
+            'Hallertau Blanc': ['A', 'White wine, gooseberry', 'Nelson Sauvin'],
+            'Tettnang': ['A', 'Spicy, floral noble', 'Saaz,Spalt,Hallertau Mittelfruh'],
+            'Saaz': ['A', 'Earthy, herbal, spicy noble', 'Tettnang,Sterling,Spalt'],
+            'Spalt': ['A', 'Spicy, woody noble', 'Saaz,Tettnang'],
+            'Perle': ['D', 'Minty, spicy', 'Northern Brewer,Magnum'],
+            'Northern Brewer': ['D', 'Woody, minty, earthy', 'Perle,Chinook'],
+            'Fuggle': ['A', 'Earthy, woody, mild', 'Willamette,East Kent Goldings,Styrian Goldings'],
+            'East Kent Goldings': ['A', 'Honey, floral, earthy', 'Fuggle,Willamette,Styrian Goldings'],
+            'Challenger': ['D', 'Cedar, green tea, spice', 'Northern Brewer,Target'],
+            'Target': ['B', 'Sage, marmalade', 'Challenger,Nugget,Magnum'],
+            'Willamette': ['A', 'Floral, spicy, mild fruit', 'Fuggle,East Kent Goldings'],
+            'Mt. Hood': ['A', 'Mild, herbal noble style', 'Hallertau Mittelfruh,Liberty,Crystal'],
+            'Liberty': ['A', 'Mild, spicy noble style', 'Hallertau Mittelfruh,Mt. Hood'],
+            'Crystal': ['A', 'Floral, cinnamon, mild', 'Mt. Hood,Liberty,Hersbrucker'],
+            'Sterling': ['D', 'Herbal, spicy, citrus', 'Saaz,Liberty'],
+            'Summit': ['B', 'Tangerine, onion at late use', 'Columbus / Tomahawk / Zeus,Apollo,Warrior'],
+            'Apollo': ['B', 'Resin, citrus', 'Columbus / Tomahawk / Zeus,Summit,Warrior'],
+            'Bravo': ['B', 'Clean, orange, floral', 'Magnum,Warrior,Apollo'],
+            'Cluster': ['D', 'Earthy, black currant', 'Galena,Northern Brewer'],
+            'Herkules': ['B', 'Clean, spicy bitterness', 'Magnum,Warrior,Nugget'],
+            'Polaris': ['B', 'Menthol, pine', 'Herkules,Magnum,Warrior'],
+            'Sorachi Ace': ['D', 'Lemon, dill, coconut', 'Sabro,Lemondrop'],
+            'Styrian Goldings': ['A', 'Earthy, mildly spicy', 'Fuggle,Willamette'],
+            'Hersbrucker': ['A', 'Floral, fruity noble', 'Hallertau Mittelfruh,Mt. Hood'],
+            'Vic Secret': ['D', 'Pineapple, pine', 'Galaxy,Topaz'],
+            'Lemondrop': ['A', 'Lemon, mint', 'Sorachi Ace,Cascade'],
+            'Ahtanum': ['A', 'Citrus, floral', 'Cascade,Amarillo'],
+            'Cashmere': ['D', 'Melon, lime, peach', 'Cascade,Citra']
+        };
+        var HOP_TYPE_NAME = { B: 'Bittering', A: 'Aroma', D: 'Dual purpose' };
+        var MALT_INFO = {
+            'Pale 2-Row': 'Base malt for most ales; clean and neutral.', 'Pilsner Malt': 'Very pale base malt for lagers and Belgian ales.',
+            'Maris Otter': 'British base malt, biscuity and full.', 'Golden Promise': 'Sweet, soft Scottish base malt.',
+            'Munich Malt': 'Rich, bready, malty; base or large addition.', 'Vienna Malt': 'Toasty, light amber base malt.',
+            'Wheat Malt': 'Body and head retention; no husk.', 'Rye Malt': 'Spicy, silky; can make the mash sticky.',
+            'Flaked Oats': 'Silky body and haze.', 'Flaked Wheat': 'Haze and head retention.', 'Flaked Barley': 'Body and head; grainy.',
+            'Flaked Corn': 'Lightens body, subtle sweetness.', 'Flaked Rice': 'Lightens body and flavour; very neutral.',
+            'Crystal 20L': 'Light caramel sweetness.', 'Crystal 40L': 'Caramel, toffee.', 'Crystal 60L': 'Deeper caramel, amber colour.',
+            'Crystal 80L': 'Dark caramel, raisin hints.', 'Crystal 120L': 'Burnt sugar, dark fruit.',
+            'Carapils / Dextrin': 'Body and foam with little colour.', 'Caramunich': 'Rich caramel.', 'Victory': 'Nutty, toasted.',
+            'Biscuit': 'Toasted biscuit flavour.', 'Melanoidin': 'Intense malty aroma and red colour.', 'Honey Malt': 'Honey-like sweetness.',
+            'Special B': 'Raisin, plum, dark toffee.', 'Chocolate Malt': 'Chocolate, coffee; dark colour.', 'Roasted Barley': 'Dry roast, coffee; stouts.',
+            'Black Patent': 'Sharp roast; colour.', 'Acidulated Malt': 'Lowers mash pH.', 'Smoked Malt': 'Smoke character.',
+            'Rice Hulls': 'No sugar; keeps the lauter open.', 'Dry Malt Extract': 'Unmashed extract powder.', 'Liquid Malt Extract': 'Unmashed extract syrup.',
+            'Corn Sugar (Dextrose)': 'Fully fermentable; boosts ABV, dries the beer.', 'Table Sugar': 'Fully fermentable sucrose.',
+            'Honey': 'Mostly fermentable; faint honey aroma.', 'Lactose': 'Unfermentable milk sugar; sweetness and body.'
+        };
+        // yeast: [attenuation %, temperature range in F, flocculation, character, substitutes]
+        var YEAST_INFO = {
+            'SafAle US-05': ['78-82', '64-79', 'Medium', 'Clean American ale (Chico)', 'Wyeast 1056 American Ale,White Labs WLP001,Imperial A07 Flagship'],
+            'SafAle S-04': ['74-82', '59-68', 'High', 'English ale, clears quickly', 'White Labs WLP002,Wyeast 1968 London ESB'],
+            'SafAle S-33': ['68-72', '59-75', 'Medium', 'Fruity, fuller body', 'SafAle S-04'],
+            'SafAle BE-256': ['82-86', '59-77', 'High', 'Belgian abbey, strong ales', 'SafAle T-58'],
+            'SafAle K-97': ['80-84', '59-68', 'Low', 'German ale, altbier and wheat', 'White Labs WLP029'],
+            'SafAle T-58': ['72-78', '64-79', 'Low', 'Peppery, phenolic', 'SafAle BE-256'],
+            'SafAle WB-06': ['86-90', '64-79', 'Low', 'Wheat beer, clove and banana', 'SafAle T-58'],
+            'SafLager W-34/70': ['80-84', '54-64', 'High', 'Classic German lager', 'White Labs WLP830,Wyeast 2124 Bohemian Lager,Imperial L13 Global'],
+            'SafLager S-23': ['80-84', '54-64', 'High', 'Fruitier lager', 'SafLager W-34/70'],
+            'Lallemand Verdant IPA': ['74-82', '64-73', 'Medium', 'Soft, stone fruit; hazy IPA', 'Wyeast 1318 London Ale III,Imperial A38 Juice,Lallemand New England'],
+            'Lallemand New England': ['72-80', '64-72', 'Medium', 'Tropical esters; hazy IPA', 'Lallemand Verdant IPA,Wyeast 1318 London Ale III'],
+            'Lallemand Nottingham': ['77-84', '50-72', 'High', 'Very clean, flexible ale', 'SafAle US-05,SafAle S-04'],
+            'Wyeast 1056 American Ale': ['73-77', '60-72', 'Low-medium', 'Clean American ale (Chico)', 'SafAle US-05,White Labs WLP001,Imperial A07 Flagship'],
+            'Wyeast 1272 American Ale II': ['72-76', '60-72', 'High', 'Clean with light nutty fruit', 'Wyeast 1056 American Ale'],
+            'Wyeast 1318 London Ale III': ['71-75', '64-74', 'High', 'Soft, fruity; hazy IPA', 'Imperial A38 Juice,Lallemand Verdant IPA'],
+            'Wyeast 1968 London ESB': ['67-71', '64-72', 'Very high', 'Malty English ale', 'White Labs WLP002,SafAle S-04'],
+            'Wyeast 2124 Bohemian Lager': ['73-77', '45-55', 'Medium', 'Classic Czech/German lager', 'White Labs WLP830,SafLager W-34/70'],
+            'Wyeast 2206 Bavarian Lager': ['73-77', '46-58', 'Medium', 'Malty Bavarian lager', 'White Labs WLP830,SafLager W-34/70'],
+            'White Labs WLP001': ['73-80', '64-73', 'Medium', 'Clean California ale', 'SafAle US-05,Wyeast 1056 American Ale'],
+            'White Labs WLP002': ['63-70', '65-68', 'Very high', 'English ale, malty', 'Wyeast 1968 London ESB,SafAle S-04'],
+            'White Labs WLP029': ['72-78', '65-69', 'Medium', 'German ale / Kolsch', 'SafAle K-97'],
+            'White Labs WLP830': ['74-79', '50-55', 'Medium', 'German lager', 'SafLager W-34/70,Wyeast 2124 Bohemian Lager'],
+            'Imperial A07 Flagship': ['73-77', '60-72', 'Medium-low', 'Clean American ale', 'SafAle US-05,Wyeast 1056 American Ale'],
+            'Imperial A38 Juice': ['72-76', '64-74', 'Medium', 'Juicy hazy IPA', 'Wyeast 1318 London Ale III,Lallemand Verdant IPA'],
+            'Imperial L13 Global': ['72-76', '48-55', 'Medium', 'Clean lager', 'SafLager W-34/70']
+        };
+
+        function ingKey(kind, name) { return kind + ':' + String(name || '').trim().toLowerCase(); }
+        function cleanIngEdits(e) {
+            var out = {};
+            if (!e || typeof e !== 'object') return out;
+            Object.keys(e).slice(0, 500).forEach(function (k) {
+                if (!/^(hop|malt|yeast):/.test(k) || !e[k] || typeof e[k] !== 'object') return;
+                var src = e[k], o = {};
+                var num = function (f, lo, hi) { var v = parseFloat(src[f]); if (isFinite(v) && v >= lo && v <= hi) o[f] = v; };
+                num('aa', 0, 30); num('p', 0, 60); num('l', 0, 600);
+                ['note', 'char', 'att', 'temp', 'floc'].forEach(function (f) { if (typeof src[f] === 'string') o[f] = src[f].slice(0, f === 'note' ? 300 : 80); });
+                if (src.type === 'B' || src.type === 'A' || src.type === 'D') o.type = src.type;
+                out[k] = o;
+            });
+            return out;
+        }
+        function ingEdit(kind, name) { return (settings.ingEdits || {})[ingKey(kind, name)] || {}; }
+        function isCustomIng(kind, name) {
+            var k = String(name || '').trim().toLowerCase(), c = settings.custom || {};
+            return (c[kind + 's'] || []).some(function (x) { return String(kind === 'yeast' ? x : x.n).toLowerCase() === k; });
+        }
+        // Everything known about one ingredient: the list entry, the reference notes and the user's edits
+        function ingData(kind, name) {
+            var e = ingEdit(kind, name), d = { kind: kind, name: String(name || '').trim(), known: false, custom: isCustomIng(kind, name), edited: Object.keys(e).length > 0, note: e.note || '' };
+            if (kind === 'hop') {
+                var h = hopInfo(name), i = HOP_INFO[h ? h.n : d.name] || ['', '', ''];
+                if (h) { d.name = h.n; d.known = true; }
+                d.aa = h ? h.aa : null; d.type = e.type || i[0]; d.char = e.char !== undefined ? e.char : i[1]; d.subs = i[2] ? i[2].split(',') : [];
+            } else if (kind === 'malt') {
+                var m = maltInfo(name);
+                if (m) { d.name = m.n; d.known = true; }
+                d.p = m ? m.p : null; d.l = m ? m.l : null; d.ex = m ? !!m.ex : false; d.char = e.char !== undefined ? e.char : (MALT_INFO[d.name] || ''); d.subs = [];
+            } else {
+                var y = YEAST_STRAINS.filter(function (x) { return x.toLowerCase() === d.name.toLowerCase(); })[0], yi = YEAST_INFO[y || d.name] || ['', '', '', '', ''];
+                if (y) { d.name = y; d.known = true; }
+                d.att = e.att !== undefined ? e.att : yi[0]; d.temp = e.temp !== undefined ? e.temp : yi[1]; d.floc = e.floc !== undefined ? e.floc : yi[2]; d.char = e.char !== undefined ? e.char : yi[3]; d.subs = yi[4] ? yi[4].split(',') : [];
+            }
+            return d;
+        }
+        function ingNames(kind) {
+            var a = kind === 'hop' ? HOP_ITEMS.map(function (h) { return h.n; }) : kind === 'malt' ? MALT_LIST.map(function (m) { return m.n; }) : YEAST_STRAINS.slice();
+            return a.sort(function (x, y) { return x.localeCompare(y); });
+        }
+        // Save changed figures: a built-in gets an entry in ingEdits; a user's own ingredient is changed in place
+        function saveIngredient(kind, name, f) {
+            var custom = isCustomIng(kind, name), k = ingKey(kind, name);
+            settings.ingEdits = settings.ingEdits || {};
+            var e = {}; Object.keys(settings.ingEdits[k] || {}).forEach(function (x) { e[x] = settings.ingEdits[k][x]; });
+            Object.keys(f).forEach(function (x) { e[x] = f[x]; });
+            if (custom && kind !== 'yeast') {
+                (settings.custom[kind + 's'] || []).forEach(function (c) {
+                    if (c.n.toLowerCase() !== String(name).toLowerCase()) return;
+                    if (kind === 'hop' && f.aa !== undefined) c.aa = f.aa;
+                    if (kind === 'malt') { if (f.p !== undefined) c.p = f.p; if (f.l !== undefined) c.l = f.l; }
+                });
+                delete e.aa; delete e.p; delete e.l;
+            }
+            settings.ingEdits[k] = e;
+            settings.ingEdits = cleanIngEdits(settings.ingEdits);
+            saveSettings(); registerCustomIngredients();
+        }
+        function resetIngredient(kind, name) {
+            if (settings.ingEdits) delete settings.ingEdits[ingKey(kind, name)];
+            saveSettings(); registerCustomIngredients();
+        }
+
         function hopInfo(name) {
             var k = String(name || '').trim().toLowerCase();
             for (var i = 0; i < HOP_ITEMS.length; i++) if (HOP_ITEMS[i].n.toLowerCase() === k) return HOP_ITEMS[i];
@@ -4518,10 +4722,14 @@ var BA_STYLES = [
         function registerCustomIngredients() {
             var c = settings.custom || { malts: [], hops: [], yeasts: [] };
             MALT_LIST.length = MALT_BASE_COUNT;
+            MALT_BASE_COPY.forEach(function(m, i) {
+                var e = ingEdit('malt', m.n);
+                MALT_LIST[i] = { n: m.n, p: e.p !== undefined ? e.p : m.p, l: e.l !== undefined ? e.l : m.l, ex: m.ex };
+            });
             c.malts.forEach(function(m) { MALT_LIST.push({ n: m.n, p: m.p, l: m.l, ex: m.ex, custom: true }); });
             MALT_BY_NAME = {};
             MALT_LIST.forEach(function(m) { MALT_BY_NAME[m.n.toLowerCase()] = m; });
-            HOP_ITEMS = HOP_BASE.concat(c.hops.map(function(h) { return { n: h.n, aa: h.aa, custom: true }; }));
+            HOP_ITEMS = HOP_BASE.map(function(h) { var e = ingEdit('hop', h.n); return { n: h.n, aa: e.aa !== undefined ? e.aa : h.aa }; }).concat(c.hops.map(function(h) { return { n: h.n, aa: h.aa, custom: true }; }));
             YEAST_STRAINS.length = 0;
             YEAST_BASE.concat(c.yeasts).forEach(function(y) { YEAST_STRAINS.push(y); });
             ['malt-list', 'ya-strains'].forEach(function(id) { var dl = document.getElementById(id); if (dl) dl.innerHTML = ''; });
@@ -4664,7 +4872,9 @@ var BA_STYLES = [
                 pp.oninput = function() { m.ppg = pp.value; onMaltEdit(); };
                 lv.oninput = function() { m.l = lv.value; onMaltEdit(); };
                 rm.onclick = function() { build.malts.splice(i, 1); renderMaltRows(); onMaltEdit(); };
-                [nm, lb, pp, lv, rm].forEach(function(e) { row.appendChild(e); });
+                var info = document.createElement('button'); info.type = 'button'; info.className = 'malt-info'; info.innerHTML = '&#9432;'; info.title = 'Ingredient details and substitutes';
+                info.onclick = function() { if (!String(m.name || '').trim()) { setSaveIndicator('Name the grain first'); return; } openIngredient({ kind: 'malt', name: m.name, src: 'malt', i: i }); };
+                [nm, lb, pp, lv, info, rm].forEach(function(e) { row.appendChild(e); });
                 wrap.appendChild(row);
             });
             updateMaltOut();
@@ -6022,11 +6232,307 @@ var BA_STYLES = [
 
         // -- CORE APP -------------------------------------------------------------
 
+        // ---- the Ingredients tab -----------------------------------------------------------------------
+        var _ingKind = 'hop';
+        function tempRangeLabel(r) {
+            var m = String(r || '').match(/^(\d+)\s*-\s*(\d+)$/);
+            if (!m) return r || '';
+            return tempUnit() === 'C' ? Math.round((m[1] - 32) * 5 / 9) + '-' + Math.round((m[2] - 32) * 5 / 9) + ' °C' : m[1] + '-' + m[2] + ' °F';
+        }
+        function ingSummary(d) {
+            if (d.kind === 'hop') return [d.aa ? d.aa + '% AA' : 'AA not set', HOP_TYPE_NAME[d.type], d.char].filter(Boolean).join(' · ');
+            if (d.kind === 'malt') return [d.p !== null ? d.p + ' PPG' : '', d.l !== null ? d.l + ' °L' : '', d.ex ? 'not mashed' : '', d.char].filter(Boolean).join(' · ');
+            return [d.att ? d.att + '% atten.' : '', tempRangeLabel(d.temp), d.floc ? d.floc + ' floc.' : '', d.char].filter(Boolean).join(' · ');
+        }
+        function setIngKind(k) { _ingKind = k; renderIngredients(); }
+        function renderIngredients() {
+            var box = document.getElementById('ing-list');
+            if (!box) return;
+            ['hop', 'malt', 'yeast'].forEach(function (k) { var b = document.getElementById('ing-seg-' + k); if (b) b.classList.toggle('active', k === _ingKind); });
+            var q = (document.getElementById('ing-search').value || '').trim().toLowerCase();
+            box.innerHTML = '';
+            var n = 0;
+            ingNames(_ingKind).forEach(function (name) {
+                var d = ingData(_ingKind, name), sum = ingSummary(d);
+                if (q && (name + ' ' + sum + ' ' + d.note).toLowerCase().indexOf(q) < 0) return;
+                var row = document.createElement('button'); row.type = 'button'; row.className = 'ing-row';
+                var t = document.createElement('b'); t.textContent = name;
+                if (d.custom || d.edited) { var c = document.createElement('i'); c.textContent = d.custom ? 'yours' : 'edited'; t.appendChild(c); }
+                var s = document.createElement('span'); s.textContent = sum;
+                row.appendChild(t); row.appendChild(s);
+                row.onclick = function () { openIngredient({ kind: _ingKind, name: name, src: 'db' }); };
+                box.appendChild(row); n++;
+            });
+            document.getElementById('ing-count').textContent = n + (n === 1 ? ' ingredient' : ' ingredients') + (q ? ' match' : '');
+        }
+
+        // ---- the ingredient card -----------------------------------------------------------------------
+        // ctx = { kind, name, src: 'db' | 'hop' | 'malt' | 'yeast' | 'new', i: index on the board, id: hop id }
+        var _ing = null;
+        function ingItem() {
+            if (!_ing) return null;
+            if (_ing.src === 'hop') return hops.filter(function (h) { return h.id === _ing.id; })[0] || null;
+            if (_ing.src === 'malt') return (build.malts || [])[_ing.i] || null;
+            return null;
+        }
+        function openIngredient(ctx) {
+            _ing = ctx;
+            document.getElementById('ing-overlay').style.display = 'flex';
+            renderIngCard();
+        }
+        function closeIngredient() { document.getElementById('ing-overlay').style.display = 'none'; document.getElementById('ing-body').innerHTML = ''; document.getElementById('ing-btns').innerHTML = ''; _ing = null; }
+        function openHopIngredient(id) {
+            var h = hops.filter(function (x) { return x.id === id; })[0];
+            if (h) openIngredient({ kind: 'hop', name: h.name, src: 'hop', id: id });
+        }
+        function ingEl(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+        function ingField(body, id, label, value, type, ph) {
+            var w = ingEl('div'), l = ingEl('label', '', label); l.htmlFor = id;
+            var i = ingEl(type === 'area' ? 'textarea' : 'input'); i.id = id;
+            if (type !== 'area') { i.type = type || 'text'; if (type === 'number') i.step = 'any'; }
+            i.value = (value === null || value === undefined) ? '' : value; if (ph) i.placeholder = ph;
+            w.appendChild(l); w.appendChild(i); body.appendChild(w); return i;
+        }
+        function ingSelect(body, id, label, opts, v) {
+            var w = ingEl('div'), l = ingEl('label', '', label); l.htmlFor = id;
+            var s = ingEl('select'); s.id = id;
+            opts.forEach(function (o) { var op = ingEl('option', '', o[1]); op.value = o[0]; s.appendChild(op); });
+            s.value = v; w.appendChild(l); w.appendChild(s); body.appendChild(w); return s;
+        }
+        function ingButton(bar, id, text, color, fn) {
+            var b = ingEl('button', 'timer-btn', text); b.type = 'button'; b.id = id; b.style.background = color || 'var(--surface2)';
+            if (!color) { b.style.color = 'var(--text-dim)'; b.style.border = '1px solid var(--border2)'; b.style.boxShadow = 'none'; }
+            b.onclick = fn; bar.appendChild(b); return b;
+        }
+        function renderIngCard() {
+            var body = document.getElementById('ing-body'), bar = document.getElementById('ing-btns'), head = document.getElementById('ing-heading'), kick = document.getElementById('ing-kicker'), warn = document.getElementById('ing-warn');
+            body.innerHTML = ''; bar.innerHTML = ''; warn.style.display = 'none';
+            var kind = _ing.kind, kindName = kind === 'hop' ? 'Hop' : kind === 'malt' ? 'Grain / sugar' : 'Yeast';
+            if (_ing.src === 'new') {
+                kick.textContent = 'New ingredient'; head.textContent = kindName;
+                ingField(body, 'ig-name', 'Name', '', 'text');
+                if (kind === 'hop') ingField(body, 'ig-aa', 'Alpha acid %', '', 'number');
+                if (kind === 'malt') { ingField(body, 'ig-p', 'Potential (PPG)', 36, 'number'); ingField(body, 'ig-l', 'Colour (SRM / °L)', 2, 'number'); ingSelect(body, 'ig-ex', 'Mashed?', [['0', 'Yes (efficiency applies)'], ['1', 'No: extract or sugar']], '0'); }
+                ingButton(bar, 'ig-cancel', 'CANCEL', '', closeIngredient);
+                ingButton(bar, 'ig-add', 'ADD', '#27ae60', addNewIngredient);
+                return;
+            }
+            var item = ingItem(), d = ingData(kind, _ing.name), inRecipe = _ing.src !== 'db';
+            kick.textContent = kindName + (inRecipe ? ' in this recipe' : ''); head.textContent = d.name;
+            if (kind === 'hop') {
+                if (inRecipe && item) {
+                    body.appendChild(ingEl('div', 'ing-line', weightLabel(item.lbs, item.oz) + ' · ' + (item.type === 'COLD' ? 'dry hop' : item.type === 'MASH' ? 'mash hop' : item.type === 'BOIL' ? item.time + ' min boil' : item.type === 'FW' ? 'first wort' : item.type === 'WP' ? 'whirlpool' : 'flameout')));
+                    var inf = hopIbuInfo(item); if (inf) body.appendChild(ingEl('div', 'ing-line', 'Adds ' + inf.text));
+                }
+                ingField(body, 'ig-aa', inRecipe ? 'Alpha acid % (this addition)' : 'Typical alpha acid %', inRecipe && item ? item.aa : d.aa, 'number');
+                ingSelect(body, 'ig-type', 'Use', [['', '—'], ['B', 'Bittering'], ['A', 'Aroma'], ['D', 'Dual purpose']], d.type);
+                if (inRecipe && item) ingSelect(body, 'ig-form', 'Form', [['PELLET', 'Pellet'], ['PLUG', 'Plug'], ['LEAF', 'Leaf']], hopForm(item));
+                ingField(body, 'ig-char', 'Character', d.char, 'text');
+            } else if (kind === 'malt') {
+                if (inRecipe && item) body.appendChild(ingEl('div', 'ing-line', grainLabel(item.lbs) + ' in the malt bill'));
+                ingField(body, 'ig-p', 'Potential (PPG)' + (inRecipe ? ' (this recipe)' : ''), inRecipe && item && item.ppg !== '' ? item.ppg : d.p, 'number');
+                body.appendChild(ingEl('div', 'ing-line', 'Potential as gravity: ' + (d.p !== null ? (1 + d.p / 1000).toFixed(3) : '—') + ' from 1 lb in 1 gallon'));
+                ingField(body, 'ig-l', 'Colour (SRM / °L)', inRecipe && item && item.l !== '' ? item.l : d.l, 'number');
+                ingField(body, 'ig-char', 'Character', d.char, 'text');
+            } else {
+                ingField(body, 'ig-att', 'Attenuation %', d.att, 'text');
+                ingField(body, 'ig-temp', 'Temperature range (°F)', d.temp, 'text', 'e.g. 64-72');
+                ingField(body, 'ig-floc', 'Flocculation', d.floc, 'text');
+                ingField(body, 'ig-char', 'Character', d.char, 'text');
+                if (d.temp && tempUnit() === 'C') body.appendChild(ingEl('div', 'ing-line', tempRangeLabel(d.temp)));
+            }
+            if (d.subs.length) body.appendChild(ingEl('div', 'ing-line', 'Usual substitutes: ' + d.subs.join(', ')));
+            ingField(body, 'ig-note', 'Your notes', d.note, 'area');
+            if (inRecipe) {
+                var keep = ingEl('label', 'ing-check'), cb = ingEl('input'); cb.type = 'checkbox'; cb.id = 'ig-todb'; keep.appendChild(cb); keep.appendChild(document.createTextNode(' Also update the ingredient database')); body.appendChild(keep);
+            } else body.appendChild(ingEl('div', 'ing-hint', 'Typical values: check your supplier’s sheet for the lot you have.'));
+            ingButton(bar, 'ig-close', 'CLOSE', '', closeIngredient);
+            if (!inRecipe && d.custom) ingButton(bar, 'ig-del', 'DELETE', '#c0392b', function () { if (!confirm('Delete ' + d.name + ' from your ingredients?')) return; removeCustomIngredient(kind + 's', d.name); resetIngredient(kind, d.name); closeIngredient(); renderIngredients(); });
+            if (!inRecipe && d.edited && !d.custom) ingButton(bar, 'ig-reset', 'RESET', '#7f8c8d', function () { resetIngredient(kind, d.name); renderIngCard(); renderIngredients(); });
+            if (inRecipe) ingButton(bar, 'ig-sub', 'SUBSTITUTE', '#2980b9', renderSubstitute);
+            ingButton(bar, 'ig-save', 'SAVE', '#27ae60', saveIngCard);
+        }
+        function addNewIngredient() {
+            var kind = _ing.kind, g = function (id) { var e = document.getElementById(id); return e ? e.value : ''; }, warn = document.getElementById('ing-warn');
+            var n = g('ig-name').trim(), item = { n: n };
+            if (kind === 'hop') item.aa = parseFloat(g('ig-aa')) || 0;
+            if (kind === 'malt') { item.p = parseFloat(g('ig-p')); item.l = parseFloat(g('ig-l')) || 0; item.ex = g('ig-ex') === '1'; }
+            var ok = n && addCustomIngredient(kind + 's', item);
+            if (!ok) { warn.textContent = !n ? 'Give it a name.' : 'That name is already in the list, or a figure is out of range.'; warn.style.display = 'block'; return; }
+            closeIngredient(); renderIngredients();
+        }
+        function saveIngCard() {
+            var kind = _ing.kind, inRecipe = _ing.src !== 'db', item = ingItem(), name = ingData(kind, _ing.name).name;
+            var g = function (id) { var e = document.getElementById(id); return e ? e.value : undefined; }, warn = document.getElementById('ing-warn');
+            var bad = function (t) { warn.textContent = t; warn.style.display = 'block'; };
+            var f = { note: g('ig-note').trim(), char: g('ig-char') };
+            if (kind === 'hop') {
+                var aa = parseFloat(g('ig-aa'));
+                if (g('ig-aa') !== '' && !(aa >= 0 && aa <= 30)) return bad('AA % should be between 0 and 30.');
+                f.type = g('ig-type'); if (!inRecipe && aa >= 0) f.aa = aa;
+            } else if (kind === 'malt') {
+                var p = parseFloat(g('ig-p')), l = parseFloat(g('ig-l'));
+                if (!(p >= 0 && p <= 60)) return bad('PPG should be between 0 and 60.');
+                if (!(l >= 0 && l <= 600)) return bad('Colour should be between 0 and 600.');
+                if (!inRecipe) { f.p = p; f.l = l; }
+            } else { f.att = g('ig-att'); f.temp = g('ig-temp'); f.floc = g('ig-floc'); }
+            if (inRecipe) {
+                var toDb = document.getElementById('ig-todb').checked;
+                if (kind === 'hop' && item) {
+                    item.aa = g('ig-aa'); item.form = g('ig-form') || 'PELLET';
+                    if (toDb && parseFloat(g('ig-aa')) >= 0) f.aa = parseFloat(g('ig-aa'));
+                    afterHopChange();
+                } else if (kind === 'malt' && item) {
+                    item.ppg = String(parseFloat(g('ig-p'))); item.l = String(parseFloat(g('ig-l')));
+                    if (toDb) { f.p = parseFloat(g('ig-p')); f.l = parseFloat(g('ig-l')); }
+                    afterMaltChange();
+                }
+                // the notes and description belong to the ingredient itself, so they are always kept
+            }
+            if (ingData(kind, name).known) saveIngredient(kind, name, f);
+            closeIngredient(); renderIngredients();
+            setSaveIndicator(name + ' saved');
+        }
+        function afterHopChange() { renderHops(); renderMarkers(); drawBoilBar(); renderBuildBanner(); markRecipeModified(); saveSession(); }
+        function afterMaltChange() { renderMaltRows(); onMaltEdit(); markRecipeModified(); saveSession(); }
+
+        // ---- substitution ------------------------------------------------------------------------------
+        // The weight of the new hop that gives the same IBU: IBU is proportional to alpha acid x weight x the form factor
+        function subHopPlan(item, newName, newAA, newForm, mode) {
+            var oz = hopTotalOz(item), oldAA = parseFloat(item.aa);
+            var clone = {}; Object.keys(item).forEach(function (k) { clone[k] = item[k]; });
+            clone.name = String(newName).toUpperCase(); clone.aa = isFinite(newAA) ? String(newAA) : ''; clone.form = newForm;
+            var newOz = oz, matched = false;
+            if (mode === 'ibu' && oldAA > 0 && newAA > 0) {
+                var gal = batchGal() || 5;
+                newOz = oz * (oldAA * bittAdjust(item, gal).mult) / (newAA * bittAdjust(clone, gal).mult); matched = true;
+            }
+            var sp = splitOz(newOz); clone.lbs = sp.lbs; clone.oz = sp.oz;
+            return { item: clone, oz: hopTotalOz(clone), oldOz: oz, matched: matched };
+        }
+        function hopIbuNow(h) {
+            var gal = batchGal(), sg = gravSG(ogEffective()) || gravSG(build.ogMeas);
+            return (gal === null || sg === null) ? null : hopIBU(h, gal, sg, boilLengthMin());
+        }
+        function renderSubstitute() {
+            var body = document.getElementById('ing-body'), bar = document.getElementById('ing-btns'), kind = _ing.kind;
+            var d = ingData(kind, _ing.name), item = ingItem();
+            document.getElementById('ing-kicker').textContent = 'Substitute';
+            document.getElementById('ing-heading').textContent = 'for ' + d.name;
+            body.innerHTML = ''; bar.innerHTML = '';
+            var search = ingField(body, 'ig-q', 'Find a substitute', '', 'text', 'Type to search all ' + (kind === 'hop' ? 'hops' : kind === 'malt' ? 'grains' : 'yeasts'));
+            var list = ingEl('div', 'ing-picks'); list.id = 'ig-picks'; body.appendChild(list);
+            function fill() {
+                var q = search.value.trim().toLowerCase(); list.innerHTML = '';
+                var names = ingNames(kind).filter(function (n) { return n.toLowerCase() !== d.name.toLowerCase(); });
+                var sug = d.subs.filter(function (s) { return names.indexOf(s) >= 0; });
+                if (kind === 'malt' && !q) {   // closest colour and potential first
+                    names.sort(function (a, b) { var x = ingData('malt', a), y = ingData('malt', b), s = function (m) { return (m.ex === d.ex ? 0 : 1000) + Math.abs(Math.log((m.l + 2) / ((d.l || 0) + 2))) * 10 + Math.abs(m.p - (d.p || 36)) / 4; }; return s(x) - s(y); });
+                }
+                var show = q ? names.filter(function (n) { return (n + ' ' + ingSummary(ingData(kind, n))).toLowerCase().indexOf(q) >= 0; }) : sug.concat(names.filter(function (n) { return sug.indexOf(n) < 0; }));
+                show.forEach(function (n) {
+                    var nd = ingData(kind, n), b = ingEl('button', 'ing-row'); b.type = 'button';
+                    var t = ingEl('b', '', n); if (!q && sug.indexOf(n) >= 0) t.appendChild(ingEl('i', '', 'suggested'));
+                    b.appendChild(t); b.appendChild(ingEl('span', '', ingSummary(nd)));
+                    b.onclick = function () { renderSubPreview(n); };
+                    list.appendChild(b);
+                });
+                if (!show.length) list.appendChild(ingEl('div', 'ing-hint', 'Nothing matches. Add it on the Ingredients tab first.'));
+            }
+            search.oninput = fill; fill();
+            ingButton(bar, 'ig-back', 'BACK', '', renderIngCard);
+        }
+        function renderSubPreview(newName) {
+            var body = document.getElementById('ing-body'), bar = document.getElementById('ing-btns'), kind = _ing.kind;
+            var old = ingData(kind, _ing.name), nd = ingData(kind, newName), item = ingItem();
+            document.getElementById('ing-kicker').textContent = 'Substitute';
+            document.getElementById('ing-heading').textContent = old.name + ' → ' + nd.name;
+            body.innerHTML = ''; bar.innerHTML = '';
+            var out = ingEl('div', 'ing-result'); out.id = 'ig-result';
+            var apply;
+            if (kind === 'hop' && item) {
+                var others = hops.filter(function (h) { return h.id !== item.id && h.name === item.name && hopTotalOz(h) > 0; });
+                var aa = ingField(body, 'ig-aa', 'Alpha acid % of your ' + nd.name, nd.aa, 'number');
+                var form = ingSelect(body, 'ig-form', 'Form', [['PELLET', 'Pellet'], ['PLUG', 'Plug'], ['LEAF', 'Leaf']], hopForm(item));
+                var bitters = hopIbuNow(item) > 0 || item.type === 'BOIL' || item.type === 'FW';
+                var late = item.type === 'COLD' || item.type === 'FLAME';
+                var mode = ingSelect(body, 'ig-mode', 'Weight', [['ibu', 'Adjust so the IBU stays the same'], ['wt', 'Keep the same weight']], (bitters && !late) ? 'ibu' : 'wt');
+                var all = null;
+                if (others.length) { var lab = ingEl('label', 'ing-check'); all = ingEl('input'); all.type = 'checkbox'; all.id = 'ig-all'; lab.appendChild(all); lab.appendChild(document.createTextNode(' Substitute all ' + (others.length + 1) + ' ' + old.name + ' additions')); body.appendChild(lab); }
+                body.appendChild(out);
+                var targets = function () { return (all && all.checked) ? [item].concat(others) : [item]; };
+                var paint = function () {
+                    var v = parseFloat(aa.value); out.innerHTML = '';
+                    var totalBefore = calcIBU(), saved = hops.slice(), plans = targets().map(function (h) { return { h: h, p: subHopPlan(h, nd.name, v, form.value, mode.value) }; });
+                    plans.forEach(function (x) {
+                        var h = x.h, p = x.p, a = hopIbuNow(h), b = hopIbuNow(p.item);
+                        out.appendChild(ingEl('div', 'ing-line', weightLabel(h.lbs, h.oz) + ' ' + old.name + ' (' + (h.aa || '?') + '% AA) → ' + weightLabel(p.item.lbs, p.item.oz) + ' ' + nd.name + ' (' + (isFinite(v) ? v : '?') + '% AA)' + (a !== null || b !== null ? ' · IBU ' + (a === null ? 0 : Math.round(a * 10) / 10) + ' → ' + (b === null ? 0 : Math.round(b * 10) / 10) : '')));
+                        hops[hops.indexOf(h)] = p.item;
+                    });
+                    var totalAfter = calcIBU(); hops.length = 0; saved.forEach(function (h) { hops.push(h); });
+                    if (totalBefore !== null) out.appendChild(ingEl('div', 'ing-total', 'Recipe IBU ' + (Math.round(totalBefore * 10) / 10) + ' → ' + (Math.round((totalAfter || 0) * 10) / 10)));
+                    if (mode.value === 'ibu' && plans.some(function (x) { return !x.p.matched; })) out.appendChild(ingEl('div', 'ing-hint', 'An alpha acid is missing, so the weight is kept.'));
+                };
+                aa.oninput = paint; form.onchange = paint; mode.onchange = paint; if (all) all.onchange = paint; paint();
+                apply = function () {
+                    var v = parseFloat(aa.value), warn = document.getElementById('ing-warn');
+                    if (aa.value !== '' && !(v >= 0 && v <= 30)) { warn.textContent = 'AA % should be between 0 and 30.'; warn.style.display = 'block'; return; }
+                    targets().forEach(function (h) {
+                        var p = subHopPlan(h, nd.name, v, form.value, mode.value);
+                        h.name = p.item.name; h.aa = p.item.aa; h.form = p.item.form; h.lbs = p.item.lbs; h.oz = p.item.oz;
+                    });
+                    afterHopChange(); closeIngredient(); setSaveIndicator(old.name + ' replaced with ' + nd.name);
+                };
+            } else if (kind === 'malt' && item) {
+                var preview = function (apply2) {
+                    var bk = { name: item.name, ppg: item.ppg, l: item.l };
+                    var og0 = maltOG(), srm0 = calcSRM();
+                    item.name = nd.name; item.ppg = String(nd.p); item.l = String(nd.l);
+                    var og1 = maltOG(), srm1 = calcSRM();
+                    if (!apply2) { item.name = bk.name; item.ppg = bk.ppg; item.l = bk.l; }
+                    return { og0: og0, og1: og1, srm0: srm0, srm1: srm1 };
+                };
+                var r = preview(false);
+                out.appendChild(ingEl('div', 'ing-line', grainLabel(item.lbs) + ' stays; potential ' + (item.ppg || '?') + ' → ' + nd.p + ' PPG, colour ' + (item.l === '' ? '?' : item.l) + ' → ' + nd.l + ' °L'));
+                if (r.og0 !== null) out.appendChild(ingEl('div', 'ing-total', 'Estimated OG ' + r.og0.toFixed(3) + ' → ' + (r.og1 === null ? '?' : r.og1.toFixed(3))));
+                if (r.srm0 !== null && r.srm1 !== null) out.appendChild(ingEl('div', 'ing-total', 'Colour (SRM) ' + Math.round(r.srm0 * 10) / 10 + ' → ' + Math.round(r.srm1 * 10) / 10));
+                if (parseFloat(build.ogExp) > 0) out.appendChild(ingEl('div', 'ing-hint', 'This recipe has a typed-in expected OG (' + build.ogExp + '), which the recipe keeps using. Clear it in Edit Recipe to use the malt-bill estimate.'));
+                body.appendChild(out);
+                apply = function () { preview(true); afterMaltChange(); closeIngredient(); setSaveIndicator(old.name + ' replaced with ' + nd.name); };
+            } else {
+                out.appendChild(ingEl('div', 'ing-line', ingSummary(nd)));
+                if (nd.att && old.att) out.appendChild(ingEl('div', 'ing-hint', 'Attenuation changes from ' + old.att + '% to ' + nd.att + '%. The expected FG follows the attenuation in Edit Recipe.'));
+                body.appendChild(out);
+                apply = function () {
+                    build.strain = nd.name; var e = document.getElementById('bd-strain'); if (e) e.value = nd.name;
+                    onBuildEdit(); markRecipeModified(); saveSession(); closeIngredient(); setSaveIndicator('Yeast changed to ' + nd.name);
+                };
+            }
+            ingButton(bar, 'ig-back', 'BACK', '', renderSubstitute);
+            ingButton(bar, 'ig-apply', 'SUBSTITUTE', '#27ae60', apply);
+        }
+        function openYeastIngredient() {
+            var n = (build.strain || '').trim();
+            if (!n) { setSaveIndicator('Type or choose a yeast strain first'); return; }
+            openIngredient({ kind: 'yeast', name: n, src: 'yeast' });
+        }
+        function openNewIngredient() { openIngredient({ kind: _ingKind, name: '', src: 'new' }); }
+
+        // ---- the calculators live behind one tab -------------------------------------------------------
+        var CALC_TABS = ['yeast', 'abv', 'boil', 'carb', 'chem'], _lastCalc = 'yeast';
+        function showCalc() { showTab(_lastCalc); }
+
         function showTab(id, btn) {
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.getElementById(id).classList.add('active');
+            var calc = CALC_TABS.indexOf(id) >= 0;
+            if (calc) _lastCalc = id;
+            var sub = document.getElementById('tabs-calc'); if (sub) sub.style.display = calc ? 'flex' : 'none';
+            var main = document.querySelector(calc ? '.tab-calc' : '.tab-' + (id === 'ingredients' ? 'ing' : id)); if (main) main.classList.add('active');
+            var own = document.querySelector('#tabs-calc .tab-' + id); if (own) own.classList.add('active');
             if(btn) btn.classList.add('active');
+            if (id === 'ingredients') renderIngredients();
         }
 
         // No script-level touch handling on purpose. Buttons take taps through the browser's own click, which
@@ -6663,6 +7169,12 @@ var BA_STYLES = [
 
                 var valCls = isMashItem(h) ? ' mash-val' : '';
                 div.innerHTML = '<div><strong>' + nameDisplay + '</strong><br><span style="font-size:0.8em">' + suffix + '</span></div><div style="text-align:right"><div class="hop-timer-val' + valCls + '" id="ht-'+i+'">' + valText + '</div><div class="hop-btns">' + editBtn + removeBtn + '</div></div>';
+                var isHopCard = h.type === 'BOIL' || h.type === 'FW' || h.type === 'FLAME' || h.type === 'WP' || (h.type === 'MASH' && h.kind === 'HOP');
+                var strong = div.querySelector('strong');
+                if (isHopCard && strong) {
+                    strong.classList.add('ing-link'); strong.title = 'Ingredient details and substitutes';
+                    strong.onclick = (function(id) { return function(e) { e.stopPropagation(); openHopIngredient(id); }; })(h.id);
+                }
                 var ib = hopIbuInfo(h);
                 if (ib && div.firstChild) {
                     var chip = document.createElement('div');
@@ -6699,6 +7211,8 @@ var BA_STYLES = [
                 var bits = [];
                 if (h.kind === 'DRY') {
                     nm.textContent = (w + h.name).trim();
+                    nm.className = 'ing-link'; nm.title = 'Ingredient details and substitutes';
+                    nm.onclick = (function(id) { return function(e) { e.stopPropagation(); openHopIngredient(id); }; })(h.id);
                     bits.push('DRY HOP');
                     if (parseFloat(h.days) > 0) bits.push(parseFloat(h.days) + (parseFloat(h.days) === 1 ? ' day' : ' days'));
                     if (isFinite(parseFloat(h.aa))) bits.push(parseFloat(h.aa) + '% AA');
@@ -8325,6 +8839,17 @@ var BA_STYLES = [
         </div>
     </div>
 
+    <!-- Ingredient card -->
+    <div id="ing-overlay" class="recipe-overlay" style="z-index:1012;" onkeydown="if (event.key === 'Escape') closeIngredient()">
+        <div class="modal-box recipe-modal" style="max-width:480px;">
+            <div class="recipe-kicker" id="ing-kicker">Ingredient</div>
+            <div class="recipe-heading" id="ing-heading"></div>
+            <div class="ya-form ing-form" id="ing-body"></div>
+            <div class="he-warn" id="ing-warn"></div>
+            <div class="recipe-modal-btns ing-btns" id="ing-btns"></div>
+        </div>
+    </div>
+
     <!-- Screenshot recipe import -->
     <div id="shot-overlay" class="recipe-overlay" role="dialog" aria-modal="true" aria-labelledby="shot-title">
         <div class="modal-box recipe-modal shot-modal" id="shot-box"><div id="shot-body"></div></div>
@@ -8424,7 +8949,7 @@ var BA_STYLES = [
                         <span>Enter the <b>batch volume</b> above first. Grain weights only become a gravity per gallon of finished beer.</span>
                         <button type="button" class="recipe-btn" onclick="askBatchVolume()">Set batch volume</button>
                     </div>
-                    <div class="malt-cols"><span>Grain / sugar</span><span>Lbs</span><span>PPG</span><span title="Colour, degrees Lovibond">&deg;L</span><span></span></div>
+                    <div class="malt-cols"><span>Grain / sugar</span><span>Lbs</span><span>PPG</span><span title="Colour, degrees Lovibond">&deg;L</span><span></span><span></span></div>
                     <div id="malt-rows"></div>
                     <button type="button" class="malt-add" onclick="addMaltRow()">+ Add grain</button>
                     <div class="malt-eff">
@@ -8484,7 +9009,8 @@ var BA_STYLES = [
             <div class="build-row">
                 <label>Strain</label>
                 <input type="text" id="bd-strain" maxlength="60" placeholder="e.g. SafAle US-05" autocomplete="off" oninput="onBuildEdit()"
-                       style="grid-column: span 2; text-align:left; font-family:'Barlow',sans-serif; font-weight:500; padding-left:12px;">
+                       style="text-align:left; font-family:'Barlow',sans-serif; font-weight:500; padding-left:12px;">
+                <button type="button" class="malt-info" id="bd-strain-info" onclick="openYeastIngredient()" title="Yeast details and substitutes">&#9432; Details</button>
             </div>
 
             <div class="build-row">
@@ -8602,12 +9128,32 @@ var BA_STYLES = [
 
         <div class="tabs">
             <button class="tab tab-timer active" onclick="showTab('timer', this)">Timer</button>
+            <button class="tab tab-ing" onclick="showTab('ingredients', this)">Ingredients</button>
+            <button class="tab tab-calc" onclick="showCalc()">Calculators</button>
+            <button class="tab tab-options" onclick="showTab('options', this)">Options</button>
+        </div>
+        <div class="tabs tabs-sub" id="tabs-calc" style="display:none;">
             <button class="tab tab-yeast" onclick="showTab('yeast', this)">Yeast Pitch</button>
             <button class="tab tab-abv" onclick="showTab('abv', this)">ABV %</button>
             <button class="tab tab-boil" onclick="showTab('boil', this)">Saturation/Dilution</button>
             <button class="tab tab-carb" onclick="showTab('carb', this)">Carbonation</button>
             <button class="tab tab-chem" onclick="showTab('chem', this)">Chemicals</button>
-            <button class="tab tab-options" onclick="showTab('options', this)">Options</button>
+        </div>
+
+        <div id="ingredients" class="tab-content">
+            <div class="highlight-box">
+                <label class="ing-title">Ingredients</label>
+                <div class="opt-desc">Look up grains, hops and yeast, change their figures, or add your own. Tap an ingredient's name in the sequence (or the &#9432; in Edit Recipe) to see it or swap in a substitute.</div>
+                <div class="ing-segs">
+                    <button type="button" class="opt-btn active" id="ing-seg-hop" onclick="setIngKind('hop')">Hops</button>
+                    <button type="button" class="opt-btn" id="ing-seg-malt" onclick="setIngKind('malt')">Grain &amp; sugar</button>
+                    <button type="button" class="opt-btn" id="ing-seg-yeast" onclick="setIngKind('yeast')">Yeast</button>
+                    <button type="button" class="opt-btn" id="ing-add-new" onclick="openNewIngredient()">+ Add new</button>
+                </div>
+                <input type="text" id="ing-search" placeholder="Search by name, character or note" autocomplete="off" oninput="renderIngredients()">
+                <div class="ing-count" id="ing-count"></div>
+                <div id="ing-list"></div>
+            </div>
         </div>
 
         <div id="yeast" class="tab-content">
